@@ -16,8 +16,8 @@ This is a hobby project. It is not made or supported by the publisher of the gam
 ## Before you use it
 
 - A game can forbid bots and close accounts that use them. Read its terms first. You carry that risk.
-- **The speed is limited.** This build waits an extra 12% of the time every step took. It is slower than the author's
-  own bot, on purpose.
+- **The speed is limited.** In the fights this build waits an extra 12% of the time every step took. It is slower
+  than the author's own bot, on purpose. Logging in and walking to the stage page is not slowed down.
 - Opening dates start as a calculation from one server. After the first sea run in a season the bot reads the season
   countdown on the stage page and corrects them. Run it once by hand if your server may differ. The next season is
   expected 3 days after this one ends.
@@ -51,7 +51,7 @@ challenge. Do not log in on another device while it plays.
 
 ## How it learns an emulator
 
-1. The bot comes with pictures of most buttons. The game always plays upright: a wide or sideways screen shows it in the
+1. The bot comes with pictures of the buttons. The game always plays upright: a wide or sideways screen shows it in the
    middle between two borders, and a taller one moves the buttons down. The bot cuts the borders off, scales what is
    left to one size and looks for each button near its usual place. One match is enough to keep it.
 2. A button that does not match is found by reading the text on the screen: its words, colour and rough position. It is

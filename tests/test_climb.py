@@ -53,20 +53,26 @@ def test_a_button_that_moved_is_learned_again(tmp_path):
     assert sight.profile.learned["loss"].box == (left, top, right, bottom)
 
 
-def test_the_whole_climb_is_at_least_ten_percent_slower_than_without_the_limit(tmp_path, monkeypatch):
+def test_only_the_fights_are_slowed_down_and_by_at_least_ten_percent(tmp_path, monkeypatch):
     path = tmp_path / "profile.npz"
     play(path)
-    fights = ["next"] * 20
-    limited = play(path, fights=fights)[-1]
+
+    def times():
+        game, _, _, _, whole = play(path, fights=["next"] * 20)
+        walk = game.stage_at - 1000
+        return walk, whole - walk
+
+    limited_walk, limited_fights = times()
     monkeypatch.setattr(pace, "SLOWDOWN", 1.0)
-    unlimited = play(path, fights=fights)[-1]
-    assert 1.10 <= limited / unlimited < 1.2
+    walk, fights = times()
+    assert limited_walk - walk < 0.1
+    assert 1.10 <= limited_fights / fights < 1.2
 
 
 def test_walking_without_fighting_stops_at_the_stage_page(tmp_path):
     game, _, sight, result, _ = play(tmp_path / "profile.npz", fight=False)
     assert (result.ended, result.fights) == ("ready", 0)
-    assert "stage" not in {screen for screen, _, _ in game.taps}
+    assert (game.screen, game.after) == ("stage", None)
     assert all(sight.settled(name) for name in ("login", "city", "adventure", "realm", "entry", "stage"))
 
 

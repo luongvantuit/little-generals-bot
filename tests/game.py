@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from little_generals.frame import Frame
-from little_generals.layout import Word
+from little_generals.layout import BLANK, Word
 
 GREEN, ORANGE, GREY, BROWN = (90, 200, 90), (250, 175, 50), (165, 160, 160), (165, 140, 115)
 BUTTONS = {
@@ -44,6 +44,8 @@ class Game:
         self.scroll = 0
         self.screen, self.after, self.ready = "login", None, 0.0
         self.taps, self.stray, self.latency = [], [], 0.1
+        self.blank = BLANK[0], BLANK[1] + self.shift
+        self.stage_at = 0.0
         self.partial = 0
 
     def buttons(self):
@@ -89,7 +91,9 @@ class Game:
 
     def tap(self, x, y):
         self.taps.append((self.screen, x, y))
-        if self.after:
+        if self.screen == "stage" and not self.stage_at:
+            self.stage_at = self.clock()
+        if self.after or self.on_blank(x, y):
             return
         for text, (left, top, right, bottom), _ in self.buttons():
             if left <= x <= right and top - 40 <= y <= bottom:
@@ -100,6 +104,9 @@ class Game:
             self.go(self.fights.pop(0), 0.4)
         elif self.screen != "loading":
             self.stray.append((self.screen, x, y))
+
+    def on_blank(self, x, y):
+        return abs(x - self.blank[0]) <= 2 and abs(y - self.blank[1]) <= 2
 
     def press(self, text):
         steps = {

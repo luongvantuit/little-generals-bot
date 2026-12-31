@@ -12,7 +12,13 @@ STUCK_AFTER = 8.0
 UNSETTLED_LOOKS = 8
 PRESS_AGAIN = 0.3
 WHOLE_AFTER = 1.5
+BLANK_EVERY = 0.5
+BACK_EVERY = 12
+WALK_BLANK_EVERY = 0.3
+WALK_BACK_EVERY = 24
 FIGHT_TOP = 0.75
+WALK_TOP = 0.65
+WALK = ("login", "city", "adventure", "realm")
 FIGHT = ("stage", "hero", "lineup", "battle", "next", "loss", "confirm")
 GATES = {"sea": "stage", "hero": "hero"}
 log = logging.getLogger("bot")
@@ -36,20 +42,26 @@ class Climber:
     def climb(self, until: float, fight: bool = True, max_fights: int = 0, mode: str = "sea") -> Result:
         result = Result()
         gate, self.sight.mode = GATES[mode], mode
-        last, before, since, pressed = "", "", self.clock(), 0.0
+        last, before, place, since, pressed = "", "", "", self.clock(), 0.0
         progress = self.clock()
         stage_pressed: float | None = None
         looks = swipes = blanks = 0
         entry_seen: tuple[int, int] | None = None
-        self.pace.restart()
         while True:
             now = self.clock()
             if now >= until:
                 result.ended = "time is up"
                 return result
             fighting = last in FIGHT or (not last and before in FIGHT and now - since < WHOLE_AFTER)
-            frame = self.device.look(FIGHT_TOP if fighting and not self.sight.profile.missing(mode) else 0)
-            screen = self.sight.screen(frame)
+            walking = place in WALK
+            wanted = (*WALK, gate) if walking else FIGHT
+            top = 0.0
+            if last != "realm" and (walking or fighting) and not self.sight.missing(wanted):
+                top = WALK_TOP if walking else FIGHT_TOP
+            frame = self.device.look(top)
+            screen = self.sight.screen(frame, wanted if walking else None)
+            if screen == "realm" and top:
+                frame = self.device.look()
             now = self.clock()
             if screen != last:
                 log.info("play: %s, %d fights, %d losses", screen or "unknown", result.fights, result.losses)
@@ -57,7 +69,9 @@ class Climber:
                     result.fights += 1
                 elif screen == "loss":
                     result.losses += 1
-                before = last
+                if screen in FIGHT and place not in FIGHT:
+                    self.pace.restart()
+                before, place = last, screen or place
                 last, since, looks, pressed = screen, now, 0, 0.0
                 fresh = True
             else:
@@ -71,9 +85,10 @@ class Climber:
                 stage_pressed = None
 
             if not screen:
-                if now - since > 1.0 and now - pressed > 0.5:
+                every = WALK_BLANK_EVERY if walking else BLANK_EVERY
+                if (walking or now - since > 1.0) and now - pressed > every:
                     blanks += 1
-                    point = BACK if blanks % 12 == 0 else BLANK
+                    point = BACK if blanks % (WALK_BACK_EVERY if walking else BACK_EVERY) == 0 else BLANK
                     self.device.tap(*self.sight.fixed(point, frame))
                     pressed = self.clock()
                 continue
@@ -116,9 +131,9 @@ class Climber:
                     swipes += 1
                     if swipes > 42:
                         return result
-                    self.sleep(0.5)
+                    self.sleep(0.2)
                 elif entry_seen == spot and (self.sight.settled(ENTRIES[mode]) or looks > UNSETTLED_LOOKS):
-                    self._press(spot, True)
+                    self.device.tap(*spot)
                     entry_seen = None
                     self.sleep(0.5)
                 else:
@@ -127,7 +142,7 @@ class Climber:
             if now - pressed < PRESS_AGAIN:
                 continue
             spot = self.sight.fixed(ADVENTURE_ICON, frame) if screen == "city" else self.sight.target(screen)
-            self._press(spot, fresh or pressed == 0.0)
+            self._press(spot, screen in FIGHT and (fresh or pressed == 0.0))
             pressed = self.clock()
 
     def _press(self, spot: tuple[int, int], paced: bool) -> None:

@@ -1,4 +1,5 @@
 import time
+from collections.abc import Iterable
 
 from little_generals.frame import HEIGHT, Frame
 from little_generals.layout import BY_NAME, SCREENS, Word, find, from_bottom, icon_box, signs_seen
@@ -27,14 +28,18 @@ class Sight:
                 return element.name
         return ""
 
-    def screen(self, frame: Frame) -> str:
+    def missing(self, names: Iterable[str]) -> set[str]:
+        return set(names).intersection(self.profile.missing(self.mode))
+
+    def screen(self, frame: Frame, wanted: Iterable[str] | None = None) -> str:
         if name := self.known(frame):
             self._lost_since = None
             return name
         now = self.clock()
         if self._lost_since is None:
             self._lost_since = now
-        patience = READ_AFTER if self.profile.missing(self.mode) else READ_AFTER_WHEN_COMPLETE
+        missing = self.profile.missing(self.mode) if wanted is None else self.missing(wanted)
+        patience = READ_AFTER if missing else READ_AFTER_WHEN_COMPLETE
         if now - self._lost_since < patience:
             return ""
         return self._read(frame)
