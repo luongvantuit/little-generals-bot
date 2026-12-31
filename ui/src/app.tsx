@@ -1,17 +1,21 @@
 import { MotionConfig } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 
-import { Activity } from "@/components/activity"
-import { AppSkeleton } from "@/components/app-skeleton"
-import { CurrentField } from "@/components/current-field"
-import { EmulatorPicker } from "@/components/emulator-picker"
-import { ModeList } from "@/components/mode-list"
-import { Opening } from "@/components/opening"
-import { PillButton } from "@/components/pill-button"
-import { RunControls } from "@/components/run-controls"
-import { Section } from "@/components/section"
-import { SettingsDialog } from "@/components/settings-dialog"
-import { WorkBar } from "@/components/work-bar"
+import { Activity } from "@/components/data-display/activity"
+import { AppSkeleton } from "@/components/feedback/app-skeleton"
+import { CurrentField } from "@/components/general/current-field"
+import { EmulatorPicker } from "@/components/data-entry/emulator-picker"
+import { ModeList } from "@/components/navigation/mode-list"
+import { Opening } from "@/components/data-display/opening"
+import { PillButton } from "@/components/general/pill-button"
+import { RunControls } from "@/components/data-entry/run-controls"
+import {
+  Section,
+  SectionHeader,
+  SectionTitle,
+} from "@/components/layout/section"
+import { SettingsDialog } from "@/components/data-entry/settings-dialog"
+import { WorkBar } from "@/components/feedback/work-bar"
 import { Button } from "@/components/ui/button"
 import { RefreshCWIcon } from "@/components/ui/refresh-cw"
 import { useBot } from "@/hooks/use-bot"
@@ -23,7 +27,7 @@ import { ask, type Emulator, type Mode, type Settings } from "@/lib/bridge"
 const WAITS = ["start", "stop", "automatic", "move"]
 const STARTS = { sea: "07:50", hero: "09:55" }
 
-export function App() {
+function App() {
   const { state, problem, busy, act, dismiss } = useBot()
   const [emulators, setEmulators] = useState<Emulator[]>([])
   const [mode, setMode] = useState<Mode>("sea")
@@ -53,7 +57,10 @@ export function App() {
     <TextContext value={text}>
       <MotionConfig reducedMotion="user">
         <div className="flex h-svh select-none">
-          <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar">
+          <aside
+            aria-label={t("controls")}
+            className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar"
+          >
             <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
               <img src="./icon.png" alt="" className="size-7 rounded-md" />
               <span className="text-sm font-semibold">{t("name")}</span>
@@ -65,9 +72,9 @@ export function App() {
               onMode={setMode}
               onChapters={(chapters) => save({ chapters })}
             />
-            <Section
-              title={t("emulator")}
-              action={
+            <Section>
+              <SectionHeader>
+                <SectionTitle>{t("emulator")}</SectionTitle>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -84,8 +91,7 @@ export function App() {
                 >
                   <RefreshCWIcon ref={refreshIcon} size={16} />
                 </Button>
-              }
-            >
+              </SectionHeader>
               <EmulatorPicker
                 state={state}
                 mode={mode}
@@ -164,4 +170,4 @@ export function App() {
   )
 }
 
-export default App
+export { App }

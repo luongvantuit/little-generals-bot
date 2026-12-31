@@ -1,7 +1,7 @@
 import { useState } from "react"
 
-import { PillButton } from "@/components/pill-button"
-import { UninstallForm } from "@/components/uninstall-form"
+import { PillButton } from "@/components/general/pill-button"
+import { UninstallForm } from "@/components/data-entry/uninstall-form"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -34,7 +34,7 @@ type Props = {
   onUninstall: (data: boolean) => void
 }
 
-export function SettingsDialog({
+function SettingsDialog({
   state,
   problem,
   onSave,
@@ -175,3 +175,5 @@ export function SettingsDialog({
     </Dialog>
   )
 }
+
+export { SettingsDialog }

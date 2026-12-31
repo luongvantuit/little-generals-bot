@@ -50,7 +50,7 @@ function build(gl: WebGLRenderingContext) {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
-export function CurrentField({ active }: { active: boolean }) {
+function CurrentField({ active }: { active: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const goal = useRef(0)
   const still = useReducedMotion()
@@ -122,9 +122,12 @@ export function CurrentField({ active }: { active: boolean }) {
 
   return (
     <canvas
+      data-slot="current-field"
       ref={canvas}
       aria-hidden
       className="pointer-events-none absolute inset-0 size-full text-brand"
     />
   )
 }
+
+export { CurrentField }

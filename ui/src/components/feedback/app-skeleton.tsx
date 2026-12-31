@@ -2,9 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 const rows = (count: number) => Array.from({ length: count }, (_, i) => i)
 
-export function AppSkeleton({ problem }: { problem: string }) {
+function AppSkeleton({ problem }: { problem: string }) {
   return (
-    <div className="flex h-svh" aria-busy={!problem}>
+    <div data-slot="app-skeleton" className="flex h-svh" aria-busy={!problem}>
       <aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
         <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
           <Skeleton className="size-7" />
@@ -47,3 +47,5 @@ export function AppSkeleton({ problem }: { problem: string }) {
     </div>
   )
 }
+
+export { AppSkeleton }

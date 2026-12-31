@@ -4,7 +4,7 @@ import { useText } from "@/i18n/use-text"
 import type { Entry } from "@/lib/activity"
 import { cn } from "@/lib/utils"
 
-export function Activity({ entries }: { entries: Entry[] }) {
+function Activity({ entries }: { entries: Entry[] }) {
   const { t, log } = useText()
   const box = useRef<HTMLDivElement>(null)
 
@@ -15,6 +15,7 @@ export function Activity({ entries }: { entries: Entry[] }) {
 
   return (
     <div
+      data-slot="activity"
       ref={box}
       role="log"
       aria-label={t("activity")}
@@ -42,3 +43,5 @@ export function Activity({ entries }: { entries: Entry[] }) {
     </div>
   )
 }
+
+export { Activity }

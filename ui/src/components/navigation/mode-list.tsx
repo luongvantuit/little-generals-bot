@@ -13,7 +13,7 @@ type Props = {
   onChapters: (chapters: number[]) => void
 }
 
-export function ModeList({ state, mode, next, onMode, onChapters }: Props) {
+function ModeList({ state, mode, next, onMode, onChapters }: Props) {
   const { t, locale } = useText()
   const { chapters } = state.settings
   const day = new Intl.DateTimeFormat(locale, {
@@ -28,7 +28,11 @@ export function ModeList({ state, mode, next, onMode, onChapters }: Props) {
     )
 
   return (
-    <nav className="border-b border-sidebar-border py-2">
+    <nav
+      data-slot="mode-list"
+      aria-label={t("modes")}
+      className="border-b border-sidebar-border py-2"
+    >
       {(["sea", "hero"] as const).map((item) => (
         <div key={item}>
           <button
@@ -87,3 +91,5 @@ export function ModeList({ state, mode, next, onMode, onChapters }: Props) {
     </nav>
   )
 }
+
+export { ModeList }

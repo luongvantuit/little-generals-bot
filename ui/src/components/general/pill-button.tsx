@@ -1,28 +1,37 @@
+import { cva } from "class-variance-authority"
 import type { ComponentProps } from "react"
 
 import { ArrowRightIcon } from "@/components/ui/arrow-right"
-import { RollText } from "@/components/roll-text"
+import { RollText } from "@/components/general/roll-text"
 import { Button } from "@/components/ui/button"
 import { useIconMotion } from "@/hooks/use-icon-motion"
 import { cn } from "@/lib/utils"
 
-const LOOKS = {
-  solid: "hover:bg-primary/85",
-  line: "border-foreground/20 bg-transparent text-foreground hover:bg-foreground/5",
-}
+const pillButton = cva("rounded-full", {
+  variants: {
+    look: {
+      solid: "hover:bg-primary/85",
+      line: "border-foreground/20 bg-transparent text-foreground hover:bg-foreground/5",
+    },
+    small: {
+      true: "h-8 px-4 text-[13px]",
+      false: "h-11 gap-2 px-5 text-[15px]",
+    },
+  },
+})
 
 type Props = Omit<
   ComponentProps<typeof Button>,
   "variant" | "size" | "children"
 > & {
   children: string
-  look?: keyof typeof LOOKS
+  look?: "solid" | "line"
   small?: boolean
 }
 
-export function PillButton({
+function PillButton({
   look = "solid",
-  small,
+  small = false,
   className,
   children,
   ...props
@@ -30,12 +39,7 @@ export function PillButton({
   const [arrow, control] = useIconMotion()
   return (
     <Button
-      className={cn(
-        "rounded-full",
-        small ? "h-8 px-4 text-[13px]" : "h-11 gap-2 px-5 text-[15px]",
-        LOOKS[look],
-        className
-      )}
+      className={cn(pillButton({ look, small }), className)}
       {...control}
       {...props}
     >
@@ -46,3 +50,5 @@ export function PillButton({
     </Button>
   )
 }
+
+export { PillButton }

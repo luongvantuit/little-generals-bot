@@ -2,12 +2,13 @@ import { AnimatePresence, motion } from "motion/react"
 
 import { useText } from "@/i18n/use-text"
 
-export function WorkBar({ active }: { active: boolean }) {
+function WorkBar({ active }: { active: boolean }) {
   const { t } = useText()
   return (
     <AnimatePresence>
       {active && (
         <motion.div
+          data-slot="work-bar"
           role="progressbar"
           aria-label={t("running")}
           className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-wash"
@@ -21,3 +22,5 @@ export function WorkBar({ active }: { active: boolean }) {
     </AnimatePresence>
   )
 }
+
+export { WorkBar }

@@ -1,9 +1,11 @@
 import { createContext, useContext } from "react"
 
-import { en, vi, type Messages } from "@/i18n/messages"
+import en from "../../messages/en.json"
+import vi from "../../messages/vi.json"
 import { inVietnamese } from "@/i18n/log"
 
-export type Language = "en" | "vi"
+type Language = "en" | "vi"
+type Messages = typeof en
 
 const same = (text: string) => text
 
@@ -14,7 +16,7 @@ export function textFor(chosen: string) {
       : navigator.language.startsWith("vi")
         ? "vi"
         : "en"
-  const messages = { en, vi }[language]
+  const messages: Messages = { en, vi }[language]
   return {
     language,
     locale: { en: "en-GB", vi: "vi-VN" }[language],

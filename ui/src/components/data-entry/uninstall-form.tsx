@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { PillButton } from "@/components/pill-button"
+import { PillButton } from "@/components/general/pill-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { useText } from "@/i18n/use-text"
@@ -10,14 +10,17 @@ type Props = {
   onConfirm: (data: boolean) => void
 }
 
-export function UninstallForm({ disabled, onConfirm }: Props) {
+function UninstallForm({ disabled, onConfirm }: Props) {
   const { t } = useText()
   const [open, setOpen] = useState(false)
   const [data, setData] = useState(false)
 
   if (!open)
     return (
-      <div className="flex items-center justify-between gap-4 border-t pt-5">
+      <div
+        data-slot="uninstall-form"
+        className="flex items-center justify-between gap-4 border-t pt-5"
+      >
         <p className="text-sm text-muted-foreground">{t("uninstallHint")}</p>
         <PillButton
           look="line"
@@ -31,7 +34,7 @@ export function UninstallForm({ disabled, onConfirm }: Props) {
     )
 
   return (
-    <div className="grid gap-4 border-t pt-5">
+    <div data-slot="uninstall-form" className="grid gap-4 border-t pt-5">
       <div className="flex items-center gap-2.5">
         <Checkbox
           id="delete-data"
@@ -52,3 +55,5 @@ export function UninstallForm({ disabled, onConfirm }: Props) {
     </div>
   )
 }
+
+export { UninstallForm }

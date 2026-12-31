@@ -20,7 +20,7 @@ type Props = {
   onChoose: (serial: string) => void
 }
 
-export function EmulatorPicker({
+function EmulatorPicker({
   state,
   mode,
   emulators,
@@ -33,7 +33,7 @@ export function EmulatorPicker({
   const listed = emulators.some((emulator) => emulator.serial === serial)
 
   return (
-    <div className="grid gap-3">
+    <div data-slot="emulator-picker" className="grid gap-3">
       {detecting ? (
         <Skeleton className="h-10 w-full rounded-lg" />
       ) : (
@@ -83,3 +83,5 @@ export function EmulatorPicker({
     </div>
   )
 }
+
+export { EmulatorPicker }

@@ -4,7 +4,7 @@
 
 ## Rules
 
-- No comments or docstrings. Code and docs are in English. Text for the player lives in `ui/src/i18n/messages.ts`, in
+- No comments or docstrings. Code and docs are in English. Text for the player lives in `ui/messages`, in
   English and Vietnamese.
 - The code runs on Windows, macOS and Linux.
 - The bot only taps. Do not add code that changes the game, reads its memory or touches its network traffic. It must

@@ -1,6 +1,10 @@
-export function RollingText({ text }: { text: string }) {
+function RollingText({ text }: { text: string }) {
   return (
-    <span className="inline-flex overflow-hidden" aria-label={text}>
+    <span
+      data-slot="rolling-text"
+      className="inline-flex overflow-hidden"
+      aria-label={text}
+    >
       {[...text].map((letter, index) => (
         <span
           key={`${text.length - index}${letter}`}
@@ -13,3 +17,5 @@ export function RollingText({ text }: { text: string }) {
     </span>
   )
 }
+
+export { RollingText }
