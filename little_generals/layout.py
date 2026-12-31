@@ -55,10 +55,13 @@ BACK = (61, 1215)
 ENTRY_ROWS = (110, 1010)
 
 
+def without_accents(text: str) -> str:
+    split = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in split.lower() if c.isascii())
+
+
 def plain(text: str) -> str:
-    text = text.replace("đ", "d").replace("Đ", "D")
-    kept = unicodedata.normalize("NFD", text)
-    return "".join(c for c in kept.lower() if c.isascii() and c.isalnum())
+    return "".join(c for c in without_accents(text) if c.isalnum())
 
 
 def likeness(read: str, wanted: str) -> float:

@@ -17,6 +17,7 @@ from little_generals.sight import Sight
 SEA_LEAD = timedelta(minutes=10)
 HERO_LEAD = timedelta(minutes=5)
 HERO_FIGHTS = 20
+SEASON_LOOKS = 4
 HERO_FROM = clock(9, 0)
 STOPS_AT = clock(9, 50)
 RETRY_WINDOW = timedelta(minutes=15)
@@ -103,11 +104,28 @@ def report(climber: Climber, result: Result, began: float) -> None:
     host.notify(TITLE, text)
 
 
+def read_season(climber: Climber) -> None:
+    if season.is_known(date.today()):
+        return
+    for _ in range(SEASON_LOOKS):
+        frame = climber.device.look()
+        left = season.time_left(climber.sight.upper_words(frame))
+        start = season.start_from(datetime.now(), left) if left else None
+        if start:
+            season.store_start(start)
+            log.info("season started on %s, read from the game", start)
+            return
+        time.sleep(1.5)
+    log.info("the season countdown was not read, the dates are computed")
+
+
 def run(mode: str = "sea", max_fights: int = 0) -> None:
     climber = open_climber(Device(), mode)
     began, now = time.monotonic(), datetime.now()
     limit = max_fights or (HERO_FIGHTS if mode == "hero" else 0)
     report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, limit, mode), began)
+    if mode == "sea":
+        read_season(climber)
 
 
 def starts(day: date) -> list[datetime]:
@@ -123,6 +141,7 @@ def scheduled_sea(climber: Climber) -> None:
     log.info("logging in")
     began = time.monotonic()
     report(climber, fight(climber, opening, datetime.combine(date.today(), STOPS_AT)), began)
+    read_season(climber)
 
 
 def scheduled_hero(climber: Climber) -> None:

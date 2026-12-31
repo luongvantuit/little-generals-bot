@@ -61,6 +61,9 @@ class Sight:
                 return element.name
         return ""
 
+    def upper_words(self, frame: Frame) -> list[Word]:
+        return self._words(frame, 0, 280)
+
     def settled(self, name: str) -> bool:
         return self.profile.trusted(name)
 

@@ -18,7 +18,9 @@ This is a hobby project. It is not made or supported by the publisher of the gam
 - A game can forbid bots and close accounts that use them. Read its terms first. You carry that risk.
 - **The speed is limited.** This build waits an extra 10% of the time every step took. It is slower than the author's
   own bot, on purpose.
-- Opening dates are computed from one group of servers. Check that the first line of the window matches your game.
+- Opening dates start as a calculation from one server. After the first sea run in a season the bot reads the season
+  countdown on the stage page and corrects them. Run it once by hand if your server may differ. The next season is
+  expected 3 days after this one ends.
 
 ## Install
 

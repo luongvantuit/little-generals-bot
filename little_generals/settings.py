@@ -7,7 +7,7 @@ from pathlib import Path
 
 NAME = "little-generals-bot"
 LOCATION = "location.json"
-MOVED = ("settings.json", "bot.log", "bot.log.1", "profiles", "shots")
+MOVED = ("settings.json", "season.json", "bot.log", "bot.log.1", "profiles", "shots")
 
 
 def home_dir() -> Path:

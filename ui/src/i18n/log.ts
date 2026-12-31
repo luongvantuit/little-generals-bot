@@ -34,6 +34,14 @@ const RULES: [RegExp, (...parts: string[]) => string][] = [
   [/^opening the emulator$/, () => "Đang mở giả lập"],
   [/^opening the game$/, () => "Đang mở game"],
   [/^emulator closed$/, () => "Đã đóng giả lập"],
+  [
+    /^season started on (\d+)-(\d+)-(\d+), read from the game$/,
+    (year, month, day) => `Mùa bắt đầu ${day}/${month}/${year}, đọc từ game`,
+  ],
+  [
+    /^the season countdown was not read.+$/,
+    () => "Chưa đọc được đếm ngược mùa, đang dùng ngày tự tính",
+  ],
   [/^stopped$/, () => "Đã dừng"],
   [/^logging in$/, () => "Đăng nhập"],
   [/^no chosen chapter opens today$/, () => "Hôm nay không có ải đã chọn"],
