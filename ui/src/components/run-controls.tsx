@@ -1,10 +1,8 @@
 import { AnimatePresence, motion } from "motion/react"
 
-import { Button } from "@/components/ui/button"
+import { PillButton } from "@/components/pill-button"
 import { Label } from "@/components/ui/label"
-import { PlayIcon } from "@/components/ui/play"
 import { Switch } from "@/components/ui/switch"
-import { useIconMotion } from "@/hooks/use-icon-motion"
 import { useText } from "@/i18n/use-text"
 
 type Props = {
@@ -29,11 +27,10 @@ export function RunControls({
   onAutomatic,
 }: Props) {
   const { t } = useText()
-  const [playIcon, playControl] = useIconMotion()
   const testing = busy === "automatic"
 
   return (
-    <div className="flex h-8 items-center gap-2">
+    <div className="flex h-10 items-center gap-2">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={running ? "running" : "idle"}
@@ -45,26 +42,21 @@ export function RunControls({
         >
           {running ? (
             <>
-              <Button
-                variant="destructive"
+              <PillButton
+                look="stop"
                 disabled={busy === "stop"}
                 onClick={onStop}
               >
                 {t("stop")}
-              </Button>
+              </PillButton>
               <p className="ml-2 text-sm text-ok">
                 {step ? t("progress", step) : t("running")}
               </p>
             </>
           ) : (
-            <Button
-              disabled={busy === "start"}
-              onClick={onStart}
-              {...playControl}
-            >
-              <PlayIcon ref={playIcon} size={16} />
+            <PillButton disabled={busy === "start"} onClick={onStart}>
               {t("fight")}
-            </Button>
+            </PillButton>
           )}
         </motion.div>
       </AnimatePresence>

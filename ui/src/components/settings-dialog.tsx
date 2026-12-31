@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { PillButton } from "@/components/pill-button"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -57,7 +58,11 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" className="w-full justify-start" {...control}>
+        <Button
+          variant="ghost"
+          className="h-10 w-full justify-start gap-2.5 rounded-none px-4 font-normal hover:bg-accent"
+          {...control}
+        >
           <SlidersHorizontalIcon ref={icon} size={16} />
           {t("settings")}
         </Button>
@@ -76,22 +81,23 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
               {state.data_folder}
             </p>
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
+              <PillButton
+                look="line"
+                small
                 disabled={state.running}
                 onClick={chooseFolder}
               >
                 {t("move")}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
+              </PillButton>
+              <PillButton
+                look="line"
+                small
+                className="border-transparent"
                 disabled={state.running}
                 onClick={() => onMove("")}
               >
                 {t("useDefault")}
-              </Button>
+              </PillButton>
             </div>
           </div>
           <div className="grid gap-2">
@@ -99,20 +105,22 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
             <div className="flex gap-2">
               <Input
                 id="adb"
+                className="h-10 bg-background dark:bg-transparent"
                 value={adb}
                 placeholder={t("foundByItself")}
                 onChange={(event) => setAdb(event.target.value)}
                 onBlur={() => onSave({ adb: adb.trim() })}
               />
-              <Button variant="outline" onClick={chooseAdb}>
+              <PillButton look="line" className="px-4" onClick={chooseAdb}>
                 {t("browse")}
-              </Button>
+              </PillButton>
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="instance">{t("instance")}</Label>
             <Input
               id="instance"
+              className="h-10 bg-background dark:bg-transparent"
               value={instance}
               placeholder={t("instanceHint")}
               onChange={(event) => setInstance(event.target.value)}
@@ -133,7 +141,10 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
               value={language}
               onValueChange={(value) => onSave({ language: value })}
             >
-              <SelectTrigger id="language" className="w-36">
+              <SelectTrigger
+                id="language"
+                className="w-36 bg-background data-[size=default]:h-10 dark:bg-transparent"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">

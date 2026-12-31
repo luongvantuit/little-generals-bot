@@ -35,14 +35,14 @@ export function EmulatorPicker({
   return (
     <div className="grid gap-3">
       {detecting ? (
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-10 w-full rounded-lg" />
       ) : (
         <Select
           value={serial || AUTOMATIC}
           onValueChange={(value) => onChoose(value === AUTOMATIC ? "" : value)}
         >
           <SelectTrigger
-            className="w-full bg-background"
+            className="w-full bg-background data-[size=default]:h-10 dark:bg-background dark:hover:bg-accent"
             aria-label={t("emulator")}
           >
             <SelectValue />

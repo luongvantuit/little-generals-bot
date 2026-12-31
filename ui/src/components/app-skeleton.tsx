@@ -17,7 +17,7 @@ export function AppSkeleton({ problem }: { problem: string }) {
         </div>
         <div className="grid gap-4 px-4 py-5">
           <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-10 w-full rounded-lg" />
           <Skeleton className="h-1 w-full" />
         </div>
       </aside>
@@ -30,7 +30,7 @@ export function AppSkeleton({ problem }: { problem: string }) {
             </div>
             <Skeleton className="h-7 w-40" />
           </div>
-          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-10 w-36 rounded-full" />
         </div>
         {problem ? (
           <p role="alert" className="px-6 py-4 text-sm text-destructive">

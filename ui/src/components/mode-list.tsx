@@ -66,6 +66,7 @@ export function ModeList({ state, mode, next, onMode, onChapters }: Props) {
                       )}
                     >
                       <Checkbox
+                        className="bg-background dark:bg-transparent"
                         checked={chapters.includes(chapter)}
                         onCheckedChange={(chosen) =>
                           toggle(chapter, chosen === true)

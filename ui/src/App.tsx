@@ -7,6 +7,7 @@ import { CurrentField } from "@/components/current-field"
 import { EmulatorPicker } from "@/components/emulator-picker"
 import { ModeList } from "@/components/mode-list"
 import { Opening } from "@/components/opening"
+import { PillButton } from "@/components/pill-button"
 import { RunControls } from "@/components/run-controls"
 import { Section } from "@/components/section"
 import { SettingsDialog } from "@/components/settings-dialog"
@@ -67,6 +68,7 @@ export function App() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  className="rounded-[6px] text-muted-foreground hover:bg-accent"
                   aria-label={t("detect")}
                   title={t("detect")}
                   disabled={busy === "detect"}
@@ -89,7 +91,7 @@ export function App() {
                 onChoose={(serial) => save({ serial })}
               />
             </Section>
-            <div className="mt-auto p-2">
+            <div className="mt-auto border-t border-sidebar-border">
               <SettingsDialog
                 state={state}
                 problem={problem}
@@ -140,9 +142,9 @@ export function App() {
                     : t("folderLost", { folder: state.data_folder_lost })}
                 </span>
                 {problem && (
-                  <Button variant="ghost" size="sm" onClick={dismiss}>
+                  <PillButton look="line" small onClick={dismiss}>
                     {t("dismiss")}
-                  </Button>
+                  </PillButton>
                 )}
               </div>
             )}

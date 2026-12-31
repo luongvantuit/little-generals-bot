@@ -7,33 +7,37 @@ import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-export interface PlayIconHandle {
+export interface ArrowRightIconHandle {
   startAnimation: () => void;
   stopAnimation: () => void;
 }
 
-interface PlayIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ArrowRightIconProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
 }
 
 const PATH_VARIANTS: Variants = {
-  normal: {
-    x: 0,
-    rotate: 0,
-  },
+  normal: { d: "M5 12h14" },
   animate: {
-    x: [0, -1, 2, 0],
-    rotate: [0, -10, 0, 0],
+    d: ["M5 12h14", "M5 12h9", "M5 12h14"],
     transition: {
-      duration: 0.5,
-      times: [0, 0.2, 0.5, 1],
-      stiffness: 260,
-      damping: 20,
+      duration: 0.4,
     },
   },
 };
 
-const PlayIcon = forwardRef<PlayIconHandle, PlayIconProps>(
+const SECONDARY_PATH_VARIANTS: Variants = {
+  normal: { d: "m12 5 7 7-7 7", translateX: 0 },
+  animate: {
+    d: "m12 5 7 7-7 7",
+    translateX: [0, -3, 0],
+    transition: {
+      duration: 0.4,
+    },
+  },
+};
+
+const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
   ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
     const controls = useAnimation();
     const isControlledRef = useRef(false);
@@ -68,6 +72,7 @@ const PlayIcon = forwardRef<PlayIconHandle, PlayIconProps>(
       },
       [controls, onMouseLeave]
     );
+
     return (
       <div
         className={cn(className)}
@@ -75,7 +80,7 @@ const PlayIcon = forwardRef<PlayIconHandle, PlayIconProps>(
         onMouseLeave={handleMouseLeave}
         {...props}
       >
-        <motion.svg
+        <svg
           fill="none"
           height={size}
           stroke="currentColor"
@@ -86,17 +91,22 @@ const PlayIcon = forwardRef<PlayIconHandle, PlayIconProps>(
           width={size}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <motion.polygon
+          <motion.path
             animate={controls}
-            points="6 3 20 12 6 21 6 3"
+            d="M5 12h14"
             variants={PATH_VARIANTS}
           />
-        </motion.svg>
+          <motion.path
+            animate={controls}
+            d="m12 5 7 7-7 7"
+            variants={SECONDARY_PATH_VARIANTS}
+          />
+        </svg>
       </div>
     );
   }
 );
 
-PlayIcon.displayName = "PlayIcon";
+ArrowRightIcon.displayName = "ArrowRightIcon";
 
-export { PlayIcon };
+export { ArrowRightIcon };

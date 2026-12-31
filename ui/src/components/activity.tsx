@@ -1,4 +1,3 @@
-import { motion } from "motion/react"
 import { useEffect, useRef } from "react"
 
 import { useText } from "@/i18n/use-text"
@@ -25,16 +24,9 @@ export function Activity({ entries }: { entries: Entry[] }) {
         <p className="py-4 text-sm text-muted-foreground">{t("empty")}</p>
       )}
       {entries.map(({ day, time, text, failed }, index) => (
-        <motion.p
+        <p
           key={`${day} ${time} ${index}`}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.35,
-            delay: Math.max(0, 8 - (entries.length - index)) * 0.03,
-            ease: [0.2, 0.8, 0.1, 1],
-          }}
-          className="grid grid-cols-[4.5rem_minmax(0,1fr)] border-b py-2.5 text-sm last:border-b-0"
+          className="grid animate-rise grid-cols-[4.5rem_minmax(0,1fr)] border-b py-2.5 text-sm last:border-b-0 motion-reduce:animate-none"
         >
           <time
             title={day}
@@ -45,7 +37,7 @@ export function Activity({ entries }: { entries: Entry[] }) {
           <span className={cn("wrap-anywhere", failed && "text-destructive")}>
             {log(text)}
           </span>
-        </motion.p>
+        </p>
       ))}
     </div>
   )
