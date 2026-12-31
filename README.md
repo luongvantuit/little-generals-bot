@@ -66,17 +66,22 @@ If the computer has no adb, the window offers to download it from Google. Emulat
 The computer has to be on, awake and logged in at 07:50 on an opening day, and at 09:55 for the hero
 challenge. Do not log in on another device while it plays.
 
-## Daily tasks
+## Daily chores
 
-**Not yet tried in the real game.** It was written from the texts in the game and tested against a simulated one.
+**Not yet tried in the real game.** It was written from the texts and page layouts in the game and tested against a
+simulated one.
 
-Choose **Daily tasks**, switch on what the bot may do, and press **Do them now**. The bot opens the game's daily page,
-collects what is ready, and does each switched-on task that is still open. A task the account does not have, or that
-makes no progress twice, is skipped. At 100 points it takes the chest. The log ends with what was done and skipped.
+Choose **Daily chores**, switch on what the bot may do, and press **Do them now**. The bot opens the page of each chore,
+does it when the account can, and otherwise goes on to the next one. The log ends with what was done and skipped.
 
-It uses free turns only and answers Cancel when the game asks to spend. It works in the Vietnamese version of the game.
-The switches cover friend gifts, guild donation, the free recruit and the daily dungeon sweep. Daily tasks do not start
-by themselves yet.
+| Where | Chores |
+| --- | --- |
+| Menu | mail, daily sign-in |
+| City and battle page | idle income, voyages, Trial Tower daily reward, three likes on the ranking, free Chieu Tai at the inn |
+| Daily page | friend gifts, guild donation, free recruit, daily dungeon sweep, task rewards and the 100-point chest |
+
+It uses free turns only and answers Cancel when the game asks to spend. Voyages use voyage energy. It works in the
+Vietnamese version of the game, and does not start by itself yet.
 
 ## Use a real phone
 

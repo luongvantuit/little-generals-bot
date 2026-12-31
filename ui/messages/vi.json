@@ -16,7 +16,7 @@
     "hours": "giờ",
     "minutes": "phút",
     "seconds": "giây",
-    "daily": "Nhiệm vụ hằng ngày"
+    "daily": "Việc hằng ngày"
   },
   "emulator": {
     "title": "Thiết bị",
@@ -168,7 +168,7 @@
     "detect": "Dò thiết bị"
   },
   "daily": {
-    "rule": "Chỉ dùng lượt miễn phí. Việc nào tốn Bảo Ngọc thì bỏ qua.",
+    "rule": "Chỉ dùng lượt miễn phí. Việc tốn Bảo Ngọc hoặc chưa đủ điều kiện thì bỏ qua.",
     "friends": "Nhận/Gửi quà bạn bè",
     "friendsNeeds": "Cấp 14, có bạn bè",
     "donate": "Cúng Tế Bang 2 lần",
@@ -177,13 +177,38 @@
     "recruitNeeds": "Còn lượt miễn phí",
     "dungeon": "Quét Phó Bản Ngày 3 lần",
     "dungeonNeeds": "Cấp 13, đã qua ít nhất 1 tầng",
-    "goal": "Mục tiêu: 100 điểm",
-    "start": "Làm ngay"
+    "goal": "Đang bật {chosen}/{all} việc",
+    "start": "Làm ngay",
+    "mail": "Nhận hết thư",
+    "mailNeeds": "Cấp 10",
+    "sign": "Điểm danh hằng ngày",
+    "signNeeds": "Cấp 6",
+    "idle": "Nhận thu hoạch treo máy",
+    "idleNeeds": "Lúc nào cũng được",
+    "voyage": "Viễn Chinh: nhận quà, phái 3 lượt",
+    "voyageNeeds": "Cấp 12, còn sức Viễn Chinh",
+    "tower": "Thưởng ngày Tháp Thí Luyện",
+    "towerNeeds": "Đã qua tầng 10",
+    "likes": "Thích 3 người trên BXH",
+    "likesNeeds": "Cấp 11",
+    "inn": "Chiêu Tài miễn phí ở Quán Trọ",
+    "innNeeds": "Cấp 36, còn lượt miễn phí",
+    "collect": "Thưởng nhiệm vụ, rương 100 điểm",
+    "collectNeeds": "Cấp 10",
+    "everything": "Tất cả"
   },
   "errand": {
     "friends": "Quà bạn bè",
     "donate": "Cúng Tế Bang",
     "recruit": "Chiêu mộ miễn phí",
-    "dungeon": "Phó Bản Ngày"
+    "dungeon": "Phó Bản Ngày",
+    "mail": "Thư",
+    "sign": "Điểm danh",
+    "idle": "Thu hoạch treo máy",
+    "voyage": "Viễn Chinh",
+    "tower": "Thưởng Tháp Thí Luyện",
+    "likes": "Thích trên BXH",
+    "inn": "Chiêu Tài",
+    "collect": "Thưởng nhiệm vụ"
   }
 }

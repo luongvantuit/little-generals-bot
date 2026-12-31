@@ -16,7 +16,7 @@
     "hours": "h",
     "minutes": "min",
     "seconds": "s",
-    "daily": "Daily tasks"
+    "daily": "Daily chores"
   },
   "emulator": {
     "title": "Device",
@@ -168,7 +168,7 @@
     "detect": "Find devices"
   },
   "daily": {
-    "rule": "Free turns only. A task that costs Bao Ngoc is skipped.",
+    "rule": "Free turns only. What costs Bao Ngoc or cannot be done yet is skipped.",
     "friends": "Swap gifts with friends",
     "friendsNeeds": "Level 14, with friends",
     "donate": "Guild donation twice",
@@ -177,13 +177,38 @@
     "recruitNeeds": "Free recruit not used yet",
     "dungeon": "Daily dungeon sweep 3 times",
     "dungeonNeeds": "Level 13, a floor already cleared",
-    "goal": "Goal: 100 points",
-    "start": "Do them now"
+    "goal": "{chosen} of {all} chores on",
+    "start": "Do them now",
+    "mail": "Collect the mail",
+    "mailNeeds": "Level 10",
+    "sign": "Daily sign-in",
+    "signNeeds": "Level 6",
+    "idle": "Collect idle income",
+    "idleNeeds": "Always",
+    "voyage": "Voyage: collect, then send 3",
+    "voyageNeeds": "Level 12, with voyage energy",
+    "tower": "Trial Tower daily reward",
+    "towerNeeds": "Passed floor 10",
+    "likes": "Like 3 players on the ranking",
+    "likesNeeds": "Level 11",
+    "inn": "Free Chieu Tai at the inn",
+    "innNeeds": "Level 36, free turn left",
+    "collect": "Task rewards, 100-point chest",
+    "collectNeeds": "Level 10",
+    "everything": "All"
   },
   "errand": {
     "friends": "Friend gifts",
     "donate": "Guild donation",
     "recruit": "Free recruit",
-    "dungeon": "Daily dungeon"
+    "dungeon": "Daily dungeon",
+    "mail": "Mail",
+    "sign": "Sign-in",
+    "idle": "Idle income",
+    "voyage": "Voyage",
+    "tower": "Trial Tower reward",
+    "likes": "Likes",
+    "inn": "Inn Chieu Tai",
+    "collect": "Task rewards"
   }
 }

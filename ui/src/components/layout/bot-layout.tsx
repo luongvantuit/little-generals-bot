@@ -31,6 +31,7 @@ import {
   type Mode,
   type Settings,
   type State,
+  ERRANDS,
 } from "@/lib/bridge"
 
 const WAITS = ["start", "stop", "automatic", "move", "adb", "wireless"]
@@ -66,7 +67,10 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
     },
     daily: {
       title: t("mode.daily"),
-      note: t("daily.goal"),
+      note: t("daily.goal", {
+        chosen: state.settings.errands.length,
+        all: ERRANDS.length,
+      }),
       action: t("daily.start"),
     },
   }

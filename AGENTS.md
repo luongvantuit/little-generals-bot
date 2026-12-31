@@ -26,13 +26,19 @@ language. Add a sentence to both files. `tests/test_messages.py` compares the tw
 `log.play` is the line the window counts fights from, so an engine must log it too:
 `Message("log.play", {"screen": ..., "fights": ..., "losses": ...})`.
 
-## Daily tasks
+## Daily chores
 
-`little_generals/daily.py` finds everything by reading text; it uses no learned pictures. An `Errand` is one switch: the
-words of its row on the daily page, the buttons to press, and `turns`/`free` where a popup shows how many turns are left.
-`places` gives each new try another place. Press only buttons that are free by their own text, and never one whose text
-stays the same when it starts to cost. A new errand also needs its texts in `ui/messages` and its name in `ERRANDS` of
-`ui/src/lib/bridge.ts`.
+`little_generals/daily.py` finds buttons by reading text; it uses no learned pictures. There are two kinds of switch:
+
+- A `Chore` is a path of `Tap`s from the menu or the city. A `Tap` names the text to press, or a point measured from the
+  `top` or `bottom` of a 720-wide frame for a button without text. `when` is text that must be on the screen first.
+- An `Errand` is a row of the daily page: the words of the row, the buttons to press, and `turns`/`free` where a popup
+  shows how many turns are left. `places` gives each new try another place.
+
+The reader drops accented letters ("Xac nhn"), so compare with `matching` and `holds`, never with `==`. Press only what is
+free by its own text. Where a button keeps its text when it starts to cost, require the text that says it is free. A new
+switch also needs its texts in `ui/messages`, its name in `ERRANDS` of `ui/src/lib/bridge.ts` and in the default of
+`Settings.errands`.
 
 ## Engines
 

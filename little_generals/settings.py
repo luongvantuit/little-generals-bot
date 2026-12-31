@@ -73,7 +73,20 @@ class Settings:
     chapters: tuple[int, ...] = (2, 3, 4)
     sea: bool = True
     hero: bool = False
-    errands: tuple[str, ...] = ("friends", "donate", "recruit", "dungeon")
+    errands: tuple[str, ...] = (
+        "mail",
+        "sign",
+        "idle",
+        "voyage",
+        "tower",
+        "likes",
+        "inn",
+        "friends",
+        "donate",
+        "recruit",
+        "dungeon",
+        "collect",
+    )
     language: str = ""
     adb: str = ""
     serial: str = ""

@@ -149,7 +149,7 @@ def run_daily(climber: Climber) -> None:
     sight = climber.sight
     runner = daily.Runner(climber.device, lambda frame: sight.reader.read(frame.large))
     outcome = runner.run(Settings.load().errands, time.monotonic() + DAILY_LIMIT)
-    titles = {errand.name: Message(errand.title) for errand in daily.ERRANDS}
+    titles = {name: Message(title) for name, title in daily.TITLES.items()}
     said = Message(
         "log.daily_result",
         {

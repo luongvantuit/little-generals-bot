@@ -1,6 +1,19 @@
 export type Mode = "sea" | "hero" | "daily"
 
-export const ERRANDS = ["friends", "donate", "recruit", "dungeon"] as const
+export const ERRANDS = [
+  "mail",
+  "sign",
+  "idle",
+  "voyage",
+  "tower",
+  "likes",
+  "inn",
+  "friends",
+  "donate",
+  "recruit",
+  "dungeon",
+  "collect",
+] as const
 
 export type Errand = (typeof ERRANDS)[number]
 

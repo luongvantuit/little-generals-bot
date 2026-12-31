@@ -17,11 +17,22 @@ LIST = {
 }
 
 
+BLURRED = str.maketrans("", "", "ậữạảẩ")
+CORNERS = {
+    ("city", "menu"): (655, 1213),
+    ("city", "march"): (56, 1201),
+    ("march", "hangup"): (360, 899),
+    ("ranks", "rank"): (360, 340),
+}
+HEARTS = ((284, 246), (479, 312), (90, 293))
+
+
 class Town:
-    def __init__(self, open_tasks=tuple(LIST), points=0, donated=0, free=True, no_effect=(), visible=10):
+    def __init__(self, open_tasks=tuple(LIST), points=0, donated=0, free=True, no_effect=(), visible=10, energy=3):
         self.clock = Clock()
         self.tasks = dict.fromkeys(open_tasks, "go")
         self.points, self.donated, self.free = points, donated, free
+        self.energy, self.claimed, self.liked, self.view = energy, [], set(), 0
         self.swept, self.mine = set(), ""
         self.no_effect, self.visible, self.scroll = no_effect, visible, 0
         self.page, self.behind, self.spent, self.chests, self.taps = "login", "city", 0, 0, []
@@ -43,10 +54,11 @@ class Town:
         return Frame(Image.new("RGBX", (720, 1280)))
 
     def read(self, frame):
-        return [Word(text, (x - 60, y - 15, x + 60, y + 15)) for text, x, y in self.shown()]
+        return [Word(text.translate(BLURRED), (x - 60, y - 15, x + 60, y + 15)) for text, x, y in self.shown()]
 
     def swipe(self, height, up):
-        self.scroll += 1
+        self.scroll += self.page == "list"
+        self.view += (1 if up else -1) if self.page == "city" else 0
 
     def finish(self, name):
         if name not in self.no_effect:
@@ -55,7 +67,14 @@ class Town:
     def tap(self, x, y):
         text = next((t for t, wx, wy in reversed(self.shown()) if abs(wx - x) <= 60 and abs(wy - y) <= 15), "")
         self.taps.append((self.page, text))
-        if self.page == "list" and text.strip() in ("Nhận", "Đến"):
+        near = [to for (page, to), (cx, cy) in CORNERS.items() if page == self.page and abs(x - cx) + abs(y - cy) < 30]
+        if near:
+            self.page = near[0]
+        elif self.page == "rank" and (x, y) in HEARTS:
+            self.liked.add((x, y))
+        elif abs(x - 61) + abs(y - 1215) < 20 and self.page != "login":
+            self.page = "city"
+        elif self.page == "list" and text.strip() in ("Nhận", "Đến"):
             name = next(n for n, (t, _) in LIST.items() for s, _, wy in self.shown() if s == t and wy == y - 20)
             self.scroll = 0
             if text == "Đến":
@@ -69,12 +88,31 @@ class Town:
             self.points = 0
         else:
             ACTIONS.get((self.page, text), lambda town: None)(self)
-            if not text and self.page not in ("login", "list"):
-                self.page = "list" if self.page == "reward" else "city"
+            if not text and self.page in ("reward", "ask", "costs", "pick"):
+                self.page = {"reward": "list", "ask": "donate"}.get(self.page, "city")
 
 
 def go(page):
     return lambda town: setattr(town, "page", page)
+
+
+def claim(name, page=None):
+    def claimed(town):
+        town.claimed.append(name)
+        town.page = page or town.page
+
+    return claimed
+
+
+def send(town):
+    town.energy -= 1
+    town.claimed.append("sent")
+    town.page = "voyage"
+
+
+def city(town):
+    signs = [("BXH", 200, 600), ("Quán", 500, 600), ("Trọ", 500, 630), ("Thí", 600, 400), ("Luyện", 600, 430)]
+    return [("Xuất", 56, 1240), ("Chiêu", 300, 700), ("mộ", 300, 732), *(signs if town.view < 0 else [])]
 
 
 def enter(mine):
@@ -104,7 +142,37 @@ def sweep(town):
 
 PAGES = {
     "login": lambda town: [("Vào game", 360, 924)],
-    "city": lambda town: [("Nhiệm vụ", 80, 400), ("Chiêu mộ", 300, 700)],
+    "city": city,
+    "menu": lambda town: [("Phúc lợi", 309, 670), ("Nhiệm vụ", 533, 670), ("Thư", 253, 880), ("Bạn", 588, 880)],
+    "mail": lambda town: [("Xóa thư đã đọc", 200, 1000), ("Nhận nhanh", 500, 1000)],
+    "welfare": lambda town: [("Điểm Danh", 120, 150), ("Hằng Ngày", 120, 180), ("Gói quà", 300, 150)],
+    "sign": lambda town: [
+        ("Điểm Danh", 120, 150),
+        ("Nhận thêm 1 lần" if "sign" in town.claimed else "Điểm danh", 360, 1000),
+    ],
+    "march": lambda town: [("Viễn Chinh", 656, 346), ("Cấp 126 mở khóa", 360, 1064)],
+    "hangup": lambda town: [
+        ("68.000 VNĐ kích hoạt", 460, 460),
+        ("Tác chiến nhanh", 160, 1060),
+        ("Nhận thu hoạch", 470, 1060),
+    ],
+    "voyage": lambda town: [
+        ("Nhận nhanh", 360, 1000),
+        ("Tiêu hao:", 400, 500),
+        ("Phái", 600, 500),
+        ("Tăng tốc", 600, 650),
+    ],
+    "pick": lambda town: [("Chỉ định Tướng", 360, 500), ("Phái nhanh", 200, 900), ("Phái", 520, 900)],
+    "tower": lambda town: [("Thưởng ngày", 660, 330), ("Khiêu Chiến", 360, 1070)],
+    "tower_gift": lambda town: [("Thưởng ngày", 360, 250), ("Nhận", 360, 1000)],
+    "ranks": lambda town: [("BXH lối chơi", 500, 1200), ("BXH thực lực", 640, 1200)],
+    "rank": lambda town: [(f"Lượt thích hôm nay: {len(town.liked)}/3", 93, 145)],
+    "inn": lambda town: [("Mục tiêu kinh doanh", 100, 1100), ("Chiêu Tài", 660, 1000)],
+    "coins": lambda town: [
+        ("Chiêu Tài", 360, 300),
+        ("Miễn phí" if town.free else "Số lần còn: 3/4", 360, 920),
+        ("Chiêu Tài", 360, 960),
+    ],
     "reward": lambda town: [("Nhấn vào chỗ trống để đóng", 360, 900)],
     "friends": lambda town: [("Quản lý bạn bè", 200, 1100), ("Nhận/Gửi nhanh", 520, 1100)],
     "donate": lambda town: [("Mỗi ngày có thể miễn phí cúng tế 2 lần", 360, 500), ("Cúng tế", 360, 1100)],
@@ -126,7 +194,31 @@ PAGES = {
 }
 ACTIONS = {
     ("login", "Vào game"): go("city"),
-    ("city", "Nhiệm vụ"): go("list"),
+    ("menu", "Nhiệm vụ"): go("list"),
+    ("menu", "Thư"): go("mail"),
+    ("menu", "Phúc lợi"): go("welfare"),
+    ("welfare", "Điểm Danh"): go("sign"),
+    ("sign", "Điểm danh"): claim("sign"),
+    ("sign", "Nhận thêm 1 lần"): claim("paid"),
+    ("mail", "Nhận nhanh"): claim("mail"),
+    ("mail", "Xóa thư đã đọc"): claim("deleted"),
+    ("hangup", "Nhận thu hoạch"): claim("idle"),
+    ("hangup", "68.000 VNĐ kích hoạt"): claim("paid"),
+    ("hangup", "Tác chiến nhanh"): claim("paid"),
+    ("march", "Viễn Chinh"): go("voyage"),
+    ("voyage", "Nhận nhanh"): claim("voyage"),
+    ("voyage", "Tăng tốc"): claim("paid"),
+    ("voyage", "Phái"): lambda town: setattr(town, "page", "pick" if town.energy else "voyage"),
+    ("pick", "Phái"): send,
+    ("city", "BXH"): go("ranks"),
+    ("city", "Quán"): go("inn"),
+    ("city", "Trọ"): go("inn"),
+    ("city", "Thí"): go("tower"),
+    ("city", "Luyện"): go("tower"),
+    ("tower", "Thưởng ngày"): go("tower_gift"),
+    ("tower_gift", "Nhận"): claim("tower"),
+    ("inn", "Chiêu Tài"): go("coins"),
+    ("coins", "Chiêu Tài"): lambda town: claim("inn" if town.free else "paid")(town),
     ("friends", "Nhận/Gửi nhanh"): lambda town: town.finish("friends"),
     ("donate", "Cúng tế"): go("ask"),
     ("ask", "Cúng tế"): donate,
@@ -140,7 +232,11 @@ ACTIONS = {
 }
 
 
-def play(town, chosen=daily.NAMES):
+LISTED = ("friends", "donate", "recruit", "dungeon", "collect")
+WALKED = ("mail", "sign", "idle", "voyage", "tower", "likes", "inn")
+
+
+def play(town, chosen=LISTED):
     runner = daily.Runner(town, town.read, town.clock, town.clock.sleep)
     return runner.run(chosen, town.clock() + 1200)
 
@@ -153,25 +249,25 @@ def home(tmp_path, monkeypatch):
 def test_every_chosen_task_is_done_and_claimed_without_spending():
     town = Town()
     outcome = play(town)
-    assert (sorted(outcome.done), outcome.skipped) == (sorted(daily.NAMES), [])
+    assert (sorted(outcome.done), outcome.skipped) == (sorted(LISTED), [])
     assert (outcome.points, town.spent, town.donated) == (50, 0, 2)
     assert town.tasks["arena"] == "go"
 
 
 def test_only_the_tasks_that_are_switched_on_are_done():
     town = Town()
-    outcome = play(town, ("friends",))
-    assert (outcome.done, outcome.points) == (["friends"], 10)
+    outcome = play(town, ("friends", "collect"))
+    assert (outcome.done, outcome.points) == (["collect", "friends"], 10)
     assert {name for name, state in town.tasks.items() if state == "go"} == {"donate", "recruit", "dungeon", "arena"}
 
 
 def test_a_task_the_account_does_not_have_is_skipped():
     outcome = play(Town(open_tasks=("friends", "recruit")))
-    assert (sorted(outcome.done), sorted(outcome.skipped)) == (["friends", "recruit"], ["donate", "dungeon"])
+    assert (sorted(outcome.done), sorted(outcome.skipped)) == (["collect", "friends", "recruit"], ["donate", "dungeon"])
 
 
 def test_tasks_below_the_fold_are_found():
-    assert sorted(play(Town(visible=2)).done) == sorted(daily.NAMES)
+    assert sorted(play(Town(visible=2)).done) == sorted(LISTED)
 
 
 def test_used_up_free_turns_are_never_paid_for():
@@ -193,13 +289,58 @@ def test_a_stuck_task_is_tried_twice_and_the_others_still_run():
     outcome = play(town)
     assert outcome.skipped == ["friends"]
     assert town.taps.count(("friends", "Nhận/Gửi nhanh")) == 2
-    assert len(outcome.done) == 3
+    assert len(outcome.done) == 4
 
 
 def test_the_chest_is_taken_once_at_a_hundred_points():
     town = Town(points=60)
     outcome = play(town)
-    assert (outcome.points, town.chests, town.spent, len(outcome.done)) == (100, 1, 0, 4)
+    assert (outcome.points, town.chests, town.spent, len(outcome.done)) == (100, 1, 0, 5)
+
+
+@pytest.mark.parametrize("name", WALKED)
+def test_each_everyday_chore_is_done_alone(name):
+    town = Town()
+    assert play(town, (name,)).done == [name]
+    assert "paid" not in town.claimed and "deleted" not in town.claimed
+    assert len(town.liked) == 3 if name == "likes" else name in town.claimed
+
+
+def test_everything_together_never_presses_what_costs():
+    town = Town()
+    outcome = play(town, daily.NAMES)
+    assert (outcome.skipped, town.spent) == ([], 0)
+    assert set(town.claimed) == {"mail", "sign", "idle", "voyage", "sent", "tower", "inn"}
+
+
+def test_three_voyages_are_sent_while_there_is_energy():
+    full, tired = Town(), Town(energy=1)
+    play(full, ("voyage",))
+    assert play(tired, ("voyage",)).done == ["voyage"]
+    assert (full.claimed.count("sent"), tired.claimed.count("sent")) == (3, 1)
+
+
+def test_the_inn_is_skipped_without_a_free_turn():
+    town = Town(free=False)
+    assert play(town, ("inn",)).skipped == ["inn"]
+    assert "paid" not in town.claimed
+
+
+def test_task_rewards_are_left_alone_when_switched_off():
+    town = Town()
+    outcome = play(town, ("friends",))
+    assert (outcome.done, town.points, town.tasks["friends"]) == (["friends"], 0, "get")
+
+
+def test_the_donation_waits_for_the_line_that_says_it_is_free(monkeypatch):
+    monkeypatch.setitem(PAGES, "ask", lambda town: [("Cúng tế", 360, 800)])
+    town = Town(open_tasks=("donate",), donated=2)
+    assert play(town, ("donate",)).skipped == ["donate"]
+    assert town.spent == 0
+
+
+def test_every_chore_has_a_switch_and_a_default():
+    assert set(Settings().errands) == set(daily.NAMES) == set(daily.TITLES)
 
 
 def test_the_choice_is_saved_and_daily_tasks_do_not_start_by_themselves():
