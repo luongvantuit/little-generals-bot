@@ -11,7 +11,7 @@ from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 CHAPTERS = (1, 2, 3, 4)
 MODES = ("sea", "hero")
 LOG_LINES = 300
