@@ -6,10 +6,13 @@ import tempfile
 from pathlib import Path
 
 dist = Path(__file__).resolve().parent.parent / "dist"
-if sys.platform == "darwin":
-    program = dist / "Little Generals Bot.app" / "Contents" / "MacOS" / "little-generals-bot"
+if len(sys.argv) > 1:
+    folder = Path(sys.argv[1])
+elif sys.platform == "darwin":
+    folder = dist / "Little Generals Bot.app" / "Contents" / "MacOS"
 else:
-    program = dist / "little-generals-bot" / "little-generals-bot.exe"
+    folder = dist / "little-generals-bot"
+program = folder / f"little-generals-bot{'.exe' if sys.platform == 'win32' else ''}"
 
 with tempfile.TemporaryDirectory() as home:
     environment = {**os.environ, "LITTLE_GENERALS_HOME": home}

@@ -36,6 +36,15 @@ built-in `Climber` plays. Changing those four names, `Result` or its `ended` val
 
 Packaged builds find no engines, so the files on the Releases page always use the built-in one.
 
+## Uninstalling
+
+`little_generals/uninstall.py` deletes files by name. A new file in the data folder must be added to `MOVED` in
+`settings.py` or `DATA` in `uninstall.py`, or it stays behind. The Windows uninstaller calls the `clean` command. A daily
+start that belongs to a source copy is left alone.
+
+`packaging/Vietnamese.isl` is Inno Setup's own unofficial translation; do not edit it. The version is in
+`pyproject.toml` and `control.py`.
+
 ## Checks
 
 Run the commands under "Work on it" in `README.md`. A push to `main` runs the same checks in CI. A commit that gets a

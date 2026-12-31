@@ -10,7 +10,7 @@ from little_generals import emulators, engine, host, season, worker
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CHAPTERS = (1, 2, 3, 4)
 MODES = ("sea", "hero")
 LOG_LINES = 300
@@ -39,6 +39,7 @@ class ProfileState:
 class Status:
     version: str
     engine: str
+    installed: bool
     running: bool
     automatic: list[str]
     openings: list[Opening]
@@ -87,6 +88,7 @@ class Control:
         return Status(
             version=VERSION,
             engine=engine.installed(),
+            installed=host.installation() is not None,
             running=self.running(),
             automatic=self.automatic(),
             openings=[Opening(chapter, at.isoformat()) for at, chapter in coming],

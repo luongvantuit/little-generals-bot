@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { PillButton } from "@/components/pill-button"
+import { UninstallForm } from "@/components/uninstall-form"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -30,9 +31,16 @@ type Props = {
   problem: string
   onSave: (changes: Partial<Settings>) => void
   onMove: (folder: string) => void
+  onUninstall: (data: boolean) => void
 }
 
-export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
+export function SettingsDialog({
+  state,
+  problem,
+  onSave,
+  onMove,
+  onUninstall,
+}: Props) {
   const { settings } = state
   const { t, language } = useText()
   const [icon, control] = useIconMotion()
@@ -154,6 +162,9 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
               </SelectContent>
             </Select>
           </div>
+          {state.installed && (
+            <UninstallForm disabled={state.running} onConfirm={onUninstall} />
+          )}
           {problem && (
             <p role="alert" className="text-sm text-destructive">
               {problem}

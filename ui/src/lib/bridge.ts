@@ -18,6 +18,7 @@ export type State = {
   settings: Settings
   profiles: Record<Mode, { name: string; learned: string[]; missing: string[] }>
   engine: string
+  installed: boolean
   data_folder: string
   data_folder_lost: string
   log: string[]
@@ -35,6 +36,7 @@ type Bridge = {
   automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>
   detect(): Promise<Answer<Emulator[]>>
   move(folder: string): Promise<Answer<string>>
+  uninstall(data: boolean): Promise<Answer<null>>
   choose_folder(): Promise<Answer<string>>
   choose_file(): Promise<Answer<string>>
 }

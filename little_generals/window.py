@@ -1,14 +1,17 @@
 import sys
+import threading
 from dataclasses import asdict
 from pathlib import Path
 
 import webview
 
+from little_generals import host, uninstall
 from little_generals.control import Control, ControlError
 from little_generals.host import HostError
 
 SIZE = (920, 620)
 SMALLEST = (800, 560)
+CLOSE_AFTER = 0.5
 
 
 def page() -> Path:
@@ -28,6 +31,7 @@ class Bridge:
     def __init__(self, control: Control) -> None:
         self._control = control
         self._window = None
+        self._after = None
 
     def state(self) -> dict:
         return answer(lambda: {**asdict(self._control.status()), "log": self._control.log()})
@@ -49,6 +53,15 @@ class Bridge:
 
     def move(self, folder: str) -> dict:
         return answer(self._control.move, folder)
+
+    def uninstall(self, data: bool) -> dict:
+        return answer(self._uninstall, data)
+
+    def _uninstall(self, data: bool) -> None:
+        if not host.WINDOWS:
+            uninstall.clean(data=False)
+        self._after = lambda: uninstall.leave(data)
+        threading.Timer(CLOSE_AFTER, self._window.destroy).start()
 
     def choose_folder(self) -> dict:
         return answer(self._choose, webview.FileDialog.FOLDER)
@@ -75,3 +88,5 @@ def show() -> None:
         text_select=True,
     )
     webview.start(http_server=True)
+    if bridge._after:
+        bridge._after()

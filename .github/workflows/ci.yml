@@ -80,10 +80,13 @@ jobs:
       - run: uv run pyinstaller --noconfirm packaging/little-generals-bot.spec
       - run: uv run python packaging/check.py
       - run: uv run python packaging/pack.py ${{ matrix.name }}
+      - run: uv run python packaging/try_install.py ${{ matrix.name }} --schedule
       - uses: actions/upload-artifact@v5
         with:
           name: little-generals-bot-${{ matrix.name }}
-          path: dist/*.zip
+          path: |
+            dist/*.dmg
+            dist/*-setup.exe
           if-no-files-found: error
 
   release:
@@ -98,6 +101,6 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

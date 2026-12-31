@@ -32,6 +32,10 @@ export const en = {
   instanceHint: "Only needed when there are several",
   closeAfter: "Close BlueStacks after an automatic run",
   language: "Language",
+  uninstall: "Uninstall",
+  uninstallHint: "Stops the bot, removes its daily start and deletes the app.",
+  deleteData: "Also delete settings, learned buttons and logs",
+  cancel: "Cancel",
 }
 
 export type Messages = typeof en
@@ -70,4 +74,8 @@ export const vi: Messages = {
   instanceHint: "Chỉ cần khi có nhiều máy ảo",
   closeAfter: "Đóng BlueStacks sau khi tự chạy",
   language: "Ngôn ngữ",
+  uninstall: "Gỡ cài đặt",
+  uninstallHint: "Dừng bot, xóa lịch tự chạy và xóa app khỏi máy.",
+  deleteData: "Xóa cả cài đặt, nút đã học và nhật ký",
+  cancel: "Hủy",
 }

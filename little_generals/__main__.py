@@ -60,6 +60,12 @@ def main() -> int:
         command.add_argument("--mode", choices=["sea", "hero"], default="sea")
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
     commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
+    for name, text in (
+        ("clean", "stop the bot and remove its schedule; the uninstaller runs this"),
+        ("uninstall", "remove the installed app"),
+    ):
+        command = commands.add_parser(name, help=text)
+        command.add_argument("--data", action="store_true", help="also delete settings, learned buttons and logs")
     args = parser.parse_args()
     if args.command == "calendar":
         if sys.stdout:
@@ -77,6 +83,13 @@ def main() -> int:
         return 0
     if args.command == "selftest":
         return selftest()
+    if args.command in ("clean", "uninstall"):
+        from little_generals import uninstall
+
+        if args.command == "uninstall":
+            return uninstall.run(args.data)
+        uninstall.clean(args.data)
+        return 0
     if args.command == "schedule":
         return set_schedule(args.mode, args.state == "on")
     from little_generals.window import show

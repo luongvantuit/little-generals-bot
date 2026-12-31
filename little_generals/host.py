@@ -22,6 +22,7 @@ PLAYER = "HD-Player.exe" if WINDOWS else "BlueStacks"
 LOCKED_BYTE = 1 << 20
 KEEP_SYSTEM_AND_DISPLAY_ON = 0x80000003
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+UNINSTALLER = "unins000.exe"
 
 TASK = """<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -227,6 +228,33 @@ def command(*arguments: str) -> list[str]:
     return [sys.executable, "-m", "little_generals", *arguments]
 
 
+def read_only(path: Path) -> bool:
+    return bool(os.statvfs(path).f_flag & os.ST_RDONLY)
+
+
+def installation() -> Path | None:
+    if not getattr(sys, "frozen", False):
+        return None
+    program = Path(sys.executable)
+    if WINDOWS:
+        uninstaller = program.with_name(UNINSTALLER)
+        return uninstaller if uninstaller.exists() else None
+    app = program.parents[2]
+    if not MACOS or app.suffix != ".app" or read_only(app) or not os.access(app.parent, os.W_OK):
+        return None
+    return app
+
+
+def close_other_copies() -> None:
+    if WINDOWS and getattr(sys, "frozen", False):
+        for name in (NAME, f"{NAME}-cli"):
+            subprocess.run(
+                ["taskkill", "/F", "/IM", f"{name}.exe", "/FI", f"PID ne {os.getpid()}"],
+                capture_output=True,
+                creationflags=NO_WINDOW,
+            )
+
+
 def work_dir() -> Path:
     return home_dir() if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 
@@ -285,6 +313,8 @@ def schedule(starts: list[datetime]) -> str:
     times = " and ".join(f"{start:%H:%M}" for start in starts)
     arguments, directory = command("scheduled"), work_dir()
     if MACOS:
+        if getattr(sys, "frozen", False) and read_only(Path(sys.executable)):
+            raise HostError("move the app to the Applications folder and open it from there first")
         domain = f"gui/{os.getuid()}"
         path, content = launch_agent(starts, arguments, directory)
         LAUNCH_AGENTS.mkdir(parents=True, exist_ok=True)
@@ -340,4 +370,20 @@ def is_scheduled() -> bool:
     if WINDOWS:
         found = subprocess.run(["schtasks", "/Query", "/TN", NAME], capture_output=True, creationflags=NO_WINDOW)
         return found.returncode == 0
+    return False
+
+
+def schedule_is_packaged() -> bool:
+    if MACOS:
+        job = plistlib.loads((LAUNCH_AGENTS / f"local.{NAME}.plist").read_bytes())
+        return any(Path(argument).name.startswith(NAME) for argument in job["ProgramArguments"])
+    if WINDOWS:
+        found = subprocess.run(
+            ["schtasks", "/Query", "/TN", NAME, "/XML"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            creationflags=NO_WINDOW,
+        )
+        return re.search(rf"{NAME}(-cli)?\.exe\"?</Command>", found.stdout) is not None
     return False

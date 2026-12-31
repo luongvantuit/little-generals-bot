@@ -99,6 +99,11 @@ export function App() {
                 onMove={(folder) =>
                   act("move", () => ask((bridge) => bridge.move(folder)))
                 }
+                onUninstall={(data) =>
+                  act("uninstall", () =>
+                    ask((bridge) => bridge.uninstall(data))
+                  )
+                }
               />
             </div>
           </aside>

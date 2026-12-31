@@ -24,7 +24,12 @@ This is a hobby project. It is not made or supported by the publisher of the gam
 
 ## Install
 
-Take the file for your system from the Releases page, unpack it and open it.
+Take the file for your system from the Releases page.
+
+- **Windows:** run `little-generals-bot-windows-x64-setup.exe`. It installs for your user only, needs no administrator
+  and adds the app to the Start menu. A newer version installs over the old one and keeps your data.
+- **macOS:** open `little-generals-bot-macos-arm64.dmg` and drag the app onto Applications. Open it from there: the
+  daily start does not work from the disk image.
 
 | System | State |
 | --- | --- |
@@ -33,8 +38,17 @@ Take the file for your system from the Releases page, unpack it and open it.
 | LDPlayer, MuMu Player, NoxPlayer, MEmu | searched for by their usual ports, not yet tried |
 | Linux | from source only, with an emulator you open yourself |
 
-The app is not signed. On macOS, right-click it and choose Open. On Windows, choose More info, then Run
+The app is not signed. On macOS, open it once, then choose Open Anyway in System Settings > Privacy & Security. On
+Windows, choose More info, then Run
 anyway. Windows also needs the Microsoft Edge WebView2 Runtime, which Windows 11 already has.
+
+## Uninstall
+
+Open Settings in the app and press **Uninstall**. On Windows, Settings > Apps does the same. It stops the bot, removes
+the daily start and the app, and asks whether to delete your settings, learned buttons and logs too. Dragging the
+macOS app to the Trash leaves the daily start and the data behind.
+
+If you used the 0.1.0 zip, turn Auto start off and on again in the new app, then delete the old folder.
 
 ## Use
 
@@ -101,11 +115,16 @@ uv run python -m little_generals
 uv run pytest
 uv run ruff check .
 uv run pyinstaller --noconfirm packaging/little-generals-bot.spec
+uv run python packaging/pack.py macos-arm64
+uv run python packaging/try_install.py macos-arm64
 ```
+
+`pack.py` makes the disk image on macOS and the installer on Windows, where it needs Inno Setup 6. `try_install.py`
+installs, updates and removes the result. It also clears the app's web cache on your computer.
 
 On Linux the window also needs `uv pip install "pywebview[qt]"`.
 
-Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`. `run` and
+Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`, `uninstall`. `run` and
 `schedule` take `--mode sea` or `--mode hero`.
 
 The icon is the game's own and belongs to its publisher.

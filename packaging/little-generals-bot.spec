@@ -1,10 +1,12 @@
 import sys
+import tomllib
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files
 
 root = Path(SPECPATH).parent
 NAME = "little-generals-bot"
+version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 icon = str(root / "packaging" / "icon.png")
 page = root / "ui" / "dist"
 if not (page / "index.html").exists():
@@ -26,4 +28,11 @@ window = EXE(archive, analysis.scripts, exclude_binaries=True, name=NAME, icon=i
 terminal = EXE(archive, analysis.scripts, exclude_binaries=True, name=f"{NAME}-cli", icon=icon, console=True)
 folder = COLLECT(window, terminal, analysis.binaries, analysis.datas, name=NAME)
 if sys.platform == "darwin":
-    BUNDLE(folder, name="Little Generals Bot.app", icon=icon, bundle_identifier=f"local.{NAME}")
+    BUNDLE(
+        folder,
+        name="Little Generals Bot.app",
+        icon=icon,
+        bundle_identifier=f"local.{NAME}",
+        version=version,
+        info_plist={"LSBackgroundOnly": False},
+    )
