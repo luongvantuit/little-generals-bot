@@ -56,8 +56,8 @@ def main() -> int:
     commands.add_parser("scheduled", help="wait for today's opening, then fight")
     schedule = commands.add_parser("schedule", help="let a mode start by itself")
     schedule.add_argument("state", choices=["on", "off"])
-    for command in (run, schedule):
-        command.add_argument("--mode", choices=["sea", "hero"], default="sea")
+    run.add_argument("--mode", choices=["sea", "hero", "daily"], default="sea")
+    schedule.add_argument("--mode", choices=["sea", "hero"], default="sea")
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
     commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
     commands.add_parser("get-adb", help="download adb from Google into the data folder")

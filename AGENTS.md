@@ -26,6 +26,14 @@ language. Add a sentence to both files. `tests/test_messages.py` compares the tw
 `log.play` is the line the window counts fights from, so an engine must log it too:
 `Message("log.play", {"screen": ..., "fights": ..., "losses": ...})`.
 
+## Daily tasks
+
+`little_generals/daily.py` finds everything by reading text; it uses no learned pictures. An `Errand` is one switch: the
+words of its row on the daily page, the buttons to press, and `turns`/`free` where a popup shows how many turns are left.
+`places` gives each new try another place. Press only buttons that are free by their own text, and never one whose text
+stays the same when it starts to cost. A new errand also needs its texts in `ui/messages` and its name in `ERRANDS` of
+`ui/src/lib/bridge.ts`.
+
 ## Engines
 
 `little_generals/engine.py` looks for an installed Python package with an entry point in the group

@@ -66,6 +66,18 @@ If the computer has no adb, the window offers to download it from Google. Emulat
 The computer has to be on, awake and logged in at 07:50 on an opening day, and at 09:55 for the hero
 challenge. Do not log in on another device while it plays.
 
+## Daily tasks
+
+**Not yet tried in the real game.** It was written from the texts in the game and tested against a simulated one.
+
+Choose **Daily tasks**, switch on what the bot may do, and press **Do them now**. The bot opens the game's daily page,
+collects what is ready, and does each switched-on task that is still open. A task the account does not have, or that
+makes no progress twice, is skipped. At 100 points it takes the chest. The log ends with what was done and skipped.
+
+It uses free turns only and answers Cancel when the game asks to spend. It works in the Vietnamese version of the game.
+The switches cover friend gifts, guild donation, the free recruit and the daily dungeon sweep. Daily tasks do not start
+by themselves yet.
+
 ## Use a real phone
 
 The bot controls a phone the same way as an emulator: it looks at the screen and taps.
@@ -143,7 +155,7 @@ installs, updates and removes the result. It also clears the app's web cache on 
 On Linux the window also needs `uv pip install "pywebview[qt]"`.
 
 Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `get-adb`, `mcp`, `selftest`, `uninstall`. `run` and
-`schedule` take `--mode sea` or `--mode hero`.
+`schedule` take `--mode sea` or `--mode hero`, and `run` also `--mode daily`.
 
 The icon is the game's own and belongs to its publisher.
 

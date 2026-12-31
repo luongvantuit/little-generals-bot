@@ -15,7 +15,8 @@
     "days": "d",
     "hours": "h",
     "minutes": "min",
-    "seconds": "s"
+    "seconds": "s",
+    "daily": "Daily tasks"
   },
   "emulator": {
     "title": "Device",
@@ -84,7 +85,11 @@
     "hero_off": "The hero challenge is off",
     "stopped": "Stopped",
     "failed": "Stopped by a problem: {reason}",
-    "unexpected": "Unexpected error: {reason}"
+    "unexpected": "Unexpected error: {reason}",
+    "errand_started": "Doing: {errand}",
+    "errand_costs": "{errand}: no free turn left, skipped",
+    "chest_taken": "100 points reached, chest taken",
+    "daily_result": "{points}/100 points. Done: {done}. Skipped: {skipped}"
   },
   "ended": {
     "finished": "Finished",
@@ -161,5 +166,24 @@
     "wireless": "To drop the cable, choose the phone and press Switch to Wi-Fi. Both must be on the same Wi-Fi. Do it again after the phone restarts.",
     "keep": "Remove the screen PIN or leave the phone unlocked, and keep it charging while the bot plays.",
     "detect": "Find devices"
+  },
+  "daily": {
+    "rule": "Free turns only. A task that costs Bao Ngoc is skipped.",
+    "friends": "Swap gifts with friends",
+    "friendsNeeds": "Level 14, with friends",
+    "donate": "Guild donation twice",
+    "donateNeeds": "In a guild",
+    "recruit": "Recruit once",
+    "recruitNeeds": "Free recruit not used yet",
+    "dungeon": "Daily dungeon sweep 3 times",
+    "dungeonNeeds": "Level 13, a floor already cleared",
+    "goal": "Goal: 100 points",
+    "start": "Do them now"
+  },
+  "errand": {
+    "friends": "Friend gifts",
+    "donate": "Guild donation",
+    "recruit": "Free recruit",
+    "dungeon": "Daily dungeon"
   }
 }

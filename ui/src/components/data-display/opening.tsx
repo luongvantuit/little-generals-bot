@@ -2,12 +2,15 @@ import { useFormatter } from "use-intl"
 
 import { Countdown } from "@/components/data-display/countdown"
 
-function Opening({ title, at }: { title: string; at?: string }) {
+type Props = { title: string; at?: string; note?: string }
+
+function Opening({ title, at, note }: Props) {
   const format = useFormatter()
   return (
     <div data-slot="opening" className="flex items-start justify-between gap-6">
       <div>
         <h1 className="text-2xl font-extrabold">{title}</h1>
+        {note && <p className="mt-1 text-sm text-foreground/85">{note}</p>}
         {at && (
           <p className="mt-1 text-sm text-foreground/85 first-letter:uppercase">
             {format.dateTime(new Date(at), "opening")}

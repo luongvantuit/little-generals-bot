@@ -10,8 +10,9 @@ type Props = {
   running: boolean
   busy: string
   step?: { fights: number; losses: number }
-  automatic: boolean
-  time: string
+  action: string
+  startable?: boolean
+  automatic?: { on: boolean; time: string }
   onStart: () => void
   onStop: () => void
   onAutomatic: (enabled: boolean) => void
@@ -21,8 +22,9 @@ function RunControls({
   running,
   busy,
   step,
+  action,
+  startable = true,
   automatic,
-  time,
   onStart,
   onStop,
   onAutomatic,
@@ -55,23 +57,28 @@ function RunControls({
               </StateBadge>
             </>
           ) : (
-            <ActionButton disabled={busy === "start"} onClick={onStart}>
-              {t("fight")}
+            <ActionButton
+              disabled={busy === "start" || !startable}
+              onClick={onStart}
+            >
+              {action}
             </ActionButton>
           )}
         </motion.div>
       </AnimatePresence>
-      <div className="ml-auto flex items-center gap-2.5">
-        <Label htmlFor="automatic" className="font-normal">
-          {testing ? t("testing") : t("autoStart", { time })}
-        </Label>
-        <Switch
-          id="automatic"
-          checked={automatic || testing}
-          disabled={testing}
-          onCheckedChange={onAutomatic}
-        />
-      </div>
+      {automatic && (
+        <div className="ml-auto flex items-center gap-2.5">
+          <Label htmlFor="automatic" className="font-normal">
+            {testing ? t("testing") : t("autoStart", { time: automatic.time })}
+          </Label>
+          <Switch
+            id="automatic"
+            checked={automatic.on || testing}
+            disabled={testing}
+            onCheckedChange={onAutomatic}
+          />
+        </div>
+      )}
     </div>
   )
 }

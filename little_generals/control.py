@@ -6,14 +6,15 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from little_generals import emulators, engine, host, platform_tools, season, worker
+from little_generals import daily, emulators, engine, host, platform_tools, season, worker
 from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
 VERSION = "0.3.0"
 CHAPTERS = (1, 2, 3, 4)
-MODES = ("sea", "hero")
+AUTOMATIC = ("sea", "hero")
+MODES = (*AUTOMATIC, "daily")
 LOG_LINES = 300
 CHECK_FRESH = 10.0
 STOP_WAIT = 8.0
@@ -96,7 +97,7 @@ class Control:
 
     def automatic(self) -> list[str]:
         settings = Settings.load()
-        return [mode for mode in MODES if getattr(settings, mode)] if self.scheduled() else []
+        return [mode for mode in AUTOMATIC if getattr(settings, mode)] if self.scheduled() else []
 
     def profile(self, mode: str) -> ProfileState:
         path = latest_profile()
@@ -163,11 +164,14 @@ class Control:
         stored = {**asdict(Settings.load()), **changes}
         settings = Settings(**stored)
         settings.chapters = tuple(sorted({int(chapter) for chapter in settings.chapters} & set(CHAPTERS)))
+        settings.errands = tuple(name for name in daily.NAMES if name in settings.errands)
         settings.save()
 
     def set_auto(self, mode: str, enabled: bool) -> None:
+        if mode not in AUTOMATIC:
+            raise ControlError("problem.unknown_mode", mode=mode)
         others = [other for other in self.automatic() if other != mode]
-        chosen = {other: other in others for other in MODES} | {mode: enabled}
+        chosen = {other: other in others for other in AUTOMATIC} | {mode: enabled}
         installed = self.scheduled()
         if enabled and not installed:
             host.schedule(worker.starts(datetime.now().date()))

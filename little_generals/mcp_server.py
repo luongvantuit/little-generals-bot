@@ -29,6 +29,11 @@ Mode = Annotated[
     Field(description="sea: Tu Hai Phuc Ma, opens at 08:00 on chapter days. hero: Thu Thach Tuong, daily at 10:00."),
 ]
 
+RunMode = Annotated[
+    Literal["sea", "hero", "daily"],
+    Field(description="sea and hero: fight. daily: do the chosen daily tasks with free turns only."),
+]
+
 server = MCPServer(
     "little-generals-bot",
     version=VERSION,
@@ -127,7 +132,7 @@ def take_screenshot() -> Annotated[CallToolResult, Screen]:
 
 @server.tool(title="Start the bot", annotations=PLAY)
 def start_bot(
-    mode: Mode = "sea",
+    mode: RunMode = "sea",
     fights: Annotated[
         int,
         Field(

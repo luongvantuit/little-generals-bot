@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from little_generals import host, messages, speech
+from little_generals.daily import ERRANDS
 from little_generals.messages import PLACE, Message, catalogue, message_of, read_entry
 from little_generals.profile import BUTTONS, needed
 from little_generals.settings import Settings
@@ -44,7 +45,7 @@ def test_everything_the_bot_says_is_in_the_catalogue():
     assert len(said) > 40
     for code, values in said.items():
         assert set(PLACE.findall(catalogue("en")[code])) <= values, code
-    assert {*BUTTONS.values(), *ENDINGS.values()} <= catalogue("en").keys()
+    assert {*BUTTONS.values(), *ENDINGS.values(), *(errand.title for errand in ERRANDS)} <= catalogue("en").keys()
     assert {*needed("sea"), *needed("hero")} <= BUTTONS.keys()
 
 

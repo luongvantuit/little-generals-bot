@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from datetime import time as clock
 from logging.handlers import RotatingFileHandler
 
-from little_generals import engine, host, season, speech
+from little_generals import daily, engine, host, season, speech
 from little_generals.climb import Climber, Result
 from little_generals.device import Device, DeviceError
 from little_generals.messages import Message, message_of
@@ -23,6 +23,7 @@ HERO_FROM = clock(9, 0)
 STOPS_AT = clock(9, 50)
 RETRY_WINDOW = timedelta(minutes=15)
 RUN_LIMIT = timedelta(hours=1)
+DAILY_LIMIT = 20 * 60
 ENDINGS = {
     "finished": "ended.finished",
     "locked": "ended.locked",
@@ -63,9 +64,9 @@ def open_climber(device: Device, mode: str = "sea") -> Climber:
     name = device.profile_name()
     profile = Profile(data_dir() / "profiles" / f"{name}.npz", device.look().height)
     missing = profile.missing(mode)
-    if missing:
+    if missing and mode != "daily":
         log.info(Message("log.profile_missing", {"name": name, "buttons": [button(item) for item in missing]}))
-    else:
+    elif not missing:
         log.info(Message("log.profile_complete", {"name": name}))
     return engine.choose(Climber(device, Sight(profile)))
 
@@ -144,10 +145,30 @@ def read_season(climber: Climber) -> None:
     log.info(Message("log.season_computed"))
 
 
+def run_daily(climber: Climber) -> None:
+    sight = climber.sight
+    runner = daily.Runner(climber.device, lambda frame: sight.reader.read(frame.large))
+    outcome = runner.run(Settings.load().errands, time.monotonic() + DAILY_LIMIT)
+    titles = {errand.name: Message(errand.title) for errand in daily.ERRANDS}
+    said = Message(
+        "log.daily_result",
+        {
+            "points": outcome.points,
+            "done": [titles[name] for name in outcome.done] or "-",
+            "skipped": [titles[name] for name in outcome.skipped] or "-",
+        },
+    )
+    log.info(said)
+    host.notify(speech.title(), speech.say(said))
+
+
 def run(mode: str = "sea", max_fights: int = 0) -> None:
     device = Device()
     try:
         climber = open_climber(device, mode)
+        if mode == "daily":
+            run_daily(climber)
+            return
         began, now = time.monotonic(), datetime.now()
         limit = max_fights or (HERO_FIGHTS if mode == "hero" else 0)
         report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, limit, mode), began)

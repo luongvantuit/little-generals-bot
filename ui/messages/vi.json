@@ -15,7 +15,8 @@
     "days": "ngày",
     "hours": "giờ",
     "minutes": "phút",
-    "seconds": "giây"
+    "seconds": "giây",
+    "daily": "Nhiệm vụ hằng ngày"
   },
   "emulator": {
     "title": "Thiết bị",
@@ -84,7 +85,11 @@
     "hero_off": "Thử Thách Tướng đang tắt",
     "stopped": "Đã dừng",
     "failed": "Bot đã dừng vì lỗi: {reason}",
-    "unexpected": "Lỗi không lường trước: {reason}"
+    "unexpected": "Lỗi không lường trước: {reason}",
+    "errand_started": "Đang làm: {errand}",
+    "errand_costs": "{errand}: hết lượt miễn phí, bỏ qua",
+    "chest_taken": "Đủ 100 điểm, đã nhận rương",
+    "daily_result": "{points}/100 điểm. Xong: {done}. Bỏ qua: {skipped}"
   },
   "ended": {
     "finished": "Xong",
@@ -161,5 +166,24 @@
     "wireless": "Muốn bỏ cáp: chọn điện thoại rồi bấm Chuyển sang wifi. Hai máy phải chung wifi. Khởi động lại điện thoại thì làm lại bước này.",
     "keep": "Bỏ mã khóa màn hình hoặc để máy mở khóa sẵn, và cắm sạc trong lúc bot chơi.",
     "detect": "Dò thiết bị"
+  },
+  "daily": {
+    "rule": "Chỉ dùng lượt miễn phí. Việc nào tốn Bảo Ngọc thì bỏ qua.",
+    "friends": "Nhận/Gửi quà bạn bè",
+    "friendsNeeds": "Cấp 14, có bạn bè",
+    "donate": "Cúng Tế Bang 2 lần",
+    "donateNeeds": "Đã vào Bang",
+    "recruit": "Chiêu mộ 1 lần",
+    "recruitNeeds": "Còn lượt miễn phí",
+    "dungeon": "Quét Phó Bản Ngày 3 lần",
+    "dungeonNeeds": "Cấp 13, đã qua ít nhất 1 tầng",
+    "goal": "Mục tiêu: 100 điểm",
+    "start": "Làm ngay"
+  },
+  "errand": {
+    "friends": "Quà bạn bè",
+    "donate": "Cúng Tế Bang",
+    "recruit": "Chiêu mộ miễn phí",
+    "dungeon": "Phó Bản Ngày"
   }
 }

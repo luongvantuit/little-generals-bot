@@ -1,7 +1,12 @@
-export type Mode = "sea" | "hero"
+export type Mode = "sea" | "hero" | "daily"
+
+export const ERRANDS = ["friends", "donate", "recruit", "dungeon"] as const
+
+export type Errand = (typeof ERRANDS)[number]
 
 export type Settings = {
   chapters: number[]
+  errands: Errand[]
   adb: string
   serial: string
   instance: string

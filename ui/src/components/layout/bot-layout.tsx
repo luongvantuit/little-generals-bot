@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl"
 import { Activity } from "@/components/data-display/activity"
 import { SeaField } from "@/components/general/sea-field"
 import { EmulatorPicker } from "@/components/data-entry/emulator-picker"
+import { ErrandList } from "@/components/data-entry/errand-list"
 import { ModeList } from "@/components/navigation/mode-list"
 import { Opening } from "@/components/data-display/opening"
 import { ActionButton } from "@/components/general/action-button"
@@ -33,7 +34,7 @@ import {
 } from "@/lib/bridge"
 
 const WAITS = ["start", "stop", "automatic", "move", "adb", "wireless"]
-const STARTS = { sea: "07:50", hero: "09:55" }
+const STARTS = { sea: "07:50", hero: "09:55", daily: undefined }
 
 type Props = Omit<ReturnType<typeof useBot>, "state"> & { state: State }
 
@@ -56,6 +57,21 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
   const chapterTitle = next
     ? t("mode.chapter", { n: next.chapter })
     : t("mode.noChapter")
+  const headers = {
+    sea: { title: chapterTitle, at: next?.at, action: t("run.fight") },
+    hero: {
+      title: t("mode.hero"),
+      at: state.hero_at,
+      action: t("run.fight"),
+    },
+    daily: {
+      title: t("mode.daily"),
+      note: t("daily.goal"),
+      action: t("daily.start"),
+    },
+  }
+  const { action, ...header } = headers[mode]
+  const startsAt = STARTS[mode]
   const { entries, step } = readLog(state.log)
 
   return (
@@ -124,16 +140,23 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
             <SeaField active={state.running} />
             <WorkBar active={state.running || WAITS.includes(busy)} />
             <div className="relative grid gap-6 px-6 pt-5 pb-4">
-              <Opening
-                title={mode === "sea" ? chapterTitle : t("mode.hero")}
-                at={mode === "sea" ? next?.at : state.hero_at}
-              />
+              <Opening {...header} />
               <RunControls
                 running={state.running}
                 busy={busy}
                 step={step}
-                automatic={state.automatic.includes(mode)}
-                time={STARTS[mode]}
+                action={action}
+                startable={
+                  mode !== "daily" || state.settings.errands.length > 0
+                }
+                automatic={
+                  startsAt
+                    ? {
+                        on: state.automatic.includes(mode),
+                        time: startsAt,
+                      }
+                    : undefined
+                }
                 onStart={() =>
                   act("start", () => ask((bridge) => bridge.start(mode)))
                 }
@@ -170,6 +193,13 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
                 </ActionButton>
               )}
             </div>
+          )}
+          {mode === "daily" && (
+            <ErrandList
+              chosen={state.settings.errands}
+              disabled={state.running}
+              onChoose={(errands) => save({ errands })}
+            />
           )}
           <Activity entries={entries} />
         </main>

@@ -73,6 +73,7 @@ class Settings:
     chapters: tuple[int, ...] = (2, 3, 4)
     sea: bool = True
     hero: bool = False
+    errands: tuple[str, ...] = ("friends", "donate", "recruit", "dungeon")
     language: str = ""
     adb: str = ""
     serial: str = ""
@@ -89,6 +90,7 @@ class Settings:
         known = {field.name for field in fields(cls)}
         settings = cls(**{key: value for key, value in stored.items() if key in known})
         settings.chapters = tuple(settings.chapters)
+        settings.errands = tuple(settings.errands)
         return settings
 
     def save(self) -> None:
