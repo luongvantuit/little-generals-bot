@@ -31,10 +31,13 @@ export function App() {
   const chosen = state?.settings.language ?? ""
   const text = useMemo(() => textFor(chosen), [chosen])
   const { t, log, language } = text
+  const ready = state !== undefined
 
   useEffect(() => {
+    if (!ready) return
     document.documentElement.lang = language
-  }, [language])
+    void ask((bridge) => bridge.speak(language))
+  }, [ready, language])
 
   if (!state) return <AppSkeleton problem={problem} />
 
@@ -53,7 +56,7 @@ export function App() {
           <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar">
             <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
               <img src="./icon.png" alt="" className="size-7 rounded-md" />
-              <span className="text-sm font-semibold">Little Generals Bot</span>
+              <span className="text-sm font-semibold">{t("name")}</span>
             </div>
             <ModeList
               state={state}

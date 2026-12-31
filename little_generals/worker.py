@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from datetime import time as clock
 from logging.handlers import RotatingFileHandler
 
-from little_generals import engine, host, season
+from little_generals import engine, host, season, speech
 from little_generals.climb import Climber, Result
 from little_generals.device import Device, DeviceError
 from little_generals.profile import Profile
@@ -22,7 +22,6 @@ HERO_FROM = clock(9, 0)
 STOPS_AT = clock(9, 50)
 RETRY_WINDOW = timedelta(minutes=15)
 RUN_LIMIT = timedelta(hours=1)
-TITLE = "Little Generals Bot"
 log = logging.getLogger("bot")
 
 
@@ -99,9 +98,10 @@ def wait_at_login(climber: Climber, opening: datetime) -> None:
 
 def report(climber: Climber, result: Result, began: float) -> None:
     seconds = time.monotonic() - began
-    text = f"{result.ended}: {result.fights} fights, {result.losses} losses, {seconds:.0f} seconds"
+    outcome = (result.ended, result.fights, result.losses, seconds)
+    text = speech.result(*outcome, "en")
     log.info("%s; text read %d times; photo: %s", text, climber.sight.reads, climber.device.photograph("end").name)
-    host.notify(TITLE, text)
+    host.notify(speech.title(), speech.result(*outcome, speech.language()))
 
 
 def read_season(climber: Climber) -> None:
@@ -194,10 +194,10 @@ def attempt(task) -> int:
         return 1
     except (DeviceError, host.HostError) as error:
         log.error("failed: %s", error)
-        host.notify(TITLE, str(error)[:120])
+        host.notify(speech.title(), speech.problem(error))
         return 1
     except Exception as error:
         log.exception("unexpected error")
-        host.notify(TITLE, str(error)[:120])
+        host.notify(speech.title(), speech.problem(error))
         return 1
     return 0

@@ -13,6 +13,8 @@ if not (page / "index.html").exists():
     raise SystemExit("build the window first: pnpm --dir ui install && pnpm --dir ui build")
 
 datas = collect_data_files("rapidocr")
+if sys.platform == "darwin":
+    datas += [(str(root / "packaging" / f"{name}.lproj"), f"{name}.lproj") for name in ("en", "vi")]
 datas += [(str(root / "little_generals" / "starter.npz"), "little_generals")]
 datas += [(str(path), str(Path("ui") / path.parent.relative_to(page))) for path in page.rglob("*") if path.is_file()]
 
@@ -34,5 +36,5 @@ if sys.platform == "darwin":
         icon=icon,
         bundle_identifier=f"local.{NAME}",
         version=version,
-        info_plist={"LSBackgroundOnly": False},
+        info_plist={"LSBackgroundOnly": False, "LSHasLocalizedDisplayName": True, "CFBundleDevelopmentRegion": "en"},
     )

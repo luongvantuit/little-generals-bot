@@ -1,7 +1,7 @@
 # Little Generals Bot
 
 A desktop app that plays two modes of the Vietnamese mobile game "Doi Tuong Nhi Nho" (`com.gameyk.mavn`) in an Android
-emulator. The window is in English and Vietnamese.
+emulator. The window is in English and Vietnamese, where the app is called "Bot Doi Tuong Nhi Nho".
 
 | Mode | What the bot does |
 | --- | --- |

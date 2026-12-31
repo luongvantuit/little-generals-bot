@@ -3,7 +3,7 @@
 
 [Setup]
 AppId={{6E0B3C52-8F5D-4B0B-9E57-2C1D5B7A41F3}
-AppName={#Name}
+AppName={cm:Title}
 AppVersion={#Version}
 AppPublisher=luongvantuit
 AppPublisherURL=https://github.com/luongvantuit/little-generals-bot
@@ -20,7 +20,7 @@ WizardImageFile=..\build\side.bmp
 WizardSmallImageFile=..\build\corner.bmp
 SetupIconFile=..\build\icon.ico
 UninstallDisplayIcon={app}\{#Program}.exe
-UninstallDisplayName={#Name}
+UninstallDisplayName={cm:Title}
 OutputDir=..\dist
 OutputBaseFilename={#Program}-{#Target}-setup
 
@@ -29,6 +29,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "vi"; MessagesFile: "Vietnamese.isl"
 
 [CustomMessages]
+en.Title={#Name}
+vi.Title=Bot Đội Tướng Nhí Nhố
 en.DeleteData=Also delete the settings, learned buttons and logs?
 vi.DeleteData=Xóa cả cài đặt, nút đã học và nhật ký của bot?
 
@@ -42,11 +44,11 @@ Type: filesandordirs; Name: "{app}\_internal"
 Source: "..\dist\{#Program}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#Program}.exe"
-Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Program}.exe"; Tasks: desktopicon
+Name: "{autoprograms}\{cm:Title}"; Filename: "{app}\{#Program}.exe"
+Name: "{autodesktop}\{cm:Title}"; Filename: "{app}\{#Program}.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#Program}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Program}.exe"; Description: "{cm:LaunchProgram,{cm:Title}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"

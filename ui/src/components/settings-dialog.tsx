@@ -42,7 +42,7 @@ export function SettingsDialog({
   onUninstall,
 }: Props) {
   const { settings } = state
-  const { t, language } = useText()
+  const { t, log, language } = useText()
   const [icon, control] = useIconMotion()
   const [adb, setAdb] = useState(settings.adb)
   const [instance, setInstance] = useState(settings.instance)
@@ -167,7 +167,7 @@ export function SettingsDialog({
           )}
           {problem && (
             <p role="alert" className="text-sm text-destructive">
-              {problem}
+              {log(problem)}
             </p>
           )}
         </div>

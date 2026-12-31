@@ -24,7 +24,9 @@ else:
 
 def install() -> None:
     if not MACOS:
-        subprocess.run([str(package), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], check=True, timeout=300)
+        subprocess.run(
+            [str(package), "/VERYSILENT", "/LANG=en", "/SUPPRESSMSGBOXES", "/NORESTART"], check=True, timeout=300
+        )
         assert shortcut.exists(), "no Start menu entry"
         return
     APPLICATIONS.mkdir(exist_ok=True)

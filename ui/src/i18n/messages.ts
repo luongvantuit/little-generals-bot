@@ -1,4 +1,5 @@
 export const en = {
+  name: "Little Generals Bot",
   sea: "Sea climb",
   hero: "Hero challenge",
   chapter: "Chapter {n}",
@@ -41,6 +42,7 @@ export const en = {
 export type Messages = typeof en
 
 export const vi: Messages = {
+  name: "Bot Đội Tướng Nhí Nhố",
   sea: "Tứ Hải Phục Ma",
   hero: "Thử Thách Tướng",
   chapter: "Ải {n}",

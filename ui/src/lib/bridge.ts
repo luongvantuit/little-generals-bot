@@ -36,6 +36,7 @@ type Bridge = {
   automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>
   detect(): Promise<Answer<Emulator[]>>
   move(folder: string): Promise<Answer<string>>
+  speak(language: string): Promise<Answer<null>>
   uninstall(data: boolean): Promise<Answer<null>>
   choose_folder(): Promise<Answer<string>>
   choose_file(): Promise<Answer<string>>

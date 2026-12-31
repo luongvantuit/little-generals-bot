@@ -5,9 +5,10 @@ from pathlib import Path
 
 import webview
 
-from little_generals import host, uninstall
+from little_generals import host, speech, uninstall
 from little_generals.control import Control, ControlError
 from little_generals.host import HostError
+from little_generals.settings import Settings
 
 SIZE = (920, 620)
 SMALLEST = (800, 560)
@@ -45,6 +46,14 @@ class Bridge:
     def save(self, changes: dict) -> dict:
         return answer(self._control.save, changes)
 
+    def speak(self, language: str) -> dict:
+        return answer(self._speak, language)
+
+    def _speak(self, language: str) -> None:
+        if Settings.load().language != language:
+            self._control.save({"language": language})
+        self._window.set_title(speech.title())
+
     def automatic(self, mode: str, enabled: bool) -> dict:
         return answer(self._control.set_auto, mode, enabled)
 
@@ -79,7 +88,7 @@ def show() -> None:
         raise SystemExit("the window is not built yet; run: pnpm --dir ui install && pnpm --dir ui build")
     bridge = Bridge(Control())
     bridge._window = webview.create_window(
-        "Little Generals Bot",
+        speech.title(),
         str(page()),
         js_api=bridge,
         width=SIZE[0],
