@@ -1,0 +1,81 @@
+import pytest
+
+from little_generals import pace
+from little_generals.climb import Climber
+from little_generals.layout import BY_NAME
+from little_generals.pace import Pace
+from little_generals.profile import Profile
+from little_generals.sight import Sight
+from tests.game import Clock, FakeReader, Game
+
+FIGHTS = ["next", "next", "loss", "loss", "next", "next", "loss", "next"]
+SIZES = [(1440, 2560), (1080, 1920), (720, 1280), (900, 1600), (1080, 2400)]
+
+
+def play(path, size=(720, 1280), fights=FIGHTS, **options):
+    clock = Clock()
+    game, reader = Game(clock, fights, size), FakeReader(clock)
+    reader.game = game
+    sight = Sight(Profile(path), reader, clock)
+    climber = Climber(game, sight, Pace(clock, clock.sleep), clock, clock.sleep)
+    began = clock()
+    result = climber.climb(began + 600, **options)
+    return game, reader, sight, result, clock() - began
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_a_new_emulator_is_learned_once_and_then_played_without_reading(tmp_path, size):
+    path = tmp_path / "profile.npz"
+    game, reader, sight, result, first = play(path, size)
+    assert (result.ended, result.fights, result.losses) == ("locked", 8, 3)
+    assert game.stray == []
+    assert reader.calls > 0
+    assert sight.profile.missing() == []
+
+    game, reader, _, result, second = play(path, size)
+    assert (result.ended, result.fights, result.losses) == ("locked", 8, 3)
+    assert game.stray == []
+    assert reader.calls == 0
+    assert game.partial > 20
+    assert second < first
+
+
+def test_a_button_that_moved_is_learned_again(tmp_path):
+    path = tmp_path / "profile.npz"
+    play(path)
+    profile = Profile(path)
+    left, top, right, bottom = profile.learned["loss"].box
+    profile.learned["loss"].box = (left - 90, top - 90, right - 90, bottom - 90)
+    profile.save()
+    _, reader, sight, result, _ = play(path)
+    assert (result.ended, result.losses) == ("locked", 3)
+    assert reader.calls > 0
+    assert sight.profile.learned["loss"].box == (left, top, right, bottom)
+
+
+def test_the_whole_climb_is_at_least_ten_percent_slower_than_without_the_limit(tmp_path, monkeypatch):
+    path = tmp_path / "profile.npz"
+    play(path)
+    fights = ["next"] * 20
+    limited = play(path, fights=fights)[-1]
+    monkeypatch.setattr(pace, "SLOWDOWN", 1.0)
+    unlimited = play(path, fights=fights)[-1]
+    assert 1.07 < limited / unlimited < 1.2
+
+
+def test_walking_without_fighting_stops_at_the_stage_page(tmp_path):
+    game, _, sight, result, _ = play(tmp_path / "profile.npz", fight=False)
+    assert (result.ended, result.fights) == ("ready", 0)
+    assert "stage" not in {screen for screen, _, _ in game.taps}
+    assert all(sight.settled(name) for name in ("login", "city", "adventure", "realm", "entry", "stage"))
+
+
+def test_the_fight_limit_is_kept(tmp_path):
+    assert play(tmp_path / "profile.npz", max_fights=2)[3].fights == 2
+
+
+def test_a_damaged_profile_is_learned_again(tmp_path):
+    path = tmp_path / "profile.npz"
+    path.write_bytes(b"not a profile")
+    assert set(Profile(path).missing()) == set(BY_NAME) - {"done"}
+    assert play(path)[3].ended == "locked"

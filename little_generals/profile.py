@@ -1,0 +1,132 @@
+import json
+import logging
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from little_generals.frame import Frame
+from little_generals.layout import BY_NAME, ENTRY_ROWS, Box, Element
+
+NEEDED = 3
+RARE = "done"
+MATCH = 0.8
+MAX_BRIGHTNESS_GAP = 25
+log = logging.getLogger("bot")
+
+
+@dataclass
+class Learned:
+    box: Box
+    patch: np.ndarray
+    sightings: int = 1
+
+    @property
+    def centre(self) -> tuple[int, int]:
+        left, top, right, bottom = self.box
+        return (left + right) // 2, (top + bottom) // 2
+
+
+def cut(frame: Frame, box: Box) -> np.ndarray:
+    left, top, right, bottom = (max(0, value // 2) for value in box)
+    return frame.small[top:bottom, left:right]
+
+
+def alike(part: np.ndarray, patch: np.ndarray) -> float:
+    if part.shape != patch.shape or not patch.size:
+        return 0.0
+    level, wanted = part.mean(axis=(0, 1)), patch.mean(axis=(0, 1))
+    if abs(level - wanted).max() > MAX_BRIGHTNESS_GAP:
+        return 0.0
+    a, b = part - level, patch - wanted
+    return float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-6))
+
+
+class Profile:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.learned: dict[str, Learned] = {}
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            with np.load(self.path, allow_pickle=False) as stored:
+                for name, facts in json.loads(str(stored["facts"])).items():
+                    if name in BY_NAME:
+                        self.learned[name] = Learned(tuple(facts["box"]), stored[name], facts["sightings"])
+        except FileNotFoundError:
+            return
+        except (OSError, ValueError, KeyError) as error:
+            log.warning("the emulator profile is damaged and will be learned again: %s", error)
+            self.learned.clear()
+
+    def save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        facts = {name: {"box": item.box, "sightings": item.sightings} for name, item in self.learned.items()}
+        part = self.path.with_suffix(".part")
+        with open(part, "wb") as file:
+            np.savez_compressed(
+                file, facts=json.dumps(facts), **{name: item.patch for name, item in self.learned.items()}
+            )
+        os.replace(part, self.path)
+
+    def trusted(self, name: str) -> bool:
+        return name in self.learned and self.learned[name].sightings >= NEEDED
+
+    def missing(self) -> list[str]:
+        return [name for name in BY_NAME if name != RARE and not self.trusted(name)]
+
+    def forget(self, name: str) -> None:
+        if self.learned.pop(name, None):
+            log.info("learn: %s no longer fits and will be learned again", name)
+            self.save()
+
+    def matches(self, name: str, frame: Frame) -> bool:
+        item = self.learned.get(name)
+        return item is not None and alike(cut(frame, item.box), item.patch) > MATCH
+
+    def note(self, name: str, box: Box, frame: Frame) -> None:
+        item = self.learned.get(name)
+        if item and self.matches(name, frame):
+            if item.sightings < NEEDED:
+                item.sightings += 1
+                if item.sightings == NEEDED:
+                    log.info("learn: %s confirmed at %s", name, item.centre)
+                self.save()
+            return
+        self.learned[name] = Learned(box, cut(frame, box).copy())
+        self.save()
+
+    def note_moving(self, element: Element, box: Box, frame: Frame) -> None:
+        item = self.learned.get(element.name)
+        found = self.locate(element.name, frame) if item else None
+        if found and abs(found[1] - (box[1] + box[3]) // 2) <= 12:
+            if item.sightings < NEEDED:
+                item.sightings += 1
+                self.save()
+            return
+        self.learned[element.name] = Learned(box, cut(frame, box).copy())
+        self.save()
+
+    def locate(self, name: str, frame: Frame) -> tuple[int, int] | None:
+        item = self.learned.get(name)
+        if item is None:
+            return None
+        left = item.box[0] // 2
+        high, wide = item.patch.shape[:2]
+        column = frame.small[:, left : left + wide].mean(axis=2)
+        patch = item.patch.mean(axis=2)
+        if column.shape[1] != wide:
+            return None
+        tops = np.arange(ENTRY_ROWS[0] // 2, min(ENTRY_ROWS[1] + frame.height - 1280, frame.height) // 2 - high)
+        windows = np.lib.stride_tricks.sliding_window_view(column, (high, wide))[tops, 0]
+        level = windows.mean(axis=(1, 2))
+        a = windows - level[:, None, None]
+        b = patch - patch.mean()
+        scores = (a * b).sum(axis=(1, 2)) / (np.sqrt((a * a).sum(axis=(1, 2)) * (b * b).sum()) + 1e-6)
+        scores[abs(level - patch.mean()) > MAX_BRIGHTNESS_GAP] = 0
+        best = int(scores.argmax())
+        if scores[best] < MATCH:
+            return None
+        return item.centre[0], int(tops[best] + high / 2) * 2

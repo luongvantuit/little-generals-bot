@@ -1,0 +1,108 @@
+import plistlib
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+
+from little_generals import host, season, worker
+from little_generals.climb import Result
+from little_generals.settings import Settings
+
+
+@pytest.fixture(autouse=True)
+def home(tmp_path, monkeypatch):
+    monkeypatch.setenv("LITTLE_GENERALS_HOME", str(tmp_path / "home"))
+
+
+class FakeClimber:
+    def __init__(self, parts):
+        self.parts, self.restarts, self.device = list(parts), 0, self
+
+    def climb(self, until, max_fights=0):
+        return Result(*self.parts.pop(0))
+
+    def restart_game(self):
+        self.restarts += 1
+
+
+def test_openings_follow_the_season_cycle():
+    now = datetime(2027, 1, 5, 7, 59)
+    assert season.upcoming(now, (2, 3, 4), 4) == [
+        (datetime(2027, 1, 5, 8), 2),
+        (datetime(2027, 1, 12, 8), 3),
+        (datetime(2027, 1, 19, 8), 4),
+        (datetime(2027, 2, 5, 8), 2),
+    ]
+    assert season.upcoming(now, (), 1) == []
+    assert season.chapter_opening(date(2027, 1, 6)) is None
+
+
+@pytest.mark.parametrize(
+    ("parts", "minutes_open", "expected", "restarts"),
+    [
+        ([("locked", 40, 2)], 0, ("locked", 40), 0),
+        ([("locked", 0, 0), ("locked", 40, 0)], 0, ("locked", 40), 1),
+        ([("locked", 0, 0)], 20, ("locked", 0), 0),
+        ([("lost", 10, 0), ("finished", 30, 0)], 0, ("finished", 40), 1),
+        ([("time is up", 7, 0)], 0, ("time is up", 7), 0),
+    ],
+)
+def test_the_bot_logs_in_again_only_when_it_has_to(parts, minutes_open, expected, restarts):
+    climber = FakeClimber(parts)
+    now = datetime.now()
+    result = worker.fight(climber, now - timedelta(minutes=minutes_open), now + timedelta(hours=1))
+    assert ((result.ended, result.fights), climber.restarts) == (expected, restarts)
+
+
+def test_a_day_without_a_chosen_chapter_does_not_touch_the_emulator(monkeypatch):
+    monkeypatch.setattr(worker.season, "chapter_opening", lambda day: 1)
+    monkeypatch.setattr(worker, "Device", lambda: pytest.fail("the emulator was used"))
+    worker.scheduled()
+
+
+def test_settings_survive_a_restart_and_unknown_keys():
+    Settings(chapters=(4,), serial="127.0.0.1:7555").save()
+    assert Settings.load() == Settings(chapters=(4,), serial="127.0.0.1:7555")
+    (worker.data_dir() / "settings.json").write_text('{"serial": "x", "removed": 1}')
+    assert Settings.load().serial == "x"
+
+
+def test_a_second_bot_is_refused_and_the_first_one_is_known():
+    assert worker.running_pid() == 0
+    seen = []
+    assert worker.work(lambda: seen.append((worker.running_pid(), worker.work(lambda: seen.append("second"))))) == 0
+    assert seen == [(worker.os.getpid(), 1)]
+    assert worker.running_pid() == 0
+
+
+CONFIG = 'bst.instance.Rvc64.adb_port="5555"\nbst.instance.Rvc64.status.adb_port="5565"\n'
+
+
+def test_the_only_instance_is_used_with_its_current_port(monkeypatch):
+    monkeypatch.setattr(host, "_settings", lambda: CONFIG)
+    assert (host.instance(), host.adb_serial()) == ("Rvc64", "127.0.0.1:5565")
+
+
+def test_the_player_chooses_between_several_instances(monkeypatch):
+    monkeypatch.setattr(host, "_settings", lambda: CONFIG + 'bst.instance.Pie64.adb_port="5575"\n')
+    with pytest.raises(host.HostError, match="Pie64, Rvc64"):
+        host.instance()
+    Settings(instance="Rvc64").save()
+    assert host.instance() == "Rvc64"
+
+
+def test_the_windows_task_keeps_paths_with_spaces_and_ampersands_whole():
+    text = host.windows_task(datetime(2027, 1, 5, 7, 50), [r"C:\My & Bot\bot.exe", "scheduled"], Path(r"C:\My & Bot"))
+    task = ElementTree.fromstring(text.encode("utf-16"))
+    space = "{http://schemas.microsoft.com/windows/2004/02/mit/task}"
+    assert task.find(f".//{space}StartBoundary").text == "2027-01-05T07:50:00"
+    assert task.find(f".//{space}Command").text == r"C:\My & Bot\bot.exe"
+    assert task.find(f".//{space}Arguments").text == "scheduled"
+
+
+def test_the_launch_agent_keeps_the_mac_awake():
+    path, content = host.launch_agent(datetime(2027, 1, 5, 7, 50), ["bot", "scheduled"], Path("/tmp"))
+    assert path.name == "local.little-generals-bot.plist"
+    assert plistlib.loads(plistlib.dumps(content))["StartCalendarInterval"] == {"Hour": 7, "Minute": 50}
+    assert content["ProgramArguments"][-2:] == ["bot", "scheduled"]

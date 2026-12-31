@@ -1,0 +1,129 @@
+import logging
+import time
+from dataclasses import dataclass
+
+from little_generals.layout import ADVENTURE_ICON, BACK, BLANK
+from little_generals.pace import Pace
+from little_generals.sight import Sight
+
+REFUSED_AFTER = 4.0
+LOST_AFTER = 45.0
+STUCK_AFTER = 8.0
+UNSETTLED_LOOKS = 8
+PRESS_AGAIN = 0.3
+WHOLE_AFTER = 1.5
+FIGHT_TOP = 0.75
+FIGHT = ("stage", "lineup", "battle", "next", "loss")
+log = logging.getLogger("bot")
+
+
+@dataclass
+class Result:
+    ended: str = "lost"
+    fights: int = 0
+    losses: int = 0
+
+
+class Climber:
+    def __init__(self, device, sight: Sight, pace: Pace | None = None, clock=time.monotonic, sleep=time.sleep) -> None:
+        self.device = device
+        self.sight = sight
+        self.pace = pace or Pace()
+        self.clock = clock
+        self.sleep = sleep
+
+    def climb(self, until: float, fight: bool = True, max_fights: int = 0) -> Result:
+        result = Result()
+        last, before, since, pressed = "", "", self.clock(), 0.0
+        progress = self.clock()
+        stage_pressed: float | None = None
+        looks = swipes = blanks = 0
+        entry_seen: tuple[int, int] | None = None
+        self.pace.restart()
+        while True:
+            now = self.clock()
+            if now >= until:
+                result.ended = "time is up"
+                return result
+            fighting = last in FIGHT or (not last and before in FIGHT and now - since < WHOLE_AFTER)
+            frame = self.device.look(FIGHT_TOP if fighting and not self.sight.profile.missing() else 0)
+            screen = self.sight.screen(frame)
+            now = self.clock()
+            if screen != last:
+                log.info("play: %s, %d fights, %d losses", screen or "unknown", result.fights, result.losses)
+                if screen == "battle":
+                    result.fights += 1
+                elif screen == "loss":
+                    result.losses += 1
+                before = last
+                last, since, looks, pressed = screen, now, 0, 0.0
+                fresh = True
+            else:
+                fresh = False
+            if screen:
+                progress = now
+                blanks = 0
+            elif now - progress > LOST_AFTER:
+                return result
+            if screen in ("battle", "next", "lineup", "loss"):
+                stage_pressed = None
+
+            if not screen:
+                if now - since > 1.0 and now - pressed > 0.5:
+                    blanks += 1
+                    point = BACK if blanks % 12 == 0 else BLANK
+                    self.device.tap(*self.sight.fixed(point, frame))
+                    pressed = self.clock()
+                continue
+
+            looks += 1
+            if screen != "battle" and not self.sight.settled(screen) and looks < UNSETTLED_LOOKS:
+                continue
+
+            if screen == "done":
+                if now - since > 1.0:
+                    result.ended = "finished"
+                    return result
+                continue
+            if screen == "stage":
+                if not fight:
+                    result.ended = "ready"
+                    return result
+                if stage_pressed is not None and now - stage_pressed > REFUSED_AFTER:
+                    result.ended = "locked"
+                    return result
+                if stage_pressed is None:
+                    stage_pressed = now
+            if screen in ("next", "loss") and max_fights and result.fights >= max_fights:
+                result.ended = "limit"
+                return result
+            if screen in ("next", "lineup", "loss", "adventure") and now - since > STUCK_AFTER:
+                self.sight.profile.forget(screen)
+                last = ""
+                continue
+            if screen == "realm":
+                spot = self.sight.entry(frame)
+                if spot is None:
+                    entry_seen = None
+                    self.device.swipe(frame.height, up=swipes % 14 < 7)
+                    swipes += 1
+                    if swipes > 42:
+                        return result
+                    self.sleep(0.5)
+                elif entry_seen == spot and (self.sight.settled("entry") or looks > UNSETTLED_LOOKS):
+                    self._press(spot, True)
+                    entry_seen = None
+                    self.sleep(0.5)
+                else:
+                    entry_seen = spot
+                continue
+            if now - pressed < PRESS_AGAIN:
+                continue
+            spot = self.sight.fixed(ADVENTURE_ICON, frame) if screen == "city" else self.sight.target(screen)
+            self._press(spot, fresh or pressed == 0.0)
+            pressed = self.clock()
+
+    def _press(self, spot: tuple[int, int], paced: bool) -> None:
+        if paced:
+            self.pace.wait()
+        self.device.tap(*spot)
