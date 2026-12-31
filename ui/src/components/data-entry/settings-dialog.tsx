@@ -1,6 +1,7 @@
 import { useState } from "react"
+import { useLocale, useTranslations } from "use-intl"
 
-import { PillButton } from "@/components/general/pill-button"
+import { ActionButton } from "@/components/general/action-button"
 import { UninstallForm } from "@/components/data-entry/uninstall-form"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,12 +24,12 @@ import {
 import { SlidersHorizontalIcon } from "@/components/ui/sliders-horizontal"
 import { Switch } from "@/components/ui/switch"
 import { useIconMotion } from "@/hooks/use-icon-motion"
-import { useText } from "@/i18n/use-text"
-import { ask, type Settings, type State } from "@/lib/bridge"
+import { useSay } from "@/hooks/use-say"
+import { ask, type Message, type Settings, type State } from "@/lib/bridge"
 
 type Props = {
   state: State
-  problem: string
+  problem?: Message
   onSave: (changes: Partial<Settings>) => void
   onMove: (folder: string) => void
   onUninstall: (data: boolean) => void
@@ -42,7 +43,8 @@ function SettingsDialog({
   onUninstall,
 }: Props) {
   const { settings } = state
-  const { t, log, language } = useText()
+  const t = useTranslations("settings")
+  const say = useSay()
   const [icon, control] = useIconMotion()
   const [adb, setAdb] = useState(settings.adb)
   const [instance, setInstance] = useState(settings.instance)
@@ -72,12 +74,12 @@ function SettingsDialog({
           {...control}
         >
           <SlidersHorizontalIcon ref={icon} size={16} />
-          {t("settings")}
+          {t("title")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("settings")}</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {t("version", { version: state.version })}
             {state.engine && `, ${t("engine", { engine: state.engine })}`}
@@ -90,15 +92,15 @@ function SettingsDialog({
               {state.data_folder}
             </p>
             <div className="flex gap-2">
-              <PillButton
+              <ActionButton
                 look="line"
                 small
                 disabled={state.running}
                 onClick={chooseFolder}
               >
                 {t("move")}
-              </PillButton>
-              <PillButton
+              </ActionButton>
+              <ActionButton
                 look="line"
                 small
                 className="border-transparent"
@@ -106,7 +108,7 @@ function SettingsDialog({
                 onClick={() => onMove("")}
               >
                 {t("useDefault")}
-              </PillButton>
+              </ActionButton>
             </div>
           </div>
           <div className="grid gap-2">
@@ -120,9 +122,13 @@ function SettingsDialog({
                 onChange={(event) => setAdb(event.target.value)}
                 onBlur={() => onSave({ adb: adb.trim() })}
               />
-              <PillButton look="line" className="h-10 px-4" onClick={chooseAdb}>
+              <ActionButton
+                look="line"
+                className="h-10 px-4"
+                onClick={chooseAdb}
+              >
                 {t("browse")}
-              </PillButton>
+              </ActionButton>
             </div>
           </div>
           <div className="grid gap-2">
@@ -147,7 +153,7 @@ function SettingsDialog({
           <div className="flex items-center justify-between gap-4">
             <Label htmlFor="language">{t("language")}</Label>
             <Select
-              value={language}
+              value={useLocale()}
               onValueChange={(value) => onSave({ language: value })}
             >
               <SelectTrigger
@@ -167,7 +173,7 @@ function SettingsDialog({
           )}
           {problem && (
             <p role="alert" className="text-sm text-destructive">
-              {log(problem)}
+              {say(problem)}
             </p>
           )}
         </div>

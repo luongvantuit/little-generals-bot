@@ -1,0 +1,166 @@
+import { MotionConfig } from "motion/react"
+import { useState } from "react"
+import { useTranslations } from "use-intl"
+
+import { Activity } from "@/components/data-display/activity"
+import { SeaField } from "@/components/general/sea-field"
+import { EmulatorPicker } from "@/components/data-entry/emulator-picker"
+import { ModeList } from "@/components/navigation/mode-list"
+import { Opening } from "@/components/data-display/opening"
+import { ActionButton } from "@/components/general/action-button"
+import { RunControls } from "@/components/data-entry/run-controls"
+import {
+  Section,
+  SectionHeader,
+  SectionTitle,
+} from "@/components/layout/section"
+import { SettingsDialog } from "@/components/data-entry/settings-dialog"
+import { WorkBar } from "@/components/feedback/work-bar"
+import { Button } from "@/components/ui/button"
+import { RefreshCWIcon } from "@/components/ui/refresh-cw"
+import type { useBot } from "@/hooks/use-bot"
+import { useIconMotion } from "@/hooks/use-icon-motion"
+import { useSay } from "@/hooks/use-say"
+import { readLog } from "@/lib/activity"
+import {
+  ask,
+  type Emulator,
+  type Mode,
+  type Settings,
+  type State,
+} from "@/lib/bridge"
+
+const WAITS = ["start", "stop", "automatic", "move"]
+const STARTS = { sea: "07:50", hero: "09:55" }
+
+type Props = Omit<ReturnType<typeof useBot>, "state"> & { state: State }
+
+function BotLayout({ state, problem, busy, act, dismiss }: Props) {
+  const t = useTranslations()
+  const say = useSay()
+  const [emulators, setEmulators] = useState<Emulator[]>([])
+  const [mode, setMode] = useState<Mode>("sea")
+  const [refreshIcon, refreshControl] = useIconMotion()
+
+  const save = (changes: Partial<Settings>) =>
+    act("save", () => ask((bridge) => bridge.save(changes)))
+  const next = state.openings
+    .filter(({ chapter }) => state.settings.chapters.includes(chapter))
+    .sort((a, b) => a.at.localeCompare(b.at))[0]
+  const chapterTitle = next
+    ? t("mode.chapter", { n: next.chapter })
+    : t("mode.noChapter")
+  const { entries, step } = readLog(state.log)
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="flex h-svh select-none">
+        <aside
+          aria-label={t("app.controls")}
+          className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar"
+        >
+          <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
+            <img src="./icon.png" alt="" className="size-7 rounded-md" />
+            <span className="text-sm font-extrabold">{t("app.name")}</span>
+          </div>
+          <ModeList
+            state={state}
+            mode={mode}
+            next={next?.chapter}
+            onMode={setMode}
+            onChapters={(chapters) => save({ chapters })}
+          />
+          <Section>
+            <SectionHeader>
+              <SectionTitle>{t("emulator.title")}</SectionTitle>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-lg text-muted-foreground hover:bg-accent"
+                aria-label={t("emulator.detect")}
+                title={t("emulator.detect")}
+                disabled={busy === "detect"}
+                onClick={() =>
+                  act("emulator.detect", async () =>
+                    setEmulators(await ask((bridge) => bridge.detect()))
+                  )
+                }
+                {...refreshControl}
+              >
+                <RefreshCWIcon ref={refreshIcon} size={16} />
+              </Button>
+            </SectionHeader>
+            <EmulatorPicker
+              state={state}
+              mode={mode}
+              emulators={emulators}
+              detecting={busy === "detect"}
+              onChoose={(serial) => save({ serial })}
+            />
+          </Section>
+          <div className="mt-auto border-t border-sidebar-border">
+            <SettingsDialog
+              state={state}
+              problem={problem}
+              onSave={save}
+              onMove={(folder) =>
+                act("move", () => ask((bridge) => bridge.move(folder)))
+              }
+              onUninstall={(data) =>
+                act("uninstall", () => ask((bridge) => bridge.uninstall(data)))
+              }
+            />
+          </div>
+        </aside>
+        <main className="flex min-w-0 flex-1 flex-col">
+          <header className="dark relative overflow-hidden bg-sea text-foreground">
+            <SeaField active={state.running} />
+            <WorkBar active={state.running || WAITS.includes(busy)} />
+            <div className="relative grid gap-6 px-6 pt-5 pb-4">
+              <Opening
+                title={mode === "sea" ? chapterTitle : t("mode.hero")}
+                at={mode === "sea" ? next?.at : state.hero_at}
+              />
+              <RunControls
+                running={state.running}
+                busy={busy}
+                step={step}
+                automatic={state.automatic.includes(mode)}
+                time={STARTS[mode]}
+                onStart={() =>
+                  act("start", () => ask((bridge) => bridge.start(mode)))
+                }
+                onStop={() => act("stop", () => ask((bridge) => bridge.stop()))}
+                onAutomatic={(enabled) =>
+                  act("automatic", () =>
+                    ask((bridge) => bridge.automatic(mode, enabled))
+                  )
+                }
+              />
+            </div>
+          </header>
+          {(problem || state.data_folder_lost) && (
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-4 border-b bg-held-mark/12 px-6 py-2 text-sm text-held"
+            >
+              <span className="wrap-anywhere select-text">
+                {problem
+                  ? say(problem)
+                  : t("app.folderLost", { folder: state.data_folder_lost })}
+              </span>
+              {problem && (
+                <ActionButton look="line" small onClick={dismiss}>
+                  {t("app.dismiss")}
+                </ActionButton>
+              )}
+            </div>
+          )}
+          <Activity entries={entries} />
+        </main>
+      </div>
+    </MotionConfig>
+  )
+}
+
+export { BotLayout }

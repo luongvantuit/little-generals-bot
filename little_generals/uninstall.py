@@ -48,7 +48,7 @@ def clean(data: bool) -> None:
 def leave(data: bool) -> None:
     program = host.installation()
     if program is None:
-        raise host.HostError("this copy was not installed; delete its folder")
+        raise host.HostError("problem.not_installed")
     if host.WINDOWS:
         arguments = [str(program), "/SILENT", *(["/DELETEDATA"] if data else [])]
         subprocess.Popen(arguments, cwd=tempfile.gettempdir(), creationflags=host.NO_WINDOW)
@@ -71,7 +71,7 @@ def leave(data: bool) -> None:
 def run(data: bool) -> int:
     try:
         if host.installation() is None:
-            raise host.HostError("this copy was not installed; delete its folder")
+            raise host.HostError("problem.not_installed")
         if not host.WINDOWS:
             clean(data=False)
         leave(data)

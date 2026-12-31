@@ -80,7 +80,7 @@ def read_log(
     ] = 60,
 ) -> Log:
     """Returns the last lines of the bot's log, oldest first, each with its local time."""
-    return Log(control.log(lines))
+    return Log([str(entry) for entry in control.log(lines)])
 
 
 @server.tool(title="Find emulators", annotations=SEE)

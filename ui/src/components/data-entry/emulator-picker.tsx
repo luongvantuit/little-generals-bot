@@ -1,3 +1,5 @@
+import { useTranslations } from "use-intl"
+
 import { Progress } from "@/components/ui/progress"
 import {
   Select,
@@ -7,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useText } from "@/i18n/use-text"
 import type { Emulator, Mode, State } from "@/lib/bridge"
 
 const AUTOMATIC = "automatic"
@@ -27,7 +28,7 @@ function EmulatorPicker({
   detecting,
   onChoose,
 }: Props) {
-  const { t } = useText()
+  const t = useTranslations("emulator")
   const { serial } = state.settings
   const { learned, missing } = state.profiles[mode]
   const listed = emulators.some((emulator) => emulator.serial === serial)
@@ -43,7 +44,7 @@ function EmulatorPicker({
         >
           <SelectTrigger
             className="w-full bg-background data-[size=default]:h-10 dark:bg-background dark:hover:bg-accent"
-            aria-label={t("emulator")}
+            aria-label={t("title")}
           >
             <SelectValue />
           </SelectTrigger>

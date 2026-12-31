@@ -1,8 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSay } from "@/hooks/use-say"
+import type { Message } from "@/lib/bridge"
 
 const rows = (count: number) => Array.from({ length: count }, (_, i) => i)
 
-function AppSkeleton({ problem }: { problem: string }) {
+function AppSkeleton({ problem }: { problem?: Message }) {
+  const say = useSay()
   return (
     <div data-slot="app-skeleton" className="flex h-svh" aria-busy={!problem}>
       <aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
@@ -22,19 +25,19 @@ function AppSkeleton({ problem }: { problem: string }) {
         </div>
       </aside>
       <main className="flex-1">
-        <div className="grid gap-6 border-b px-6 pt-5 pb-4">
+        <div className="dark grid gap-6 bg-sea px-6 pt-5 pb-4">
           <div className="flex justify-between">
             <div className="grid gap-2">
               <Skeleton className="h-7 w-36" />
               <Skeleton className="h-4 w-48" />
             </div>
-            <Skeleton className="h-7 w-40" />
+            <Skeleton className="h-14 w-56" />
           </div>
-          <Skeleton className="h-11 w-36 rounded-full" />
+          <Skeleton className="h-11 w-36 rounded-xl" />
         </div>
         {problem ? (
           <p role="alert" className="px-6 py-4 text-sm text-destructive">
-            {problem}
+            {say(problem)}
           </p>
         ) : (
           <div className="grid gap-6 px-6 py-4">

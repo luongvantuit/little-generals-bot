@@ -6,8 +6,8 @@ from pathlib import Path
 import webview
 
 from little_generals import host, speech, uninstall
-from little_generals.control import Control, ControlError
-from little_generals.host import HostError
+from little_generals.control import Control
+from little_generals.messages import Problem, message_of
 from little_generals.settings import Settings
 
 SIZE = (920, 620)
@@ -23,9 +23,9 @@ def page() -> Path:
 
 def answer(action, *arguments) -> dict:
     try:
-        return {"value": action(*arguments), "error": ""}
-    except (ControlError, HostError, OSError) as error:
-        return {"value": None, "error": str(error)}
+        return {"value": action(*arguments), "error": None}
+    except (Problem, OSError) as error:
+        return {"value": None, "error": asdict(message_of(error))}
 
 
 class Bridge:
@@ -35,7 +35,9 @@ class Bridge:
         self._after = None
 
     def state(self) -> dict:
-        return answer(lambda: {**asdict(self._control.status()), "log": self._control.log()})
+        return answer(
+            lambda: {**asdict(self._control.status()), "log": [asdict(entry) for entry in self._control.log()]}
+        )
 
     def start(self, mode: str) -> dict:
         return answer(self._control.start, mode)

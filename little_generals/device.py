@@ -10,6 +10,7 @@ from PIL import Image
 
 from little_generals import emulators, host
 from little_generals.frame import WIDTH, Frame
+from little_generals.messages import Message, Problem
 from little_generals.settings import data_dir
 
 GAME = emulators.GAME
@@ -19,7 +20,7 @@ LOW_DISK_GB = 5
 log = logging.getLogger("bot")
 
 
-class DeviceError(Exception):
+class DeviceError(Problem):
     pass
 
 
@@ -63,29 +64,29 @@ class Device:
             time.sleep(1)
         else:
             host.quit_emulator(force=True)
-        log.info("emulator closed")
+        log.info(Message("log.emulator_closed"))
 
     def ensure_emulator(self, timeout: float = 280) -> None:
         if self.booted():
             return
         if not host.is_bluestacks():
-            raise DeviceError(f"no emulator answers at {self.serial}; open it and turn adb on")
+            raise DeviceError("problem.emulator_silent", serial=self.serial)
         free = shutil.disk_usage(Path.home()).free / 1e9
         if free < LOW_DISK_GB:
-            log.warning("only %.1f GB free on the system disk, the emulator may hang", free)
+            log.warning(Message("log.low_disk", {"free": round(free, 1)}))
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if host.emulator_running():
-                log.info("the emulator does not answer, reopening it")
+                log.info(Message("log.emulator_reopened"))
                 self.close_emulator()
-            log.info("opening the emulator")
+            log.info(Message("log.emulator_opened"))
             host.open_emulator()
             patience = min(deadline, time.monotonic() + 90)
             while time.monotonic() < patience:
                 if self.booted():
                     return
                 time.sleep(2)
-        raise DeviceError("the emulator did not start, or adb is turned off")
+        raise DeviceError("problem.emulator_not_started")
 
     def game_in_front(self) -> bool:
         return GAME in self.shell("dumpsys activity activities | grep -i resumedActivity")
@@ -93,12 +94,12 @@ class Device:
     def ensure_game(self, timeout: float = 120) -> None:
         self.ensure_emulator()
         if not self.shell("pm", "path", GAME):
-            raise DeviceError("the game is not installed in this emulator")
+            raise DeviceError("problem.game_missing")
         deadline = time.monotonic() + timeout
         while not self.game_in_front():
             if time.monotonic() > deadline:
-                raise DeviceError("the game did not open")
-            log.info("opening the game")
+                raise DeviceError("problem.game_not_opened")
+            log.info(Message("log.game_opened"))
             self.shell("monkey", "-p", GAME, "-c", "android.intent.category.LAUNCHER", "1")
             time.sleep(2)
 
@@ -128,7 +129,7 @@ class Device:
                 continue
             self.scale, self.left, self.size = frame.scale, frame.left, frame.screen
             return frame
-        raise DeviceError("no usable screenshot of the game from the emulator")
+        raise DeviceError("problem.no_screenshot")
 
     def profile_name(self) -> str:
         frame = self.look()

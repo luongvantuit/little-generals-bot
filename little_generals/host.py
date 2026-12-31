@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TextIO
 from xml.sax.saxutils import escape
 
+from little_generals.messages import Problem, message_of
 from little_generals.settings import NAME, Settings, home_dir
 
 MACOS = sys.platform == "darwin"
@@ -62,7 +63,7 @@ TRIGGER = """    <CalendarTrigger>
 log = logging.getLogger("bot")
 
 
-class HostError(Exception):
+class HostError(Problem):
     pass
 
 
@@ -105,11 +106,11 @@ def known_adbs() -> list[Path]:
 def adb_path() -> str:
     if chosen := Settings.load().adb:
         if not Path(chosen).exists():
-            raise HostError(f"the chosen adb is not at {chosen}")
+            raise HostError("problem.chosen_adb_missing", path=chosen)
         return chosen
     found = next((str(path) for path in known_adbs() if path.exists()), None) or shutil.which("adb")
     if not found:
-        raise HostError("adb was not found; install an emulator or choose adb in the settings")
+        raise HostError("problem.adb_missing")
     return found
 
 
@@ -128,7 +129,7 @@ def instance() -> str:
         return chosen
     names = sorted(set(re.findall(r"^bst\.instance\.(\w+)\.", _settings(), re.MULTILINE)))
     if len(names) > 1:
-        raise HostError(f"several BlueStacks instances; choose one in the settings: {', '.join(names)}")
+        raise HostError("problem.several_instances", names=names)
     return names[0] if names else ""
 
 
@@ -163,10 +164,10 @@ def open_emulator() -> None:
     elif WINDOWS:
         player = _install_dir() / PLAYER
         if not player.exists():
-            raise HostError(f"BlueStacks was not found at {player}")
+            raise HostError("problem.bluestacks_missing", path=str(player))
         subprocess.Popen([str(player), "--instance", instance()])
     else:
-        raise HostError("start the emulator by hand; the bot cannot open one on this system")
+        raise HostError("problem.open_by_hand")
 
 
 def quit_emulator(force: bool = False) -> None:
@@ -303,7 +304,7 @@ def _rehearse(domain: str, content: dict, arguments: list[str]) -> None:
                 return
             if "last exit code = " in state and "(never exited)" not in state:
                 break
-        raise HostError(f"launchd could not run the bot:\n{state}")
+        raise HostError("problem.launchd_run", state=state)
     finally:
         subprocess.run(["launchctl", "bootout", f"{domain}/{label}"], capture_output=True)
         path.unlink(missing_ok=True)
@@ -314,7 +315,7 @@ def schedule(starts: list[datetime]) -> str:
     arguments, directory = command("scheduled"), work_dir()
     if MACOS:
         if getattr(sys, "frozen", False) and read_only(Path(sys.executable)):
-            raise HostError("move the app to the Applications folder and open it from there first")
+            raise HostError("problem.not_in_applications")
         domain = f"gui/{os.getuid()}"
         path, content = launch_agent(starts, arguments, directory)
         LAUNCH_AGENTS.mkdir(parents=True, exist_ok=True)
@@ -325,7 +326,7 @@ def schedule(starts: list[datetime]) -> str:
             _rehearse(domain, content, command("calendar"))
         except (subprocess.CalledProcessError, HostError) as error:
             unschedule()
-            raise HostError(f"launchd refused the job: {error}") from error
+            raise HostError("problem.launchd_refused", reason=message_of(error)) from error
         return f"every day at {times}, rehearsed through launchd"
     if WINDOWS:
         path = home_dir() / "task.xml"
@@ -341,14 +342,14 @@ def schedule(starts: list[datetime]) -> str:
         finally:
             path.unlink()
         if created.returncode:
-            raise HostError(f"Task Scheduler refused the job: {created.stderr.strip()}")
+            raise HostError("problem.task_refused", reason=created.stderr.strip())
         return f"every day at {times} through Task Scheduler"
     raise HostError(
-        "add this with crontab -e:\n"
-        + "\n".join(
+        "problem.crontab_add",
+        lines="\n".join(
             f"{start.minute} {start.hour} * * * cd '{directory}' && {subprocess.list2cmdline(arguments)}"
             for start in starts
-        )
+        ),
     )
 
 
@@ -360,7 +361,7 @@ def unschedule() -> str:
     elif WINDOWS:
         subprocess.run(["schtasks", "/Delete", "/F", "/TN", NAME], capture_output=True, creationflags=NO_WINDOW)
     else:
-        raise HostError("remove the line with crontab -e")
+        raise HostError("problem.crontab_remove")
     return "off"
 
 

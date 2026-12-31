@@ -1,9 +1,9 @@
 import { useState } from "react"
+import { useTranslations } from "use-intl"
 
-import { PillButton } from "@/components/general/pill-button"
+import { ActionButton } from "@/components/general/action-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { useText } from "@/i18n/use-text"
 
 type Props = {
   disabled: boolean
@@ -11,7 +11,7 @@ type Props = {
 }
 
 function UninstallForm({ disabled, onConfirm }: Props) {
-  const { t } = useText()
+  const t = useTranslations("uninstall")
   const [open, setOpen] = useState(false)
   const [data, setData] = useState(false)
 
@@ -21,15 +21,15 @@ function UninstallForm({ disabled, onConfirm }: Props) {
         data-slot="uninstall-form"
         className="flex items-center justify-between gap-4 border-t pt-5"
       >
-        <p className="text-sm text-muted-foreground">{t("uninstallHint")}</p>
-        <PillButton
+        <p className="text-sm text-muted-foreground">{t("hint")}</p>
+        <ActionButton
           look="line"
           small
           disabled={disabled}
           onClick={() => setOpen(true)}
         >
-          {t("uninstall")}
-        </PillButton>
+          {t("title")}
+        </ActionButton>
       </div>
     )
 
@@ -45,12 +45,12 @@ function UninstallForm({ disabled, onConfirm }: Props) {
         <Label htmlFor="delete-data">{t("deleteData")}</Label>
       </div>
       <div className="flex justify-end gap-2">
-        <PillButton look="line" small onClick={() => setOpen(false)}>
+        <ActionButton look="line" small onClick={() => setOpen(false)}>
           {t("cancel")}
-        </PillButton>
-        <PillButton small disabled={disabled} onClick={() => onConfirm(data)}>
-          {t("uninstall")}
-        </PillButton>
+        </ActionButton>
+        <ActionButton small disabled={disabled} onClick={() => onConfirm(data)}>
+          {t("title")}
+        </ActionButton>
       </div>
     </div>
   )

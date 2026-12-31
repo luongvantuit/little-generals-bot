@@ -10,7 +10,8 @@ from logging.handlers import RotatingFileHandler
 from little_generals import engine, host, season, speech
 from little_generals.climb import Climber, Result
 from little_generals.device import Device, DeviceError
-from little_generals.profile import Profile
+from little_generals.messages import Message, message_of
+from little_generals.profile import Profile, button
 from little_generals.settings import Settings, data_dir
 from little_generals.sight import Sight
 
@@ -22,11 +23,19 @@ HERO_FROM = clock(9, 0)
 STOPS_AT = clock(9, 50)
 RETRY_WINDOW = timedelta(minutes=15)
 RUN_LIMIT = timedelta(hours=1)
+ENDINGS = {
+    "finished": "ended.finished",
+    "locked": "ended.locked",
+    "ready": "ended.ready",
+    "limit": "ended.limit",
+    "time is up": "ended.time_is_up",
+    "lost": "ended.lost",
+}
 log = logging.getLogger("bot")
 
 
 def log_path():
-    return data_dir() / "bot.log"
+    return data_dir() / "activity.log"
 
 
 def running_pid() -> int:
@@ -54,8 +63,15 @@ def open_climber(device: Device, mode: str = "sea") -> Climber:
     name = device.profile_name()
     profile = Profile(data_dir() / "profiles" / f"{name}.npz", device.look().height)
     missing = profile.missing(mode)
-    log.info("profile %s: %s", name, f"still to learn {', '.join(missing)}" if missing else "complete")
+    if missing:
+        log.info(Message("log.profile_missing", {"name": name, "buttons": [button(item) for item in missing]}))
+    else:
+        log.info(Message("log.profile_complete", {"name": name}))
     return engine.choose(Climber(device, Sight(profile)))
+
+
+def ending(ended: str) -> Message:
+    return Message(ENDINGS.get(ended, ended))
 
 
 def seconds_until(moment: datetime) -> float:
@@ -74,7 +90,7 @@ def fight(climber: Climber, opening: datetime, until: datetime, max_fights: int 
         given_up = datetime.now() > opening + RETRY_WINDOW
         if part.ended in ("finished", "locked") and (total.fights or given_up):
             return total
-        log.info("%s, entering again", part.ended)
+        log.info(Message("log.entering_again", {"ended": ending(part.ended)}))
         climber.device.restart_game()
 
 
@@ -91,17 +107,26 @@ def wait_at_login(climber: Climber, opening: datetime) -> None:
         time.sleep(seconds_until(check_at))
         device.ensure_game()
         if climber.sight.screen(device.look()) != "login":
-            log.warning("not on the login page, restarting the game")
+            log.warning(Message("log.not_at_login"))
             device.restart_game()
     time.sleep(seconds_until(opening))
 
 
 def report(climber: Climber, result: Result, began: float) -> None:
     seconds = time.monotonic() - began
-    outcome = (result.ended, result.fights, result.losses, seconds)
-    text = speech.result(*outcome, "en")
-    log.info("%s; text read %d times; photo: %s", text, climber.sight.reads, climber.device.photograph("end").name)
-    host.notify(speech.title(), speech.result(*outcome, speech.language()))
+    outcome = Message(
+        "log.result",
+        {
+            "ended": ending(result.ended),
+            "fights": result.fights,
+            "losses": result.losses,
+            "seconds": round(seconds),
+            "reads": climber.sight.reads,
+            "photo": climber.device.photograph("end").name,
+        },
+    )
+    log.info(outcome)
+    host.notify(speech.title(), speech.say(outcome))
 
 
 def read_season(climber: Climber) -> None:
@@ -113,10 +138,10 @@ def read_season(climber: Climber) -> None:
         start = season.start_from(datetime.now(), left) if left else None
         if start:
             season.store_start(start)
-            log.info("season started on %s, read from the game", start)
+            log.info(Message("log.season_read", {"day": f"{start:%d/%m/%Y}"}))
             return
         time.sleep(1.5)
-    log.info("the season countdown was not read, the dates are computed")
+    log.info(Message("log.season_computed"))
 
 
 def run(mode: str = "sea", max_fights: int = 0) -> None:
@@ -138,7 +163,7 @@ def starts(day: date) -> list[datetime]:
 def scheduled_sea(climber: Climber) -> None:
     opening = datetime.combine(date.today(), season.OPENS_AT)
     wait_at_login(climber, opening)
-    log.info("logging in")
+    log.info(Message("log.logging_in"))
     began = time.monotonic()
     climber.log_in()
     report(climber, fight(climber, opening, datetime.combine(date.today(), STOPS_AT)), began)
@@ -159,10 +184,10 @@ def scheduled() -> None:
     settings = Settings.load()
     mode = "sea" if datetime.now().time() < HERO_FROM else "hero"
     if mode == "sea" and not (settings.sea and season.chapter_opening(date.today()) in settings.chapters):
-        log.info("no chosen chapter opens today")
+        log.info(Message("log.no_chapter_today"))
         return
     if mode == "hero" and not settings.hero:
-        log.info("the hero challenge is off")
+        log.info(Message("log.hero_off"))
         return
     device = Device()
     try:
@@ -176,7 +201,7 @@ def work(task) -> int:
     set_up_log()
     with open(data_dir() / "bot.lock", "a+") as lock:
         if not host.try_lock(lock):
-            log.error("the bot is already running")
+            log.error(Message("problem.already_running"))
             return 1
         lock.truncate(0)
         lock.write(str(os.getpid()))
@@ -190,14 +215,16 @@ def attempt(task) -> int:
     try:
         task()
     except KeyboardInterrupt:
-        log.info("stopped")
+        log.info(Message("log.stopped"))
         return 1
     except (DeviceError, host.HostError) as error:
-        log.error("failed: %s", error)
-        host.notify(speech.title(), speech.problem(error))
+        failure = Message("log.failed", {"reason": message_of(error)})
+        log.error(failure)
+        host.notify(speech.title(), speech.say(failure))
         return 1
     except Exception as error:
-        log.exception("unexpected error")
-        host.notify(speech.title(), speech.problem(error))
+        failure = Message("log.unexpected", {"reason": str(error)[:120]})
+        log.exception(failure)
+        host.notify(speech.title(), speech.say(failure))
         return 1
     return 0

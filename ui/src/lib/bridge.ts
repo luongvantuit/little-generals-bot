@@ -9,6 +9,12 @@ export type Settings = {
   language: string
 }
 
+export type Value = string | number | Message | Value[]
+
+export type Message = { code: string; values: Record<string, Value> }
+
+export type Entry = { day: string; time: string; message: Message }
+
 export type State = {
   version: string
   running: boolean
@@ -21,12 +27,21 @@ export type State = {
   installed: boolean
   data_folder: string
   data_folder_lost: string
-  log: string[]
+  log: Entry[]
 }
 
 export type Emulator = { serial: string; name: string; has_game: boolean }
 
-type Answer<T> = { value: T; error: string }
+type Answer<T> = { value: T; error: Message | null }
+
+export class Refusal extends Error {
+  readonly reason: Message
+
+  constructor(reason: Message) {
+    super(reason.code)
+    this.reason = reason
+  }
+}
 
 type Bridge = {
   state(): Promise<Answer<State>>
@@ -64,6 +79,6 @@ export async function ask<T>(
   question: (bridge: Bridge) => Promise<Answer<T>>
 ): Promise<T> {
   const answer = await question(await connected())
-  if (answer.error) throw new Error(answer.error)
+  if (answer.error) throw new Refusal(answer.error)
   return answer.value
 }

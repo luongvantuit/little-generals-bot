@@ -1,20 +1,14 @@
-const LINE = /^(\S+) (\d\d:\d\d:\d\d)\S* (.*)$/
-const STEP = /^play: (.+), (\d+) fights, (\d+) losses$/
+import type { Entry } from "@/lib/bridge"
 
-export type Entry = { day: string; time: string; text: string; failed: boolean }
+const FAILURES = ["log.failed", "log.unexpected"]
 
-export function readLog(lines: string[]) {
-  const entries: Entry[] = []
-  let step: { fights: string; losses: string } | undefined
-  for (const line of lines) {
-    const [, day = "", time = "", text = line] = LINE.exec(line) ?? []
-    const found = STEP.exec(text)
-    if (found) {
-      step = { fights: found[2], losses: found[3] }
-      continue
-    }
-    const failed = /^(failed|unexpected)/.test(text)
-    entries.push({ day, time, text, failed })
+export const isFailure = ({ message }: Entry) => FAILURES.includes(message.code)
+
+export function readLog(log: Entry[]) {
+  const steps = log.filter(({ message }) => message.code === "log.play")
+  const last = steps.at(-1)?.message.values
+  return {
+    entries: log.filter(({ message }) => message.code !== "log.play"),
+    step: last && { fights: Number(last.fights), losses: Number(last.losses) },
   }
-  return { entries, step }
 }

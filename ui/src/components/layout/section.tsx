@@ -29,10 +29,7 @@ function SectionTitle({ className, ...props }: ComponentProps<"h2">) {
   return (
     <h2
       data-slot="section-title"
-      className={cn(
-        "text-xs font-semibold tracking-widest text-muted-foreground uppercase",
-        className
-      )}
+      className={cn("text-sm font-bold", className)}
       {...props}
     />
   )

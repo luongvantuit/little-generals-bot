@@ -3,6 +3,7 @@ import time
 from dataclasses import dataclass
 
 from little_generals.layout import ADVENTURE_ICON, BACK, BLANK
+from little_generals.messages import Message
 from little_generals.pace import Pace
 from little_generals.sight import ENTRIES, Sight
 
@@ -68,7 +69,7 @@ class Climber:
                 frame = self.device.look()
             now = self.clock()
             if screen != last:
-                log.info("play: %s, %d fights, %d losses", screen or "unknown", result.fights, result.losses)
+                log.info(Message("log.play", {"screen": screen, "fights": result.fights, "losses": result.losses}))
                 if screen == "battle":
                     result.fights += 1
                 elif screen == "loss":

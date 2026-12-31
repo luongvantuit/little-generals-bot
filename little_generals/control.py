@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from little_generals import emulators, engine, host, season, worker
+from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
@@ -18,7 +19,7 @@ SCHEDULE_FRESH = 10.0
 STOP_WAIT = 8.0
 
 
-class ControlError(Exception):
+class ControlError(Problem):
     pass
 
 
@@ -99,15 +100,17 @@ class Control:
             data_folder_lost=str(chosen) if chosen and not chosen.is_dir() else "",
         )
 
-    def log(self, lines: int = LOG_LINES) -> list[str]:
+    def log(self, lines: int = LOG_LINES) -> list[Entry]:
         path = worker.log_path()
-        return path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:] if path.exists() else []
+        if not path.exists():
+            return []
+        return [read_entry(line) for line in path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]]
 
     def start(self, mode: str = "sea", fights: int = 0) -> None:
         if mode not in MODES:
-            raise ControlError(f"unknown mode {mode}")
+            raise ControlError("problem.unknown_mode", mode=mode)
         if self.running():
-            raise ControlError("the bot is already running")
+            raise ControlError("problem.already_running")
         extra = ["--fights", str(fights)] if fights else []
         self._process = subprocess.Popen(
             host.command("run", "--mode", mode, *extra),
@@ -131,7 +134,7 @@ class Control:
             elif not self.running():
                 return stopped
             time.sleep(0.2)
-        raise ControlError("the bot did not stop in time")
+        raise ControlError("problem.not_stopped")
 
     def save(self, changes: dict) -> None:
         stored = {**asdict(Settings.load()), **changes}
@@ -155,8 +158,8 @@ class Control:
 
     def move(self, folder: str) -> str:
         if self.running():
-            raise ControlError("stop the bot before moving its data")
+            raise ControlError("problem.move_while_running")
         try:
             return str(move_data(Path(folder) if folder else None))
-        except (OSError, ValueError) as error:
-            raise ControlError(f"the data was not moved: {error}") from error
+        except (OSError, Problem) as error:
+            raise ControlError("problem.not_moved", reason=message_of(error)) from error

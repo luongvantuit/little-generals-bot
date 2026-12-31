@@ -5,9 +5,11 @@ import sys
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
+from little_generals.messages import Problem
+
 NAME = "little-generals-bot"
 LOCATION = "location.json"
-MOVED = ("settings.json", "season.json", "bot.log", "bot.log.1", "profiles", "shots")
+MOVED = ("settings.json", "season.json", "activity.log", "activity.log.1", "bot.log", "bot.log.1", "profiles", "shots")
 
 
 def home_dir() -> Path:
@@ -42,9 +44,9 @@ def move_data(folder: Path | None) -> Path:
     if target == source:
         return target
     if target.is_relative_to(source) or source.is_relative_to(target):
-        raise ValueError("choose a folder outside the current data folder")
+        raise Problem("problem.folder_inside")
     if folder is not None and not folder.expanduser().is_dir():
-        raise ValueError(f"{folder} does not exist")
+        raise Problem("problem.folder_missing", folder=str(folder))
     target.mkdir(parents=True, exist_ok=True)
     for name in MOVED:
         item = source / name

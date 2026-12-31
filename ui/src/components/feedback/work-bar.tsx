@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from "motion/react"
-
-import { useText } from "@/i18n/use-text"
+import { useTranslations } from "use-intl"
 
 function WorkBar({ active }: { active: boolean }) {
-  const { t } = useText()
+  const t = useTranslations("app")
   return (
     <AnimatePresence>
       {active && (

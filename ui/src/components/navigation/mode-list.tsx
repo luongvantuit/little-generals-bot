@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
+import { useFormatter, useTranslations } from "use-intl"
 
 import { Checkbox } from "@/components/ui/checkbox"
-import { useText } from "@/i18n/use-text"
 import type { Mode, State } from "@/lib/bridge"
 import { cn } from "@/lib/utils"
 
@@ -14,12 +14,9 @@ type Props = {
 }
 
 function ModeList({ state, mode, next, onMode, onChapters }: Props) {
-  const { t, locale } = useText()
+  const t = useTranslations("mode")
+  const format = useFormatter()
   const { chapters } = state.settings
-  const day = new Intl.DateTimeFormat(locale, {
-    day: "2-digit",
-    month: "2-digit",
-  })
   const toggle = (chapter: number, chosen: boolean) =>
     onChapters(
       chosen
@@ -30,8 +27,8 @@ function ModeList({ state, mode, next, onMode, onChapters }: Props) {
   return (
     <nav
       data-slot="mode-list"
-      aria-label={t("modes")}
-      className="border-b border-sidebar-border py-2"
+      aria-label={t("title")}
+      className="border-b border-sidebar-border p-2"
     >
       {(["sea", "hero"] as const).map((item) => (
         <div key={item}>
@@ -39,16 +36,16 @@ function ModeList({ state, mode, next, onMode, onChapters }: Props) {
             type="button"
             aria-current={item === mode ? "page" : undefined}
             onClick={() => onMode(item)}
-            className="relative flex h-10 w-full items-center px-4 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="relative flex h-10 w-full items-center rounded-lg px-3 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             {item === mode && (
               <motion.span
                 layoutId="mode"
-                className="absolute inset-0 border-l-2 border-brand bg-wash"
+                className="absolute inset-0 rounded-lg bg-wash"
                 transition={{ duration: 0.3, ease: [0.2, 0.8, 0.1, 1] }}
               />
             )}
-            <span className={cn("relative", item === mode && "font-semibold")}>
+            <span className={cn("relative", item === mode && "font-bold")}>
               {t(item)}
             </span>
           </button>
@@ -65,7 +62,7 @@ function ModeList({ state, mode, next, onMode, onChapters }: Props) {
                   <li key={chapter}>
                     <label
                       className={cn(
-                        "flex h-9 cursor-pointer items-center gap-3 pr-4 pl-6 text-sm text-muted-foreground hover:text-foreground",
+                        "flex h-9 cursor-pointer items-center gap-3 pr-3 pl-5 text-sm text-muted-foreground hover:text-foreground",
                         chapter === next && "text-foreground"
                       )}
                     >
@@ -78,7 +75,7 @@ function ModeList({ state, mode, next, onMode, onChapters }: Props) {
                       />
                       {t("chapter", { n: chapter })}
                       <span className="ml-auto text-xs tabular-nums">
-                        {day.format(new Date(at))}
+                        {format.dateTime(new Date(at), "day")}
                       </span>
                     </label>
                   </li>

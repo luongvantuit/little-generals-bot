@@ -8,6 +8,7 @@ import numpy as np
 
 from little_generals.frame import HEIGHT, Frame
 from little_generals.layout import BY_NAME, ENTRY_ROWS, Box, Element
+from little_generals.messages import Message
 
 NEEDED = 3
 STARTER = Path(__file__).with_name("starter.npz")
@@ -15,6 +16,22 @@ RARE = "done"
 MATCH = 0.8
 STARTER_REACH = 40
 MAX_BRIGHTNESS_GAP = 25
+BUTTONS = {
+    "battle": "button.battle",
+    "next": "button.next",
+    "lineup": "button.lineup",
+    "loss": "button.loss",
+    "stage": "button.stage",
+    "done": "button.done",
+    "hero": "button.hero",
+    "confirm": "button.confirm",
+    "login": "button.login",
+    "realm": "button.realm",
+    "adventure": "button.adventure",
+    "city": "button.city",
+    "entry": "button.entry",
+    "hero_entry": "button.hero_entry",
+}
 log = logging.getLogger("bot")
 
 
@@ -29,6 +46,10 @@ class Learned:
     def centre(self) -> tuple[int, int]:
         left, top, right, bottom = self.box
         return (left + right) // 2, (top + bottom) // 2
+
+
+def button(name: str) -> Message:
+    return Message(BUTTONS.get(name, name))
 
 
 def needed(mode: str) -> list[str]:
@@ -91,7 +112,7 @@ class Profile:
         except FileNotFoundError:
             return
         except (OSError, ValueError, KeyError) as error:
-            log.warning("the emulator profile is damaged and will be learned again: %s", error)
+            log.warning(Message("log.profile_damaged", {"reason": str(error)}))
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +128,7 @@ class Profile:
         item = self.learned[name]
         if item.starter:
             item.starter, item.sightings = False, NEEDED
-            log.info("learn: %s confirmed at %s", name, item.centre)
+            log.info(Message("log.button_learned", {"button": button(name), "at": item.centre}))
             self.save()
 
     def missing(self, mode: str = "sea") -> list[str]:
@@ -115,7 +136,7 @@ class Profile:
 
     def forget(self, name: str) -> None:
         if self.learned.pop(name, None):
-            log.info("learn: %s no longer fits and will be learned again", name)
+            log.info(Message("log.button_changed", {"button": button(name)}))
             self.save()
 
     def matches(self, name: str, frame: Frame) -> bool:
@@ -141,7 +162,7 @@ class Profile:
             if item.sightings < NEEDED:
                 item.sightings += 1
                 if item.sightings == NEEDED:
-                    log.info("learn: %s confirmed at %s", name, item.centre)
+                    log.info(Message("log.button_learned", {"button": button(name), "at": item.centre}))
                 self.save()
             return
         self.learned[name] = Learned(box, cut(frame, box).copy())

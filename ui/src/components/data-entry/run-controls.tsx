@@ -1,15 +1,15 @@
 import { AnimatePresence, motion } from "motion/react"
+import { useTranslations } from "use-intl"
 
-import { PillButton } from "@/components/general/pill-button"
+import { ActionButton } from "@/components/general/action-button"
 import { StateBadge } from "@/components/feedback/state-badge"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { useText } from "@/i18n/use-text"
 
 type Props = {
   running: boolean
   busy: string
-  step?: { fights: string; losses: string }
+  step?: { fights: number; losses: number }
   automatic: boolean
   time: string
   onStart: () => void
@@ -27,7 +27,7 @@ function RunControls({
   onStop,
   onAutomatic,
 }: Props) {
-  const { t } = useText()
+  const t = useTranslations("run")
   const testing = busy === "automatic"
 
   return (
@@ -43,21 +43,21 @@ function RunControls({
         >
           {running ? (
             <>
-              <PillButton
+              <ActionButton
                 look="line"
                 disabled={busy === "stop"}
                 onClick={onStop}
               >
                 {t("stop")}
-              </PillButton>
+              </ActionButton>
               <StateBadge>
                 {step ? t("progress", step) : t("running")}
               </StateBadge>
             </>
           ) : (
-            <PillButton disabled={busy === "start"} onClick={onStart}>
+            <ActionButton disabled={busy === "start"} onClick={onStart}>
               {t("fight")}
-            </PillButton>
+            </ActionButton>
           )}
         </motion.div>
       </AnimatePresence>

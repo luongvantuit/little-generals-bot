@@ -81,8 +81,7 @@ def choose_serial() -> str:
         return host.bluestacks_serial()
     playable = [emulator for emulator in detect() if emulator.has_game]
     if len(playable) > 1:
-        names = ", ".join(emulator.serial for emulator in playable)
-        raise host.HostError(f"several emulators have the game; choose one in the settings: {names}")
+        raise host.HostError("problem.several_emulators", serials=[emulator.serial for emulator in playable])
     if not playable:
-        raise host.HostError("no running emulator with the game was found; open it and turn adb on")
+        raise host.HostError("problem.no_emulator")
     return playable[0].serial
