@@ -6,13 +6,17 @@ from PIL import Image
 
 WIDTH = 720
 HEIGHT = 1280
+WIDER = 1.01
 
 
 class Frame:
     def __init__(self, image: Image.Image) -> None:
-        self.image = image
-        self.scale = image.width / WIDTH
-        self.height = round(image.height / self.scale)
+        self.screen = image.size
+        played = round(image.height * WIDTH / HEIGHT)
+        self.left = (image.width - played) // 2 if image.width > played * WIDER else 0
+        self.image = image.crop((self.left, 0, self.left + played, image.height)) if self.left else image
+        self.scale = self.image.width / WIDTH
+        self.height = round(self.image.height / self.scale)
 
     @classmethod
     def from_screencap(cls, data: bytes) -> "Frame":

@@ -40,7 +40,7 @@ class Clock:
 class Game:
     def __init__(self, clock, fights, size=(720, 1280)):
         self.clock, self.fights, self.size = clock, list(fights), size
-        self.shift = round(size[1] * 720 / size[0]) - 1280
+        self.shift = max(0, round(size[1] * 720 / size[0]) - 1280)
         self.scroll = 0
         self.screen, self.after, self.ready = "login", None, 0.0
         self.taps, self.stray, self.latency = [], [], 0.1
@@ -74,7 +74,10 @@ class Game:
                 height = 6 + ord(letter) % 23
                 x = box[0] + i * 10 + (30 if text == "||" else 0)
                 draw.rectangle((x, box[1] + 5, x + 5, box[1] + 5 + height), fill=(255, 250, 240, 255))
-        image = image.resize(self.size, Image.Resampling.BILINEAR)
+        width = min(self.size[0], round(self.size[1] * 720 / 1280))
+        screen = Image.new("RGBX", self.size, (20, 40, 45, 255))
+        screen.paste(image.resize((width, self.size[1]), Image.Resampling.BILINEAR), ((self.size[0] - width) // 2, 0))
+        image = screen
         if not top:
             return Frame(image)
         self.partial += 1

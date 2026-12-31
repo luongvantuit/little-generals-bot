@@ -9,7 +9,7 @@ from little_generals.sight import Sight
 from tests.game import Clock, FakeReader, Game
 
 FIGHTS = ["next", "next", "loss", "loss", "next", "next", "loss", "next"]
-SIZES = [(1440, 2560), (1080, 1920), (720, 1280), (900, 1600), (1080, 2400)]
+SIZES = [(1440, 2560), (1080, 1920), (720, 1280), (900, 1600), (540, 960), (1080, 2400), (1200, 1600), (1600, 900)]
 
 
 def play(path, size=(720, 1280), fights=FIGHTS, **options):
@@ -60,7 +60,7 @@ def test_the_whole_climb_is_at_least_ten_percent_slower_than_without_the_limit(t
     limited = play(path, fights=fights)[-1]
     monkeypatch.setattr(pace, "SLOWDOWN", 1.0)
     unlimited = play(path, fights=fights)[-1]
-    assert 1.07 < limited / unlimited < 1.2
+    assert 1.10 <= limited / unlimited < 1.2
 
 
 def test_walking_without_fighting_stops_at_the_stage_page(tmp_path):

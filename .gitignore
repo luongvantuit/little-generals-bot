@@ -13,3 +13,4 @@ dist/
 !packaging/icon.png
 !ui/public/icon.png
 .pnpm-store/
+!little_generals/starter.npz

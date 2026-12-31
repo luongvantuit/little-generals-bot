@@ -6,12 +6,14 @@ from pathlib import Path
 
 import numpy as np
 
-from little_generals.frame import Frame
+from little_generals.frame import HEIGHT, Frame
 from little_generals.layout import BY_NAME, ENTRY_ROWS, Box, Element
 
 NEEDED = 3
+STARTER = Path(__file__).with_name("starter.npz")
 RARE = "done"
 MATCH = 0.8
+STARTER_REACH = 40
 MAX_BRIGHTNESS_GAP = 25
 log = logging.getLogger("bot")
 
@@ -21,6 +23,7 @@ class Learned:
     box: Box
     patch: np.ndarray
     sightings: int = 1
+    starter: bool = False
 
     @property
     def centre(self) -> tuple[int, int]:
@@ -47,36 +50,65 @@ def alike(part: np.ndarray, patch: np.ndarray) -> float:
     return float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-6))
 
 
+def read_items(source) -> dict[str, Learned]:
+    with np.load(source, allow_pickle=False) as stored:
+        facts = json.loads(str(stored["facts"]))
+        return {
+            name: Learned(tuple(fact["box"]), stored[name], fact["sightings"])
+            for name, fact in facts.items()
+            if name in BY_NAME
+        }
+
+
+def write_items(path: Path, items: dict[str, Learned]) -> None:
+    facts = {name: {"box": item.box, "sightings": item.sightings} for name, item in items.items()}
+    part = path.with_suffix(".part")
+    with open(part, "wb") as file:
+        np.savez_compressed(file, facts=json.dumps(facts), **{name: item.patch for name, item in items.items()})
+    os.replace(part, path)
+
+
+def starter_items(height: int) -> dict[str, Learned]:
+    items = read_items(STARTER)
+    for name, item in items.items():
+        item.starter, item.sightings = True, 0
+        if not BY_NAME[name].anywhere:
+            left, top, right, bottom = item.box
+            item.box = left, top + height - HEIGHT, right, bottom + height - HEIGHT
+    return items
+
+
 class Profile:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, height: int = HEIGHT) -> None:
         self.path = path
         self.learned: dict[str, Learned] = {}
         self._load()
+        self.learned = starter_items(height) | self.learned
 
     def _load(self) -> None:
         try:
-            with np.load(self.path, allow_pickle=False) as stored:
-                for name, facts in json.loads(str(stored["facts"])).items():
-                    if name in BY_NAME:
-                        self.learned[name] = Learned(tuple(facts["box"]), stored[name], facts["sightings"])
+            self.learned = read_items(self.path)
         except FileNotFoundError:
             return
         except (OSError, ValueError, KeyError) as error:
             log.warning("the emulator profile is damaged and will be learned again: %s", error)
-            self.learned.clear()
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        facts = {name: {"box": item.box, "sightings": item.sightings} for name, item in self.learned.items()}
-        part = self.path.with_suffix(".part")
-        with open(part, "wb") as file:
-            np.savez_compressed(
-                file, facts=json.dumps(facts), **{name: item.patch for name, item in self.learned.items()}
-            )
-        os.replace(part, self.path)
+        write_items(self.path, {name: item for name, item in self.learned.items() if not item.starter})
 
     def trusted(self, name: str) -> bool:
         return name in self.learned and self.learned[name].sightings >= NEEDED
+
+    def usable(self, name: str) -> bool:
+        return self.trusted(name) or (name in self.learned and self.learned[name].starter)
+
+    def confirm(self, name: str) -> None:
+        item = self.learned[name]
+        if item.starter:
+            item.starter, item.sightings = False, NEEDED
+            log.info("learn: %s confirmed at %s", name, item.centre)
+            self.save()
 
     def missing(self, mode: str = "sea") -> list[str]:
         return [name for name in needed(mode) if not self.trusted(name)]
@@ -89,6 +121,19 @@ class Profile:
     def matches(self, name: str, frame: Frame) -> bool:
         item = self.learned.get(name)
         return item is not None and alike(cut(frame, item.box), item.patch) > MATCH
+
+    def fits(self, name: str, frame: Frame) -> bool:
+        item = self.learned[name]
+        if not item.starter:
+            return self.matches(name, frame)
+        left, top, right, bottom = item.box
+        moves = range(-STARTER_REACH, STARTER_REACH + 1, 2)
+        boxes = [(left, top + move, right, bottom + move) for move in moves]
+        score, box = max((alike(cut(frame, box), item.patch), box) for box in boxes)
+        if score <= MATCH:
+            return False
+        item.box = box
+        return True
 
     def note(self, name: str, box: Box, frame: Frame) -> None:
         item = self.learned.get(name)

@@ -22,7 +22,8 @@ class Sight:
 
     def known(self, frame: Frame) -> str:
         for element in SCREENS:
-            if self.profile.trusted(element.name) and self.profile.matches(element.name, frame):
+            if self.profile.usable(element.name) and self.profile.fits(element.name, frame):
+                self.profile.confirm(element.name)
                 return element.name
         return ""
 
@@ -72,8 +73,12 @@ class Sight:
 
     def entry(self, frame: Frame) -> tuple[int, int] | None:
         entry = BY_NAME[ENTRIES[self.mode]]
-        if self.profile.trusted(entry.name):
-            return self.profile.locate(entry.name, frame)
+        if self.profile.usable(entry.name):
+            spot = self.profile.locate(entry.name, frame)
+            if spot:
+                self.profile.confirm(entry.name)
+            if spot or self.profile.trusted(entry.name):
+                return spot
         word = find(entry, self._words(frame, 0), frame)
         if word is None:
             return None

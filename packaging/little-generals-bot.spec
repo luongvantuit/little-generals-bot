@@ -11,6 +11,7 @@ if not (page / "index.html").exists():
     raise SystemExit("build the window first: pnpm --dir ui install && pnpm --dir ui build")
 
 datas = collect_data_files("rapidocr")
+datas += [(str(root / "little_generals" / "starter.npz"), "little_generals")]
 datas += [(str(path), str(Path("ui") / path.parent.relative_to(page))) for path in page.rglob("*") if path.is_file()]
 
 analysis = Analysis(

@@ -53,7 +53,7 @@ def set_up_log() -> None:
 def open_climber(device: Device, mode: str = "sea") -> Climber:
     device.ensure_game()
     name = device.profile_name()
-    profile = Profile(data_dir() / "profiles" / f"{name}.npz")
+    profile = Profile(data_dir() / "profiles" / f"{name}.npz", device.look().height)
     missing = profile.missing(mode)
     log.info("profile %s: %s", name, f"still to learn {', '.join(missing)}" if missing else "complete")
     return Climber(device, Sight(profile))

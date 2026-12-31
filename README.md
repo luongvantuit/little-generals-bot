@@ -16,7 +16,7 @@ This is a hobby project. It is not made or supported by the publisher of the gam
 ## Before you use it
 
 - A game can forbid bots and close accounts that use them. Read its terms first. You carry that risk.
-- **The speed is limited.** This build waits an extra 10% of the time every step took. It is slower than the author's
+- **The speed is limited.** This build waits an extra 12% of the time every step took. It is slower than the author's
   own bot, on purpose.
 - Opening dates start as a calculation from one server. After the first sea run in a season the bot reads the season
   countdown on the stage page and corrects them. Run it once by hand if your server may differ. The next season is
@@ -51,14 +51,15 @@ challenge. Do not log in on another device while it plays.
 
 ## How it learns an emulator
 
-1. On an unknown emulator the bot reads the text on the screen and finds each button by its words, colour and rough
-   position.
-2. A button is trusted after it was seen three times in the same place. Its position and a small picture of it are
-   stored in a profile on your computer.
+1. The bot comes with pictures of most buttons. The game always plays upright: a wide or sideways screen shows it in the
+   middle between two borders, and a taller one moves the buttons down. The bot cuts the borders off, scales what is
+   left to one size and looks for each button near its usual place. One match is enough to keep it.
+2. A button that does not match is found by reading the text on the screen: its words, colour and rough position. It is
+   trusted after it was seen three times in the same place, and stored in a profile on your computer.
 3. A trusted button is found by its picture alone. When all of them are trusted, text reading is off.
 4. A button that no longer reacts, or a screen that stays unknown, is read and learned again.
 
-The first run is therefore slower. The buttons of a battle are learned during the first fights.
+The first run can therefore be slower. The buttons of a battle are learned during the first fights.
 
 Profiles are files named `<model>-<width>x<height>.npz` in the `profiles` folder of the data folder. You can give yours
 to someone with the same emulator and display size.

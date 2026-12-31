@@ -14,6 +14,7 @@ from little_generals.settings import data_dir
 
 GAME = emulators.GAME
 SHOTS_KEPT = 40
+LOOKS = 5
 LOW_DISK_GB = 5
 log = logging.getLogger("bot")
 
@@ -27,6 +28,7 @@ class Device:
         self.adb = host.adb_path()
         self.serial = emulators.choose_serial()
         self.scale = 0.0
+        self.left = 0
         self.size: tuple[int, int] | None = None
 
     def _adb(self, *arguments: str, timeout: float = 20) -> bytes:
@@ -85,12 +87,15 @@ class Device:
                 time.sleep(2)
         raise DeviceError("the emulator did not start, or adb is turned off")
 
+    def game_in_front(self) -> bool:
+        return GAME in self.shell("dumpsys activity activities | grep -i resumedActivity")
+
     def ensure_game(self, timeout: float = 120) -> None:
         self.ensure_emulator()
         if not self.shell("pm", "path", GAME):
             raise DeviceError("the game is not installed in this emulator")
         deadline = time.monotonic() + timeout
-        while GAME not in self.shell("dumpsys activity activities | grep -i resumedActivity"):
+        while not self.game_in_front():
             if time.monotonic() > deadline:
                 raise DeviceError("the game did not open")
             log.info("opening the game")
@@ -111,32 +116,32 @@ class Device:
             )
             with contextlib.suppress(ValueError):
                 return Frame.from_lower_rows(rows, self.size, first)
-        for _ in range(5):
+        for attempt in range(LOOKS):
             try:
                 frame = Frame.from_screencap(self._adb("-s", self.serial, "exec-out", "screencap"))
             except ValueError:
                 time.sleep(0.5)
                 continue
-            if frame.image.width > frame.image.height:
+            sideways = frame.screen[0] > frame.screen[1]
+            if sideways and self.size != frame.screen and (attempt < LOOKS - 1 or not self.game_in_front()):
                 time.sleep(0.5)
                 continue
-            self.scale = frame.scale
-            self.size = frame.image.size
+            self.scale, self.left, self.size = frame.scale, frame.left, frame.screen
             return frame
-        raise DeviceError("no upright screenshot from the emulator")
+        raise DeviceError("no usable screenshot of the game from the emulator")
 
     def profile_name(self) -> str:
         frame = self.look()
         maker = "".join(c for c in self.shell("getprop", "ro.product.model").lower() if c.isalnum()) or "android"
-        return f"{maker}-{frame.image.width}x{frame.image.height}"
+        return f"{maker}-{frame.screen[0]}x{frame.screen[1]}"
 
     def tap(self, x: int, y: int) -> None:
-        self.shell("input", "tap", str(round(x * self.scale)), str(round(y * self.scale)))
+        self.shell("input", "tap", str(self.left + round(x * self.scale)), str(round(y * self.scale)))
 
     def swipe(self, height: int, up: bool) -> None:
         low, high = round(height * 0.7 * self.scale), round(height * 0.35 * self.scale)
         start, end = (low, high) if up else (high, low)
-        x = str(round(WIDTH / 2 * self.scale))
+        x = str(self.left + round(WIDTH / 2 * self.scale))
         self.shell("input", "swipe", x, str(start), x, str(end), "500")
 
     def photograph(self, name: str) -> Path:
