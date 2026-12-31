@@ -67,7 +67,7 @@ export function App() {
               action={
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   className="rounded-[6px] text-muted-foreground hover:bg-accent"
                   aria-label={t("detect")}
                   title={t("detect")}
@@ -79,7 +79,7 @@ export function App() {
                   }
                   {...refreshControl}
                 >
-                  <RefreshCWIcon ref={refreshIcon} size={14} />
+                  <RefreshCWIcon ref={refreshIcon} size={16} />
                 </Button>
               }
             >
@@ -134,7 +134,7 @@ export function App() {
             {(problem || state.data_folder_lost) && (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-4 border-b border-l-2 border-l-destructive px-6 py-2 text-sm"
+                className="flex items-center justify-between gap-4 border-b bg-held-mark/15 px-6 py-2 text-sm text-held"
               >
                 <span className="wrap-anywhere select-text">
                   {problem

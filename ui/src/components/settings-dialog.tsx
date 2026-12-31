@@ -111,7 +111,7 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
                 onChange={(event) => setAdb(event.target.value)}
                 onBlur={() => onSave({ adb: adb.trim() })}
               />
-              <PillButton look="line" className="px-4" onClick={chooseAdb}>
+              <PillButton look="line" className="h-10 px-4" onClick={chooseAdb}>
                 {t("browse")}
               </PillButton>
             </div>

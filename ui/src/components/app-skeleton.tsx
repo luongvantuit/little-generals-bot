@@ -30,7 +30,7 @@ export function AppSkeleton({ problem }: { problem: string }) {
             </div>
             <Skeleton className="h-7 w-40" />
           </div>
-          <Skeleton className="h-10 w-36 rounded-full" />
+          <Skeleton className="h-11 w-36 rounded-full" />
         </div>
         {problem ? (
           <p role="alert" className="px-6 py-4 text-sm text-destructive">

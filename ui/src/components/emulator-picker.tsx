@@ -76,7 +76,7 @@ export function EmulatorPicker({
           <Progress
             value={(learned.length / (learned.length + missing.length)) * 100}
             aria-label={t("buttonsLearned")}
-            className="[&>*]:bg-brand"
+            className="h-1.5 bg-foreground/10 [&>*]:bg-brand"
           />
         </div>
       )}

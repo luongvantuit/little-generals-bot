@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
 
 import { PillButton } from "@/components/pill-button"
+import { StateBadge } from "@/components/state-badge"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useText } from "@/i18n/use-text"
@@ -30,11 +31,11 @@ export function RunControls({
   const testing = busy === "automatic"
 
   return (
-    <div className="flex h-10 items-center gap-2">
+    <div className="flex h-11 items-center gap-3">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={running ? "running" : "idle"}
-          className="flex items-center gap-2"
+          className="flex items-center gap-3"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
@@ -43,15 +44,16 @@ export function RunControls({
           {running ? (
             <>
               <PillButton
-                look="stop"
+                look="line"
                 disabled={busy === "stop"}
                 onClick={onStop}
               >
                 {t("stop")}
               </PillButton>
-              <p className="ml-2 text-sm text-ok">
-                {step ? t("progress", step) : t("running")}
-              </p>
+              <StateBadge
+                tone="ok"
+                text={step ? t("progress", step) : t("running")}
+              />
             </>
           ) : (
             <PillButton disabled={busy === "start"} onClick={onStart}>
