@@ -51,13 +51,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="little-generals-bot")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("calendar", help="print the next openings")
-    learn = commands.add_parser("learn", help="walk to the page of a mode and learn its buttons without fighting")
     run = commands.add_parser("run", help="fight now")
     run.add_argument("--fights", type=int, default=0)
     commands.add_parser("scheduled", help="wait for today's opening, then fight")
     schedule = commands.add_parser("schedule", help="let a mode start by itself")
     schedule.add_argument("state", choices=["on", "off"])
-    for command in (learn, run, schedule):
+    for command in (run, schedule):
         command.add_argument("--mode", choices=["sea", "hero"], default="sea")
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
     commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
@@ -67,8 +66,6 @@ def main() -> int:
             for opening, chapter in season.upcoming(datetime.now(), Settings.load().chapters, 6):
                 print(f"{opening:%Y-%m-%d %H:%M} chapter {chapter}")
         return 0
-    if args.command == "learn":
-        return worker.work(lambda: worker.learn(args.mode))
     if args.command == "run":
         return worker.work(lambda: worker.run(args.mode, args.fights))
     if args.command == "scheduled":

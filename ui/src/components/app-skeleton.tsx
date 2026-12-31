@@ -1,0 +1,49 @@
+import { Skeleton } from "@/components/ui/skeleton"
+
+const rows = (count: number) => Array.from({ length: count }, (_, i) => i)
+
+export function AppSkeleton({ problem }: { problem: string }) {
+  return (
+    <div className="flex h-svh" aria-busy={!problem}>
+      <aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+        <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
+          <Skeleton className="size-7" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="grid gap-5 border-b border-sidebar-border px-4 py-5">
+          {rows(6).map((row) => (
+            <Skeleton key={row} className="h-4 w-full" />
+          ))}
+        </div>
+        <div className="grid gap-4 px-4 py-5">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-1 w-full" />
+        </div>
+      </aside>
+      <main className="flex-1">
+        <div className="grid gap-6 border-b px-6 pt-5 pb-4">
+          <div className="flex justify-between">
+            <div className="grid gap-2">
+              <Skeleton className="h-7 w-36" />
+              <Skeleton className="h-4 w-48" />
+            </div>
+            <Skeleton className="h-7 w-40" />
+          </div>
+          <Skeleton className="h-8 w-28" />
+        </div>
+        {problem ? (
+          <p role="alert" className="px-6 py-4 text-sm text-destructive">
+            {problem}
+          </p>
+        ) : (
+          <div className="grid gap-6 px-6 py-4">
+            {rows(6).map((row) => (
+              <Skeleton key={row} className="h-4 w-full" />
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

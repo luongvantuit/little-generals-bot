@@ -103,12 +103,6 @@ def report(climber: Climber, result: Result, began: float) -> None:
     host.notify(TITLE, text)
 
 
-def learn(mode: str = "sea") -> None:
-    climber = open_climber(Device(), mode)
-    began = time.monotonic()
-    report(climber, climber.climb(began + 300, fight=False, mode=mode), began)
-
-
 def run(mode: str = "sea", max_fights: int = 0) -> None:
     climber = open_climber(Device(), mode)
     began, now = time.monotonic(), datetime.now()

@@ -1,10 +1,8 @@
 import { AnimatePresence, motion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
-import { GraduationCapIcon } from "@/components/ui/graduation-cap"
 import { Label } from "@/components/ui/label"
 import { PlayIcon } from "@/components/ui/play"
-import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { useIconMotion } from "@/hooks/use-icon-motion"
 import { useText } from "@/i18n/use-text"
@@ -15,7 +13,7 @@ type Props = {
   step?: { fights: string; losses: string }
   automatic: boolean
   time: string
-  onStart: (task: "learn" | "run") => void
+  onStart: () => void
   onStop: () => void
   onAutomatic: (enabled: boolean) => void
 }
@@ -32,7 +30,6 @@ export function RunControls({
 }: Props) {
   const { t } = useText()
   const [playIcon, playControl] = useIconMotion()
-  const [learnIcon, learnControl] = useIconMotion()
   const testing = busy === "automatic"
 
   return (
@@ -55,32 +52,19 @@ export function RunControls({
               >
                 {t("stop")}
               </Button>
-              <p className="ml-2 flex items-center gap-2 text-sm text-ok">
-                <Spinner />
+              <p className="ml-2 text-sm text-ok">
                 {step ? t("progress", step) : t("running")}
               </p>
             </>
           ) : (
-            <>
-              <Button
-                disabled={busy === "start"}
-                onClick={() => onStart("run")}
-                {...playControl}
-              >
-                <PlayIcon ref={playIcon} size={16} />
-                {t("fight")}
-              </Button>
-              <Button
-                variant="outline"
-                className="bg-background"
-                disabled={busy === "start"}
-                onClick={() => onStart("learn")}
-                {...learnControl}
-              >
-                <GraduationCapIcon ref={learnIcon} size={16} />
-                {t("learn")}
-              </Button>
-            </>
+            <Button
+              disabled={busy === "start"}
+              onClick={onStart}
+              {...playControl}
+            >
+              <PlayIcon ref={playIcon} size={16} />
+              {t("fight")}
+            </Button>
           )}
         </motion.div>
       </AnimatePresence>
@@ -88,15 +72,12 @@ export function RunControls({
         <Label htmlFor="automatic" className="font-normal">
           {testing ? t("testing") : t("autoStart", { time })}
         </Label>
-        {testing ? (
-          <Spinner />
-        ) : (
-          <Switch
-            id="automatic"
-            checked={automatic}
-            onCheckedChange={onAutomatic}
-          />
-        )}
+        <Switch
+          id="automatic"
+          checked={automatic || testing}
+          disabled={testing}
+          onCheckedChange={onAutomatic}
+        />
       </div>
     </div>
   )

@@ -38,7 +38,7 @@ export function Opening({ title, at }: { title: string; at?: string }) {
         )}
       </div>
       {left && (
-        <p className="font-mono text-2xl font-medium tracking-tight tabular-nums">
+        <p className="text-2xl font-semibold tracking-tight tabular-nums">
           <RollingText
             text={
               left.days

@@ -169,9 +169,6 @@ importers:
       '@fontsource-variable/geist':
         specifier: ^6.0.1
         version: 6.0.1
-      '@fontsource-variable/geist-mono':
-        specifier: ^6.0.1
-        version: 6.0.1
       '@tailwindcss/vite':
         specifier: ^4
         version: 4.3.5(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
@@ -446,9 +443,6 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
-
-  '@fontsource-variable/geist-mono@6.0.1':
-    resolution: {integrity: sha512-Co7agl6kVwqt2vxr8w+FNJ00PeGAwctARJOR4zEVJfQwRxIl88ZZ65CmnUhDABkdnWKF3JLh1hLUYXQCiBc8JA==}
 
   '@fontsource-variable/geist@6.0.1':
     resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
@@ -3101,8 +3095,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.13': {}
-
-  '@fontsource-variable/geist-mono@6.0.1': {}
 
   '@fontsource-variable/geist@6.0.1': {}
 

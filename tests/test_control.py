@@ -81,7 +81,7 @@ def test_the_daily_job_exists_only_while_a_mode_starts_by_itself(monkeypatch):
 def test_the_bot_is_started_once(monkeypatch):
     monkeypatch.setattr(worker, "running_pid", lambda: 42)
     with pytest.raises(ControlError, match="already running"):
-        Control().start("learn")
+        Control().start("sea")
 
 
 BOOT = "0b0d7c3e-54e5-4a36-9d4e-3b2f0f3a9f{}"

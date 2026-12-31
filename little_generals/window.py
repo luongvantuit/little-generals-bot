@@ -32,8 +32,8 @@ class Bridge:
     def state(self) -> dict:
         return answer(lambda: {**asdict(self._control.status()), "log": self._control.log()})
 
-    def start(self, task: str, mode: str) -> dict:
-        return answer(self._control.start, task, mode)
+    def start(self, mode: str) -> dict:
+        return answer(self._control.start, mode)
 
     def stop(self) -> dict:
         return answer(self._control.stop)

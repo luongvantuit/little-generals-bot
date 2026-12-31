@@ -31,22 +31,21 @@ Take the file for your system from the Releases page, unpack it and open it.
 | LDPlayer, MuMu Player, NoxPlayer, MEmu | searched for by their usual ports, not yet tried |
 | Linux | from source only, with an emulator you open yourself |
 
-The app is not signed. On macOS, right-click it and choose Open. On Windows, choose More info, then Run anyway. Windows also needs the
-Microsoft Edge WebView2 Runtime, which Windows 11 already has.
+The app is not signed. On macOS, right-click it and choose Open. On Windows, choose More info, then Run
+anyway. Windows also needs the Microsoft Edge WebView2 Runtime, which Windows 11 already has.
 
 ## Use
 
 1. Install the game in the emulator and log in once by hand, so that the login page shows your server.
 2. Set your line-up in the game.
-3. Press **Learn buttons**. The bot logs in, walks to the page of the chosen mode and stops there without fighting.
-4. Turn on **Auto start** for the mode, or press **Fight now**.
+3. Press **Fight now**, or turn on **Auto start** for the mode. On an emulator it does not know yet, the bot reads the
+   screen while it plays; do this once before a race.
 
 The bot looks for a running emulator by itself. Press **Detect** to see the list and choose one when several have the
 game. BlueStacks is opened by the bot; open any other emulator yourself. Closing the window does not stop the bot.
 
 The computer has to be on, awake and logged in at 07:50 on an opening day, and at 09:55 for the hero
-challenge.
-Do not log in on another device while it plays.
+challenge. Do not log in on another device while it plays.
 
 ## How it learns an emulator
 
@@ -103,8 +102,8 @@ uv run pyinstaller --noconfirm packaging/little-generals-bot.spec
 
 On Linux the window also needs `uv pip install "pywebview[qt]"`.
 
-Commands without a window: `learn`, `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`. The first two
-and `schedule` take `--mode sea` or `--mode hero`.
+Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`. `run` and
+`schedule` take `--mode sea` or `--mode hero`.
 
 The icon is the game's own and belongs to its publisher.
 

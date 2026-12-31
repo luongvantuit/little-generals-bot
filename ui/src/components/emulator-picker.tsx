@@ -1,3 +1,4 @@
+import { Progress } from "@/components/ui/progress"
 import {
   Select,
   SelectContent,
@@ -5,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useText } from "@/i18n/use-text"
 import type { Emulator, Mode, State } from "@/lib/bridge"
 
@@ -14,10 +16,17 @@ type Props = {
   state: State
   mode: Mode
   emulators: Emulator[]
+  detecting: boolean
   onChoose: (serial: string) => void
 }
 
-export function EmulatorPicker({ state, mode, emulators, onChoose }: Props) {
+export function EmulatorPicker({
+  state,
+  mode,
+  emulators,
+  detecting,
+  onChoose,
+}: Props) {
   const { t } = useText()
   const { serial } = state.settings
   const { learned, missing } = state.profiles[mode]
@@ -25,39 +34,52 @@ export function EmulatorPicker({ state, mode, emulators, onChoose }: Props) {
 
   return (
     <div className="grid gap-3">
-      <Select
-        value={serial || AUTOMATIC}
-        onValueChange={(value) => onChoose(value === AUTOMATIC ? "" : value)}
-      >
-        <SelectTrigger
-          className="w-full bg-background"
-          aria-label={t("emulator")}
+      {detecting ? (
+        <Skeleton className="h-8 w-full" />
+      ) : (
+        <Select
+          value={serial || AUTOMATIC}
+          onValueChange={(value) => onChoose(value === AUTOMATIC ? "" : value)}
         >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent position="popper">
-          <SelectItem value={AUTOMATIC}>{t("automatic")}</SelectItem>
-          {serial && !listed && (
-            <SelectItem value={serial}>{serial}</SelectItem>
-          )}
-          {emulators.map((emulator) => (
-            <SelectItem
-              key={emulator.serial}
-              value={emulator.serial}
-              disabled={!emulator.has_game}
-            >
-              {emulator.name}
-              {!emulator.has_game && ` (${t("noGame")})`}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <p className="flex justify-between text-sm">
-        {t("buttonsLearned")}
-        <span className="font-mono text-xs leading-5 text-muted-foreground">
-          {learned.length}/{learned.length + missing.length}
-        </span>
-      </p>
+          <SelectTrigger
+            className="w-full bg-background"
+            aria-label={t("emulator")}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            <SelectItem value={AUTOMATIC}>{t("automatic")}</SelectItem>
+            {serial && !listed && (
+              <SelectItem value={serial}>{serial}</SelectItem>
+            )}
+            {emulators.map((emulator) => (
+              <SelectItem
+                key={emulator.serial}
+                value={emulator.serial}
+                disabled={!emulator.has_game}
+              >
+                {emulator.name}
+                {!emulator.has_game && ` (${t("noGame")})`}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {missing.length > 0 && (
+        <div className="grid gap-2">
+          <p className="flex justify-between text-sm">
+            {t("buttonsLearned")}
+            <span className="text-xs leading-5 text-muted-foreground tabular-nums">
+              {learned.length}/{learned.length + missing.length}
+            </span>
+          </p>
+          <Progress
+            value={(learned.length / (learned.length + missing.length)) * 100}
+            aria-label={t("buttonsLearned")}
+            className="[&>*]:bg-brand"
+          />
+        </div>
+      )}
     </div>
   )
 }

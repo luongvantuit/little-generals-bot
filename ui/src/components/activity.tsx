@@ -38,7 +38,7 @@ export function Activity({ entries }: { entries: Entry[] }) {
         >
           <time
             title={day}
-            className="font-mono text-xs leading-5 text-muted-foreground"
+            className="text-xs leading-5 text-muted-foreground tabular-nums"
           >
             {time}
           </time>

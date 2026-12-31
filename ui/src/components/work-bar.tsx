@@ -1,0 +1,23 @@
+import { AnimatePresence, motion } from "motion/react"
+
+import { useText } from "@/i18n/use-text"
+
+export function WorkBar({ active }: { active: boolean }) {
+  const { t } = useText()
+  return (
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          role="progressbar"
+          aria-label={t("running")}
+          className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-wash"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <div className="h-full w-2/5 animate-sweep bg-brand motion-reduce:w-full motion-reduce:animate-none" />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}

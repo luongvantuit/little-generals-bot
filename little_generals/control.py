@@ -12,7 +12,6 @@ from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
 VERSION = "0.1.0"
 CHAPTERS = (1, 2, 3, 4)
-TASKS = ("learn", "run")
 MODES = ("sea", "hero")
 LOG_LINES = 300
 SCHEDULE_FRESH = 10.0
@@ -100,14 +99,14 @@ class Control:
         path = worker.log_path()
         return path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:] if path.exists() else []
 
-    def start(self, task: str, mode: str = "sea", fights: int = 0) -> None:
-        if task not in TASKS or mode not in MODES:
-            raise ControlError(f"unknown task {task} {mode}")
+    def start(self, mode: str = "sea", fights: int = 0) -> None:
+        if mode not in MODES:
+            raise ControlError(f"unknown mode {mode}")
         if self.running():
             raise ControlError("the bot is already running")
-        extra = ["--fights", str(fights)] if task == "run" and fights else []
+        extra = ["--fights", str(fights)] if fights else []
         self._process = subprocess.Popen(
-            host.command(task, "--mode", mode, *extra),
+            host.command("run", "--mode", mode, *extra),
             cwd=host.work_dir(),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,

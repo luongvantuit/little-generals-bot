@@ -72,7 +72,7 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
         <div className="grid gap-5">
           <div className="grid gap-2">
             <Label>{t("dataFolder")}</Label>
-            <p className="rounded-md bg-muted px-3 py-2 font-mono text-xs break-all select-text">
+            <p className="rounded-md bg-muted px-3 py-2 text-xs break-all tabular-nums select-text">
               {state.data_folder}
             </p>
             <div className="flex gap-2">

@@ -127,23 +127,19 @@ def take_screenshot() -> Annotated[CallToolResult, Screen]:
 
 @server.tool(title="Start the bot", annotations=PLAY)
 def start_bot(
-    task: Annotated[
-        Literal["learn", "run"],
-        Field(description="learn: log in, walk to the page of the mode and stop there. run: log in and fight."),
-    ],
     mode: Mode = "sea",
     fights: Annotated[
         int,
         Field(
             ge=0,
             le=MOST_FIGHTS,
-            description=f"For run: how many fights, 0 to {MOST_FIGHTS}; 0 is no limit for sea and 20 for hero.",
+            description=f"How many fights, 0 to {MOST_FIGHTS}; 0 is no limit for sea and 20 for hero.",
         ),
     ] = 0,
 ) -> Done:
-    """Starts the bot in the background, which logs the account in here, and returns running and automatic."""
+    """Starts fighting in the background, which logs the account in here, and returns running and automatic."""
     try:
-        control.start(task, mode, fights)
+        control.start(mode, fights)
     except ControlError as error:
         raise ToolError(f"{error}. Nothing was started. Call get_status, or stop_bot first.") from error
     return done()

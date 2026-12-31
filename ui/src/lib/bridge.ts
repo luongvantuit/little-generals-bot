@@ -28,7 +28,7 @@ type Answer<T> = { value: T; error: string }
 
 type Bridge = {
   state(): Promise<Answer<State>>
-  start(task: "learn" | "run", mode: Mode): Promise<Answer<null>>
+  start(mode: Mode): Promise<Answer<null>>
   stop(): Promise<Answer<boolean>>
   save(changes: Partial<Settings>): Promise<Answer<null>>
   automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>

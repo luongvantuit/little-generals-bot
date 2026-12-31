@@ -72,7 +72,7 @@ export function ModeList({ state, mode, next, onMode, onChapters }: Props) {
                         }
                       />
                       {t("chapter", { n: chapter })}
-                      <span className="ml-auto font-mono text-xs">
+                      <span className="ml-auto text-xs tabular-nums">
                         {day.format(new Date(at))}
                       </span>
                     </label>

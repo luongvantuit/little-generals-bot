@@ -2,6 +2,7 @@ import { MotionConfig } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 
 import { Activity } from "@/components/activity"
+import { AppSkeleton } from "@/components/app-skeleton"
 import { CurrentField } from "@/components/current-field"
 import { EmulatorPicker } from "@/components/emulator-picker"
 import { ModeList } from "@/components/mode-list"
@@ -9,15 +10,16 @@ import { Opening } from "@/components/opening"
 import { RunControls } from "@/components/run-controls"
 import { Section } from "@/components/section"
 import { SettingsDialog } from "@/components/settings-dialog"
+import { WorkBar } from "@/components/work-bar"
 import { Button } from "@/components/ui/button"
 import { RefreshCWIcon } from "@/components/ui/refresh-cw"
-import { Spinner } from "@/components/ui/spinner"
 import { useBot } from "@/hooks/use-bot"
 import { useIconMotion } from "@/hooks/use-icon-motion"
 import { TextContext, textFor } from "@/i18n/use-text"
 import { readLog } from "@/lib/activity"
 import { ask, type Emulator, type Mode, type Settings } from "@/lib/bridge"
 
+const WAITS = ["start", "stop", "automatic", "move"]
 const STARTS = { sea: "07:50", hero: "09:55" }
 
 export function App() {
@@ -33,13 +35,7 @@ export function App() {
     document.documentElement.lang = language
   }, [language])
 
-  if (!state) {
-    return (
-      <main className="grid h-svh place-content-center text-sm">
-        {problem || <Spinner />}
-      </main>
-    )
-  }
+  if (!state) return <AppSkeleton problem={problem} />
 
   const save = (changes: Partial<Settings>) =>
     act("save", () => ask((bridge) => bridge.save(changes)))
@@ -81,11 +77,7 @@ export function App() {
                   }
                   {...refreshControl}
                 >
-                  {busy === "detect" ? (
-                    <Spinner />
-                  ) : (
-                    <RefreshCWIcon ref={refreshIcon} size={14} />
-                  )}
+                  <RefreshCWIcon ref={refreshIcon} size={14} />
                 </Button>
               }
             >
@@ -93,6 +85,7 @@ export function App() {
                 state={state}
                 mode={mode}
                 emulators={emulators}
+                detecting={busy === "detect"}
                 onChoose={(serial) => save({ serial })}
               />
             </Section>
@@ -110,6 +103,7 @@ export function App() {
           <main className="flex min-w-0 flex-1 flex-col">
             <header className="relative overflow-hidden border-b">
               <CurrentField active={state.running} />
+              <WorkBar active={state.running || WAITS.includes(busy)} />
               <div className="relative grid gap-6 px-6 pt-5 pb-4">
                 <Opening
                   title={mode === "sea" ? chapterTitle : t("hero")}
@@ -121,10 +115,8 @@ export function App() {
                   step={step}
                   automatic={state.automatic.includes(mode)}
                   time={STARTS[mode]}
-                  onStart={(task) =>
-                    act("start", () =>
-                      ask((bridge) => bridge.start(task, mode))
-                    )
+                  onStart={() =>
+                    act("start", () => ask((bridge) => bridge.start(mode)))
                   }
                   onStop={() =>
                     act("stop", () => ask((bridge) => bridge.stop()))
