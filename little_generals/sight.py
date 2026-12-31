@@ -18,11 +18,16 @@ class Sight:
         self.reads = 0
         self._lost_since: float | None = None
 
-    def screen(self, frame: Frame) -> str:
+    def known(self, frame: Frame) -> str:
         for element in SCREENS:
             if self.profile.trusted(element.name) and self.profile.matches(element.name, frame):
-                self._lost_since = None
                 return element.name
+        return ""
+
+    def screen(self, frame: Frame) -> str:
+        if name := self.known(frame):
+            self._lost_since = None
+            return name
         now = self.clock()
         if self._lost_since is None:
             self._lost_since = now

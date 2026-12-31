@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import os
 import plistlib
@@ -11,7 +12,7 @@ from pathlib import Path
 from typing import TextIO
 from xml.sax.saxutils import escape
 
-from little_generals.settings import NAME, Settings, data_dir
+from little_generals.settings import NAME, Settings, home_dir
 
 MACOS = sys.platform == "darwin"
 WINDOWS = sys.platform == "win32"
@@ -47,6 +48,14 @@ TASK = """<?xml version="1.0" encoding="UTF-16"?>
 </Task>
 """
 
+WINDOWS_ADBS = (
+    "LDPlayer/LDPlayer*/adb.exe",
+    "Program Files/Netease/MuMu*/shell/adb.exe",
+    "Program Files/Netease/MuMu*/nx_main/adb.exe",
+    "Program Files*/Nox/bin/nox_adb.exe",
+    "Program Files/Microvirt/MEmu/adb.exe",
+)
+
 log = logging.getLogger("bot")
 
 
@@ -68,16 +77,34 @@ def _install_dir() -> Path:
     return _registry("InstallDir", r"C:\Program Files\BlueStacks_nxt")
 
 
+def known_adbs() -> list[Path]:
+    home = Path.home()
+    if MACOS:
+        return [
+            Path("/Applications/BlueStacks.app/Contents/MacOS/hd-adb"),
+            *Path("/Applications").glob("MuMuPlayer*.app/Contents/**/tools/adb"),
+            *Path("/Applications").glob("NoxAppPlayer.app/Contents/MacOS/adb"),
+            home / "Library/Android/sdk/platform-tools/adb",
+            Path("/opt/homebrew/bin/adb"),
+            Path("/usr/local/bin/adb"),
+        ]
+    if WINDOWS:
+        drives = [Path(f"{letter}:/") for letter in "CDE"]
+        found = [_install_dir() / "HD-Adb.exe"]
+        for drive in drives:
+            for pattern in WINDOWS_ADBS:
+                with contextlib.suppress(OSError):
+                    found.extend(drive.glob(pattern))
+        return [*found, home / "AppData/Local/Android/Sdk/platform-tools/adb.exe"]
+    return [Path("/usr/bin/adb"), home / "Android/Sdk/platform-tools/adb"]
+
+
 def adb_path() -> str:
     if chosen := Settings.load().adb:
+        if not Path(chosen).exists():
+            raise HostError(f"the chosen adb is not at {chosen}")
         return chosen
-    if MACOS:
-        shipped = Path("/Applications/BlueStacks.app/Contents/MacOS/hd-adb")
-    elif WINDOWS:
-        shipped = _install_dir() / "HD-Adb.exe"
-    else:
-        shipped = Path("/usr/bin/adb")
-    found = str(shipped) if shipped.exists() else shutil.which("adb")
+    found = next((str(path) for path in known_adbs() if path.exists()), None) or shutil.which("adb")
     if not found:
         raise HostError("adb was not found; install an emulator or choose adb in the settings")
     return found
@@ -102,16 +129,14 @@ def instance() -> str:
     return names[0] if names else ""
 
 
-def adb_serial() -> str:
-    if chosen := Settings.load().serial:
-        return chosen
+def bluestacks_serial() -> str:
     key = rf'bst\.instance\.{re.escape(instance())}\.status\.adb_port="(\d+)"'
     found = re.search(key, _settings())
     return f"127.0.0.1:{found.group(1) if found else 5555}"
 
 
 def is_bluestacks() -> bool:
-    return not Settings.load().serial
+    return not Settings.load().serial and bool(_settings())
 
 
 def emulator_running() -> bool:
@@ -201,12 +226,12 @@ def command(*arguments: str) -> list[str]:
 
 
 def work_dir() -> Path:
-    return data_dir() if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+    return home_dir() if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 
 
 def launch_agent(start: datetime, arguments: list[str], directory: Path) -> tuple[Path, dict]:
     label = f"local.{NAME}"
-    output = str(data_dir() / "schedule.log")
+    output = str(home_dir() / "schedule.log")
     return LAUNCH_AGENTS / f"{label}.plist", {
         "Label": label,
         "ProgramArguments": ["/usr/bin/caffeinate", "-dims", *arguments],
@@ -235,7 +260,7 @@ def _rehearse(domain: str, content: dict, arguments: list[str]) -> None:
         "ProgramArguments": [*content["ProgramArguments"][:2], *arguments],
         "StartCalendarInterval": {"Hour": at.hour, "Minute": at.minute},
     }
-    path = data_dir() / f"{label}.plist"
+    path = home_dir() / f"{label}.plist"
     path.write_bytes(plistlib.dumps(trial))
     subprocess.run(["launchctl", "bootout", f"{domain}/{label}"], capture_output=True)
     subprocess.run(["launchctl", "bootstrap", domain, str(path)], check=True, capture_output=True)
@@ -270,7 +295,7 @@ def schedule(start: datetime) -> str:
             raise HostError(f"launchd refused the job: {error}") from error
         return f"every day at {start:%H:%M}, rehearsed through launchd"
     if WINDOWS:
-        path = data_dir() / "task.xml"
+        path = home_dir() / "task.xml"
         path.write_text(windows_task(start, arguments, directory), encoding="utf-16")
         try:
             created = subprocess.run(

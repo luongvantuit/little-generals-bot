@@ -1,13 +1,16 @@
 import json
 import os
+import shutil
 import sys
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 NAME = "little-generals-bot"
+LOCATION = "location.json"
+MOVED = ("settings.json", "bot.log", "bot.log.1", "profiles", "shots")
 
 
-def data_dir() -> Path:
+def home_dir() -> Path:
     if chosen := os.environ.get("LITTLE_GENERALS_HOME"):
         path = Path(chosen)
     elif sys.platform == "win32":
@@ -18,6 +21,49 @@ def data_dir() -> Path:
         path = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / NAME
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def chosen_dir() -> Path | None:
+    try:
+        stored = json.loads((home_dir() / LOCATION).read_text(encoding="utf-8"))
+        return Path(stored["data"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def data_dir() -> Path:
+    chosen = chosen_dir()
+    return chosen if chosen and chosen.is_dir() else home_dir()
+
+
+def move_data(folder: Path | None) -> Path:
+    source = data_dir()
+    target = home_dir() if folder is None else folder.expanduser().absolute() / NAME
+    if target == source:
+        return target
+    if target.is_relative_to(source) or source.is_relative_to(target):
+        raise ValueError("choose a folder outside the current data folder")
+    if folder is not None and not folder.expanduser().is_dir():
+        raise ValueError(f"{folder} does not exist")
+    target.mkdir(parents=True, exist_ok=True)
+    for name in MOVED:
+        item = source / name
+        if item.is_dir():
+            shutil.copytree(item, target / name, dirs_exist_ok=True)
+        elif item.exists():
+            shutil.copy2(item, target / name)
+    pointer = home_dir() / LOCATION
+    if target == home_dir():
+        pointer.unlink(missing_ok=True)
+    else:
+        pointer.write_text(json.dumps({"data": str(target)}), encoding="utf-8")
+    for name in MOVED:
+        item = source / name
+        if item.is_dir():
+            shutil.rmtree(item)
+        else:
+            item.unlink(missing_ok=True)
+    return target
 
 
 @dataclass

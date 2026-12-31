@@ -81,7 +81,7 @@ CONFIG = 'bst.instance.Rvc64.adb_port="5555"\nbst.instance.Rvc64.status.adb_port
 
 def test_the_only_instance_is_used_with_its_current_port(monkeypatch):
     monkeypatch.setattr(host, "_settings", lambda: CONFIG)
-    assert (host.instance(), host.adb_serial()) == ("Rvc64", "127.0.0.1:5565")
+    assert (host.instance(), host.bluestacks_serial()) == ("Rvc64", "127.0.0.1:5565")
 
 
 def test_the_player_chooses_between_several_instances(monkeypatch):

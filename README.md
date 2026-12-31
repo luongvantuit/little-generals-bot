@@ -24,10 +24,11 @@ Take the file for your system from the Releases page, unpack it and open it.
 | --- | --- |
 | macOS on Apple silicon with BlueStacks | the author's machine |
 | Windows with BlueStacks | built and started by CI, not yet played on a real machine |
-| Another emulator | open it yourself, turn adb on and enter its adb address |
+| LDPlayer, MuMu Player, NoxPlayer, MEmu | searched for by their usual ports, not yet tried |
 | Linux | from source only, with an emulator you open yourself |
 
-The app is not signed. On macOS, right-click it and choose Open. On Windows, choose More info, then Run anyway.
+The app is not signed. On macOS, right-click it and choose Open. On Windows, choose More info, then Run anyway. Windows also needs the
+Microsoft Edge WebView2 Runtime, which Windows 11 already has.
 
 ## Use
 
@@ -36,7 +37,10 @@ The app is not signed. On macOS, right-click it and choose Open. On Windows, cho
 3. Press **Learn buttons**. The bot logs in, walks to the stage page and stops there without fighting.
 4. Press **Turn schedule on**, or **Fight now** when a chapter is open.
 
-The computer has to be on, awake and logged in at 07:50 on an opening day. The bot opens BlueStacks itself.
+The bot looks for a running emulator by itself. Press **Detect** to see the list and choose one when several have the
+game. BlueStacks is opened by the bot; open any other emulator yourself. Closing the window does not stop the bot.
+
+The computer has to be on, awake and logged in at 07:50 on an opening day.
 Do not log in on another device while it plays.
 
 ## How it learns an emulator
@@ -59,9 +63,32 @@ to someone with the same emulator and display size.
 | Windows | `%LOCALAPPDATA%\little-generals-bot` |
 | Linux | `~/.local/share/little-generals-bot` |
 
+Settings can move all of it to another folder or drive. If that drive is not connected, the bot uses the default folder
+and says so. Only `location.json` and the schedule's own log always stay in the default folder.
+
+## Use it from an AI client (MCP)
+
+The bot has an MCP server over standard input and output. Its tools read the status and the log, find emulators, take a
+screenshot, start and stop the bot, and set the schedule.
+
+```json
+{
+  "mcpServers": {
+    "little-generals-bot": {
+      "command": "/Applications/Little Generals Bot.app/Contents/MacOS/little-generals-bot-cli",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+On Windows the command is the full path of `little-generals-bot-cli.exe`. The bot itself never needs an AI client.
+
 ## Work on it
 
 ```sh
+pnpm --dir ui install
+pnpm --dir ui build
 uv sync
 uv run python -m little_generals
 uv run pytest
@@ -69,7 +96,12 @@ uv run ruff check .
 uv run pyinstaller --noconfirm packaging/little-generals-bot.spec
 ```
 
-Commands without a window: `learn`, `run`, `run --fights 5`, `calendar`, `schedule on`, `schedule off`, `selftest`.
+On Linux the window also needs `uv pip install "pywebview[qt]"`.
+
+Commands without a window: `learn`, `run`, `run --fights 5`, `calendar`, `schedule on`, `schedule off`, `mcp`,
+`selftest`.
+
+The icon is the game's own and belongs to its publisher.
 
 A tag such as `v0.1.0` builds the Windows and macOS files and puts them on the Releases page.
 

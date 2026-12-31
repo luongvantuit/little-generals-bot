@@ -5,14 +5,24 @@ from PyInstaller.utils.hooks import collect_data_files
 
 root = Path(SPECPATH).parent
 NAME = "little-generals-bot"
+icon = str(root / "packaging" / "icon.png")
+page = root / "ui" / "dist"
+if not (page / "index.html").exists():
+    raise SystemExit("build the window first: pnpm --dir ui install && pnpm --dir ui build")
+
+datas = collect_data_files("rapidocr")
+datas += [(str(path), str(Path("ui") / path.parent.relative_to(page))) for path in page.rglob("*") if path.is_file()]
 
 analysis = Analysis(
     [str(root / "packaging" / "main.py")],
     pathex=[str(root)],
-    datas=collect_data_files("rapidocr"),
+    datas=datas,
     hiddenimports=["rapidocr.inference_engine.onnxruntime"],
+    excludes=["tkinter"],
 )
-program = EXE(PYZ(analysis.pure), analysis.scripts, exclude_binaries=True, name=NAME, console=False)
-folder = COLLECT(program, analysis.binaries, analysis.datas, name=NAME)
+archive = PYZ(analysis.pure)
+window = EXE(archive, analysis.scripts, exclude_binaries=True, name=NAME, icon=icon, console=False)
+terminal = EXE(archive, analysis.scripts, exclude_binaries=True, name=f"{NAME}-cli", icon=icon, console=True)
+folder = COLLECT(window, terminal, analysis.binaries, analysis.datas, name=NAME)
 if sys.platform == "darwin":
-    BUNDLE(folder, name="Little Generals Bot.app", bundle_identifier=f"local.{NAME}")
+    BUNDLE(folder, name="Little Generals Bot.app", icon=icon, bundle_identifier=f"local.{NAME}")

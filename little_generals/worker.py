@@ -96,7 +96,7 @@ def wait_at_login(climber: Climber, opening: datetime) -> None:
 def report(climber: Climber, result: Result, began: float) -> None:
     seconds = time.monotonic() - began
     text = f"{result.ended}: {result.fights} fights, {result.losses} losses, {seconds:.0f} seconds"
-    log.info("%s; text read %d times; photo: %s", text, climber.sight.reads, climber.device.photograph("end"))
+    log.info("%s; text read %d times; photo: %s", text, climber.sight.reads, climber.device.photograph("end").name)
     host.notify(TITLE, text)
 
 

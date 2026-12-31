@@ -8,11 +8,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from little_generals import host
+from little_generals import emulators, host
 from little_generals.frame import WIDTH, Frame
 from little_generals.settings import data_dir
 
-GAME = "com.gameyk.mavn"
+GAME = emulators.GAME
 SHOTS_KEPT = 40
 LOW_DISK_GB = 5
 log = logging.getLogger("bot")
@@ -25,7 +25,7 @@ class DeviceError(Exception):
 class Device:
     def __init__(self) -> None:
         self.adb = host.adb_path()
-        self.serial = host.adb_serial()
+        self.serial = emulators.choose_serial()
         self.scale = 0.0
         self.size: tuple[int, int] | None = None
 
@@ -41,7 +41,7 @@ class Device:
         return self._adb("-s", self.serial, "shell", *arguments, timeout=8).decode(errors="replace").strip()
 
     def booted(self) -> bool:
-        self.serial = host.adb_serial()
+        self.serial = emulators.choose_serial()
         for _ in range(2):
             if ":" in self.serial:
                 self._adb("connect", self.serial, timeout=5)

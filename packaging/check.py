@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -12,7 +13,27 @@ else:
 
 with tempfile.TemporaryDirectory() as home:
     environment = {**os.environ, "LITTLE_GENERALS_HOME": home}
-    subprocess.run([str(program), "selftest"], env=environment, check=True, timeout=180)
+    subprocess.run([str(program), "selftest"], env=environment, timeout=180)
     report = (Path(home) / "selftest.txt").read_text(encoding="utf-8")
 print(report)
-sys.exit(0 if report.startswith("ok") else 1)
+if report != "ok":
+    sys.exit(1)
+
+terminal = program.with_name(f"little-generals-bot-cli{program.suffix}")
+ask = {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "check", "version": "1"}},
+}
+with tempfile.TemporaryDirectory() as home:
+    answer = subprocess.run(
+        [str(terminal), "mcp"],
+        input=json.dumps(ask) + "\n",
+        env={**os.environ, "LITTLE_GENERALS_HOME": home},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+print(answer.stdout[:300], answer.stderr[-500:])
+sys.exit(0 if '"serverInfo"' in answer.stdout else 1)

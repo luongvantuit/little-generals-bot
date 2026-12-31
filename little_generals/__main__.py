@@ -3,7 +3,7 @@ import sys
 from datetime import datetime
 
 from little_generals import host, season, worker
-from little_generals.settings import Settings, data_dir
+from little_generals.settings import Settings, home_dir
 
 
 def set_schedule(enable: bool) -> int:
@@ -17,7 +17,7 @@ def set_schedule(enable: bool) -> int:
 
 
 def selftest() -> int:
-    import tkinter
+    import importlib
 
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
@@ -25,18 +25,24 @@ def selftest() -> int:
     from little_generals.layout import likeness
     from little_generals.reader import Reader
 
+    problems = []
     try:
         image = Image.new("RGB", (720, 300), "white")
         ImageDraw.Draw(image).text((200, 120), "Vao game", "black", ImageFont.load_default(44))
         words = [word.text for word in Reader().read(np.asarray(image))]
-        root = tkinter.Tk()
-        root.destroy()
-        works = any(likeness(word, "vao game") > 0.8 for word in words)
-        report = f"{'ok' if works else 'text was not read'}: {words}"
+        if not any(likeness(word, "vao game") > 0.8 for word in words):
+            problems.append(f"text was not read: {words}")
+        if sys.platform in ("darwin", "win32"):
+            from little_generals.window import page
+
+            importlib.import_module("webview.guilib").initialize()
+            if not page().exists():
+                problems.append("the window's page is missing")
+        importlib.import_module("little_generals.mcp_server")
     except Exception as error:
-        works, report = False, f"failed: {error!r}"
-    (data_dir() / "selftest.txt").write_text(report, encoding="utf-8")
-    return 0 if works else 1
+        problems.append(repr(error))
+    (home_dir() / "selftest.txt").write_text("\n".join(problems) or "ok", encoding="utf-8")
+    return 1 if problems else 0
 
 
 def main() -> int:
@@ -48,6 +54,7 @@ def main() -> int:
     commands.add_parser("scheduled", help="wait for today's opening, then fight")
     commands.add_parser("schedule", help="turn the daily job on or off").add_argument("state", choices=["on", "off"])
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
+    commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
     args = parser.parse_args()
     if args.command == "calendar":
         if sys.stdout:
@@ -60,11 +67,16 @@ def main() -> int:
         return worker.work(lambda: worker.run(args.fights))
     if args.command == "scheduled":
         return worker.work(worker.scheduled)
+    if args.command == "mcp":
+        from little_generals.mcp_server import serve
+
+        serve()
+        return 0
     if args.command == "selftest":
         return selftest()
     if args.command == "schedule":
         return set_schedule(args.state == "on")
-    from little_generals.gui import show
+    from little_generals.window import show
 
     show()
     return 0
