@@ -1,8 +1,12 @@
 # Little Generals Bot
 
-A desktop app that plays the "Tu Hai Phuc Ma" climb of the Vietnamese mobile game "Doi Tuong Nhi Nho"
-(`com.gameyk.mavn`) in an Android emulator. It logs in when a chapter opens, fights, skips the battle, goes to the
-next stage and tries again after a loss.
+A desktop app that plays two modes of the Vietnamese mobile game "Doi Tuong Nhi Nho" (`com.gameyk.mavn`) in an Android
+emulator. The window is in English and Vietnamese.
+
+| Mode | What the bot does |
+| --- | --- |
+| Sea climb (Tu Hai Phuc Ma) | logs in at 08:00 when a chapter opens, climbs, and tries again after a loss |
+| Hero challenge (Thu Thach Tuong) | waits on the page and fights at 10:00 every day, 20 fights at most |
 
 The bot looks at the screen and taps it, as a player does. It does not change the game, read its memory or touch its
 network traffic. It never buys anything and never changes your line-up.
@@ -34,13 +38,14 @@ Microsoft Edge WebView2 Runtime, which Windows 11 already has.
 
 1. Install the game in the emulator and log in once by hand, so that the login page shows your server.
 2. Set your line-up in the game.
-3. Press **Learn buttons**. The bot logs in, walks to the stage page and stops there without fighting.
-4. Press **Turn schedule on**, or **Fight now** when a chapter is open.
+3. Press **Learn buttons**. The bot logs in, walks to the page of the chosen mode and stops there without fighting.
+4. Turn on **Auto start** for the mode, or press **Fight now**.
 
 The bot looks for a running emulator by itself. Press **Detect** to see the list and choose one when several have the
 game. BlueStacks is opened by the bot; open any other emulator yourself. Closing the window does not stop the bot.
 
-The computer has to be on, awake and logged in at 07:50 on an opening day.
+The computer has to be on, awake and logged in at 07:50 on an opening day, and at 09:55 for the hero
+challenge.
 Do not log in on another device while it plays.
 
 ## How it learns an emulator
@@ -69,7 +74,7 @@ and says so. Only `location.json` and the schedule's own log always stay in the 
 ## Use it from an AI client (MCP)
 
 The bot has an MCP server over standard input and output. Its tools read the status and the log, find emulators, take a
-screenshot, start and stop the bot, and set the schedule.
+screenshot, start and stop the bot, and set which modes start by themselves.
 
 ```json
 {
@@ -98,8 +103,8 @@ uv run pyinstaller --noconfirm packaging/little-generals-bot.spec
 
 On Linux the window also needs `uv pip install "pywebview[qt]"`.
 
-Commands without a window: `learn`, `run`, `run --fights 5`, `calendar`, `schedule on`, `schedule off`, `mcp`,
-`selftest`.
+Commands without a window: `learn`, `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`. The first two
+and `schedule` take `--mode sea` or `--mode hero`.
 
 The icon is the game's own and belongs to its publisher.
 
@@ -107,5 +112,4 @@ A tag such as `v0.1.0` builds the Windows and macOS files and puts them on the R
 
 ## Planned
 
-- The hero challenge
 - Daily tasks

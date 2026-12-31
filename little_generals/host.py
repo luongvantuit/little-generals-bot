@@ -26,10 +26,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 TASK = """<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <Triggers>
-    <CalendarTrigger>
-      <StartBoundary>{start}</StartBoundary>
-      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
-    </CalendarTrigger>
+{triggers}
   </Triggers>
   <Settings>
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
@@ -55,6 +52,11 @@ WINDOWS_ADBS = (
     "Program Files*/Nox/bin/nox_adb.exe",
     "Program Files/Microvirt/MEmu/adb.exe",
 )
+
+TRIGGER = """    <CalendarTrigger>
+      <StartBoundary>{start}</StartBoundary>
+      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
+    </CalendarTrigger>"""
 
 log = logging.getLogger("bot")
 
@@ -229,22 +231,22 @@ def work_dir() -> Path:
     return home_dir() if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 
 
-def launch_agent(start: datetime, arguments: list[str], directory: Path) -> tuple[Path, dict]:
+def launch_agent(starts: list[datetime], arguments: list[str], directory: Path) -> tuple[Path, dict]:
     label = f"local.{NAME}"
     output = str(home_dir() / "schedule.log")
     return LAUNCH_AGENTS / f"{label}.plist", {
         "Label": label,
         "ProgramArguments": ["/usr/bin/caffeinate", "-dims", *arguments],
         "WorkingDirectory": str(directory),
-        "StartCalendarInterval": {"Hour": start.hour, "Minute": start.minute},
+        "StartCalendarInterval": [{"Hour": start.hour, "Minute": start.minute} for start in starts],
         "StandardOutPath": output,
         "StandardErrorPath": output,
     }
 
 
-def windows_task(start: datetime, arguments: list[str], directory: Path) -> str:
+def windows_task(starts: list[datetime], arguments: list[str], directory: Path) -> str:
     return TASK.format(
-        start=start.strftime("%Y-%m-%dT%H:%M:%S"),
+        triggers="\n".join(TRIGGER.format(start=start.strftime("%Y-%m-%dT%H:%M:%S")) for start in starts),
         command=escape(arguments[0]),
         arguments=escape(subprocess.list2cmdline(arguments[1:])),
         directory=escape(str(directory)),
@@ -279,11 +281,12 @@ def _rehearse(domain: str, content: dict, arguments: list[str]) -> None:
         path.unlink(missing_ok=True)
 
 
-def schedule(start: datetime) -> str:
+def schedule(starts: list[datetime]) -> str:
+    times = " and ".join(f"{start:%H:%M}" for start in starts)
     arguments, directory = command("scheduled"), work_dir()
     if MACOS:
         domain = f"gui/{os.getuid()}"
-        path, content = launch_agent(start, arguments, directory)
+        path, content = launch_agent(starts, arguments, directory)
         LAUNCH_AGENTS.mkdir(parents=True, exist_ok=True)
         subprocess.run(["launchctl", "bootout", f"{domain}/{content['Label']}"], capture_output=True)
         path.write_bytes(plistlib.dumps(content))
@@ -293,10 +296,10 @@ def schedule(start: datetime) -> str:
         except (subprocess.CalledProcessError, HostError) as error:
             unschedule()
             raise HostError(f"launchd refused the job: {error}") from error
-        return f"every day at {start:%H:%M}, rehearsed through launchd"
+        return f"every day at {times}, rehearsed through launchd"
     if WINDOWS:
         path = home_dir() / "task.xml"
-        path.write_text(windows_task(start, arguments, directory), encoding="utf-16")
+        path.write_text(windows_task(starts, arguments, directory), encoding="utf-16")
         try:
             created = subprocess.run(
                 ["schtasks", "/Create", "/F", "/TN", NAME, "/XML", str(path)],
@@ -309,10 +312,13 @@ def schedule(start: datetime) -> str:
             path.unlink()
         if created.returncode:
             raise HostError(f"Task Scheduler refused the job: {created.stderr.strip()}")
-        return f"every day at {start:%H:%M} through Task Scheduler"
+        return f"every day at {times} through Task Scheduler"
     raise HostError(
-        "add this line with crontab -e:\n"
-        f"{start.minute} {start.hour} * * * cd '{directory}' && {subprocess.list2cmdline(arguments)}"
+        "add this with crontab -e:\n"
+        + "\n".join(
+            f"{start.minute} {start.hour} * * * cd '{directory}' && {subprocess.list2cmdline(arguments)}"
+            for start in starts
+        )
     )
 
 

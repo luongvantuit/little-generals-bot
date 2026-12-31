@@ -7,8 +7,8 @@ import webview
 from little_generals.control import Control, ControlError
 from little_generals.host import HostError
 
-SIZE = (1120, 740)
-SMALLEST = (980, 680)
+SIZE = (920, 620)
+SMALLEST = (800, 560)
 
 
 def page() -> Path:
@@ -32,11 +32,8 @@ class Bridge:
     def state(self) -> dict:
         return answer(lambda: {**asdict(self._control.status()), "log": self._control.log()})
 
-    def photo(self, name: str) -> dict:
-        return answer(self._control.photo, name)
-
-    def start(self, task: str) -> dict:
-        return answer(self._control.start, task)
+    def start(self, task: str, mode: str) -> dict:
+        return answer(self._control.start, task, mode)
 
     def stop(self) -> dict:
         return answer(self._control.stop)
@@ -44,8 +41,8 @@ class Bridge:
     def save(self, changes: dict) -> dict:
         return answer(self._control.save, changes)
 
-    def schedule(self, enabled: bool) -> dict:
-        return answer(self._control.set_schedule, enabled)
+    def automatic(self, mode: str, enabled: bool) -> dict:
+        return answer(self._control.set_auto, mode, enabled)
 
     def detect(self) -> dict:
         return answer(lambda: [asdict(emulator) for emulator in self._control.detect()])

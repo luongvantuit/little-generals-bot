@@ -1,24 +1,41 @@
-import { GraduationCap, Square, Swords, TriangleAlert, X } from "lucide-react"
-import { useState } from "react"
+import { MotionConfig } from "motion/react"
+import { useEffect, useMemo, useState } from "react"
 
-import { ActivityLog } from "@/components/activity-log"
-import { EmulatorCard } from "@/components/emulator-card"
-import { LastPhoto } from "@/components/last-photo"
-import { ScheduleCard } from "@/components/schedule-card"
+import { Activity } from "@/components/activity"
+import { CurrentField } from "@/components/current-field"
+import { EmulatorPicker } from "@/components/emulator-picker"
+import { ModeList } from "@/components/mode-list"
+import { Opening } from "@/components/opening"
+import { RunControls } from "@/components/run-controls"
+import { Section } from "@/components/section"
 import { SettingsDialog } from "@/components/settings-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { RefreshCWIcon } from "@/components/ui/refresh-cw"
 import { Spinner } from "@/components/ui/spinner"
 import { useBot } from "@/hooks/use-bot"
-import { ask, type Emulator, type Settings } from "@/lib/bridge"
+import { useIconMotion } from "@/hooks/use-icon-motion"
+import { TextContext, textFor } from "@/i18n/use-text"
+import { readLog } from "@/lib/activity"
+import { ask, type Emulator, type Mode, type Settings } from "@/lib/bridge"
+
+const STARTS = { sea: "07:50", hero: "09:55" }
 
 export function App() {
   const { state, problem, busy, act, dismiss } = useBot()
-  const [emulators, setEmulators] = useState<Emulator[]>()
+  const [emulators, setEmulators] = useState<Emulator[]>([])
+  const [mode, setMode] = useState<Mode>("sea")
+  const [refreshIcon, refreshControl] = useIconMotion()
+  const chosen = state?.settings.language ?? ""
+  const text = useMemo(() => textFor(chosen), [chosen])
+  const { t, log, language } = text
+
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   if (!state) {
     return (
-      <main className="grid h-svh place-content-center">
+      <main className="grid h-svh place-content-center text-sm">
         {problem || <Spinner />}
       </main>
     )
@@ -26,107 +43,122 @@ export function App() {
 
   const save = (changes: Partial<Settings>) =>
     act("save", () => ask((bridge) => bridge.save(changes)))
-  const warning =
-    problem ||
-    (state.data_folder_lost &&
-      `The data folder ${state.data_folder_lost} is not reachable. The default folder is used until it is back.`)
+  const next = state.openings
+    .filter(({ chapter }) => state.settings.chapters.includes(chapter))
+    .sort((a, b) => a.at.localeCompare(b.at))[0]
+  const chapterTitle = next ? t("chapter", { n: next.chapter }) : t("noChapter")
+  const { entries, step } = readLog(state.log)
 
   return (
-    <main className="flex h-svh flex-col gap-4 p-5 select-none">
-      <header className="flex items-center gap-3">
-        <img src="./icon.png" alt="" className="size-10" />
-        <h1 className="text-lg font-semibold">Little Generals Bot</h1>
-        <Badge variant={state.running ? "default" : "secondary"}>
-          {state.running ? "Running" : "Idle"}
-        </Badge>
-        <div className="ml-auto flex items-center gap-2">
-          {state.running ? (
-            <Button
-              variant="destructive"
-              disabled={busy === "stop"}
-              onClick={() => act("stop", () => ask((bridge) => bridge.stop()))}
+    <TextContext value={text}>
+      <MotionConfig reducedMotion="user">
+        <div className="flex h-svh select-none">
+          <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar">
+            <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
+              <img src="./icon.png" alt="" className="size-7 rounded-md" />
+              <span className="text-sm font-semibold">Little Generals Bot</span>
+            </div>
+            <ModeList
+              state={state}
+              mode={mode}
+              next={next?.chapter}
+              onMode={setMode}
+              onChapters={(chapters) => save({ chapters })}
+            />
+            <Section
+              title={t("emulator")}
+              action={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("detect")}
+                  title={t("detect")}
+                  disabled={busy === "detect"}
+                  onClick={() =>
+                    act("detect", async () =>
+                      setEmulators(await ask((bridge) => bridge.detect()))
+                    )
+                  }
+                  {...refreshControl}
+                >
+                  {busy === "detect" ? (
+                    <Spinner />
+                  ) : (
+                    <RefreshCWIcon ref={refreshIcon} size={14} />
+                  )}
+                </Button>
+              }
             >
-              <Square />
-              Stop
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                disabled={busy === "start"}
-                onClick={() =>
-                  act("start", () => ask((bridge) => bridge.start("learn")))
+              <EmulatorPicker
+                state={state}
+                mode={mode}
+                emulators={emulators}
+                onChoose={(serial) => save({ serial })}
+              />
+            </Section>
+            <div className="mt-auto p-2">
+              <SettingsDialog
+                state={state}
+                problem={problem}
+                onSave={save}
+                onMove={(folder) =>
+                  act("move", () => ask((bridge) => bridge.move(folder)))
                 }
+              />
+            </div>
+          </aside>
+          <main className="flex min-w-0 flex-1 flex-col">
+            <header className="relative overflow-hidden border-b">
+              <CurrentField active={state.running} />
+              <div className="relative grid gap-6 px-6 pt-5 pb-4">
+                <Opening
+                  title={mode === "sea" ? chapterTitle : t("hero")}
+                  at={mode === "sea" ? next?.at : state.hero_at}
+                />
+                <RunControls
+                  running={state.running}
+                  busy={busy}
+                  step={step}
+                  automatic={state.automatic.includes(mode)}
+                  time={STARTS[mode]}
+                  onStart={(task) =>
+                    act("start", () =>
+                      ask((bridge) => bridge.start(task, mode))
+                    )
+                  }
+                  onStop={() =>
+                    act("stop", () => ask((bridge) => bridge.stop()))
+                  }
+                  onAutomatic={(enabled) =>
+                    act("automatic", () =>
+                      ask((bridge) => bridge.automatic(mode, enabled))
+                    )
+                  }
+                />
+              </div>
+            </header>
+            {(problem || state.data_folder_lost) && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-4 border-b border-l-2 border-l-destructive px-6 py-2 text-sm"
               >
-                <GraduationCap />
-                Learn buttons
-              </Button>
-              <Button
-                disabled={busy === "start"}
-                onClick={() =>
-                  act("start", () => ask((bridge) => bridge.start("run")))
-                }
-              >
-                <Swords />
-                Fight now
-              </Button>
-            </>
-          )}
-          <SettingsDialog
-            state={state}
-            problem={problem}
-            onSave={save}
-            onMove={(folder) =>
-              act("move", () => ask((bridge) => bridge.move(folder)))
-            }
-          />
+                <span className="wrap-anywhere select-text">
+                  {problem
+                    ? log(problem)
+                    : t("folderLost", { folder: state.data_folder_lost })}
+                </span>
+                {problem && (
+                  <Button variant="ghost" size="sm" onClick={dismiss}>
+                    {t("dismiss")}
+                  </Button>
+                )}
+              </div>
+            )}
+            <Activity entries={entries} />
+          </main>
         </div>
-      </header>
-      {warning && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm"
-        >
-          <TriangleAlert className="size-4 shrink-0 text-destructive" />
-          <span className="flex-1 select-text">{warning}</span>
-          {problem && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Dismiss"
-              onClick={dismiss}
-            >
-              <X />
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="grid min-h-0 flex-1 grid-cols-[20.5rem_minmax(0,1fr)_17.5rem] grid-rows-[minmax(0,1fr)] gap-4">
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-px">
-          <ScheduleCard
-            state={state}
-            scheduling={busy === "schedule"}
-            onChapters={(chapters) => save({ chapters })}
-            onSchedule={(enabled) =>
-              act("schedule", () => ask((bridge) => bridge.schedule(enabled)))
-            }
-          />
-          <EmulatorCard
-            state={state}
-            emulators={emulators}
-            detecting={busy === "detect"}
-            onDetect={() =>
-              act("detect", async () =>
-                setEmulators(await ask((bridge) => bridge.detect()))
-              )
-            }
-            onChoose={(serial) => save({ serial })}
-          />
-        </div>
-        <ActivityLog lines={state.log} />
-        <LastPhoto name={state.photo} />
-      </div>
-    </main>
+      </MotionConfig>
+    </TextContext>
   )
 }
 

@@ -1,4 +1,3 @@
-import { FolderOpen, Settings2 } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -12,7 +11,17 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { SlidersHorizontalIcon } from "@/components/ui/sliders-horizontal"
 import { Switch } from "@/components/ui/switch"
+import { useIconMotion } from "@/hooks/use-icon-motion"
+import { useText } from "@/i18n/use-text"
 import { ask, type Settings, type State } from "@/lib/bridge"
 
 type Props = {
@@ -24,6 +33,8 @@ type Props = {
 
 export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
   const { settings } = state
+  const { t, language } = useText()
+  const [icon, control] = useIconMotion()
   const [adb, setAdb] = useState(settings.adb)
   const [instance, setInstance] = useState(settings.instance)
 
@@ -46,18 +57,21 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Settings">
-          <Settings2 />
+        <Button variant="ghost" className="w-full justify-start" {...control}>
+          <SlidersHorizontalIcon ref={icon} size={16} />
+          {t("settings")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>Version {state.version}</DialogDescription>
+          <DialogTitle>{t("settings")}</DialogTitle>
+          <DialogDescription>
+            {t("version", { version: state.version })}
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-5">
           <div className="grid gap-2">
-            <Label>Data folder</Label>
+            <Label>{t("dataFolder")}</Label>
             <p className="rounded-md bg-muted px-3 py-2 font-mono text-xs break-all select-text">
               {state.data_folder}
             </p>
@@ -68,8 +82,7 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
                 disabled={state.running}
                 onClick={chooseFolder}
               >
-                <FolderOpen />
-                Move to another folder
+                {t("move")}
               </Button>
               <Button
                 variant="ghost"
@@ -77,48 +90,57 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
                 disabled={state.running}
                 onClick={() => onMove("")}
               >
-                Use the default
+                {t("useDefault")}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Holds the learned buttons, photos, log and settings. It can be on
-              another drive.
-            </p>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="adb">adb program</Label>
+            <Label htmlFor="adb">{t("adb")}</Label>
             <div className="flex gap-2">
               <Input
                 id="adb"
                 value={adb}
-                placeholder="Found by itself"
+                placeholder={t("foundByItself")}
                 onChange={(event) => setAdb(event.target.value)}
                 onBlur={() => onSave({ adb: adb.trim() })}
               />
               <Button variant="outline" onClick={chooseAdb}>
-                Browse
+                {t("browse")}
               </Button>
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="instance">BlueStacks instance</Label>
+            <Label htmlFor="instance">{t("instance")}</Label>
             <Input
               id="instance"
               value={instance}
-              placeholder="Only needed when there are several"
+              placeholder={t("instanceHint")}
               onChange={(event) => setInstance(event.target.value)}
               onBlur={() => onSave({ instance: instance.trim() })}
             />
           </div>
           <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="close">
-              Close BlueStacks after a scheduled run
-            </Label>
+            <Label htmlFor="close">{t("closeAfter")}</Label>
             <Switch
               id="close"
               checked={settings.close_emulator}
               onCheckedChange={(close_emulator) => onSave({ close_emulator })}
             />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="language">{t("language")}</Label>
+            <Select
+              value={language}
+              onValueChange={(value) => onSave({ language: value })}
+            >
+              <SelectTrigger id="language" className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                <SelectItem value="vi">Tiếng Việt</SelectItem>
+                <SelectItem value="en">English</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           {problem && (
             <p role="alert" className="text-sm text-destructive">

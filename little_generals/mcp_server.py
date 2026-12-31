@@ -24,10 +24,15 @@ SEE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=T
 PLAY = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True)
 SET = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
+Mode = Annotated[
+    Literal["sea", "hero"],
+    Field(description="sea: Tu Hai Phuc Ma, opens at 08:00 on chapter days. hero: Thu Thach Tuong, daily at 10:00."),
+]
+
 server = MCPServer(
     "little-generals-bot",
     version=VERSION,
-    instructions="Controls and inspects the bot that climbs Tu Hai Phuc Ma in an Android emulator on this computer.",
+    instructions="Controls and inspects the bot that plays two game modes in an Android emulator on this computer.",
     log_level="WARNING",
 )
 control = Control()
@@ -46,7 +51,7 @@ class Log:
 @dataclass(frozen=True)
 class Done:
     running: bool
-    scheduled: bool
+    automatic: list[str]
 
 
 class Screen(BaseModel):
@@ -59,12 +64,12 @@ class Screen(BaseModel):
 
 
 def done() -> Done:
-    return Done(control.running(), control.scheduled())
+    return Done(control.running(), control.automatic())
 
 
 @server.tool(title="Bot status", annotations=READ)
 def get_status() -> Status:
-    """Returns whether the bot runs, its schedule, next openings, settings, learned buttons and data folder."""
+    """Returns whether the bot runs, its automatic modes, openings, settings, learned buttons and data folder."""
     return control.status()
 
 
@@ -124,20 +129,21 @@ def take_screenshot() -> Annotated[CallToolResult, Screen]:
 def start_bot(
     task: Annotated[
         Literal["learn", "run"],
-        Field(description="learn: log in, walk to the stage page and stop there. run: log in and fight."),
+        Field(description="learn: log in, walk to the page of the mode and stop there. run: log in and fight."),
     ],
+    mode: Mode = "sea",
     fights: Annotated[
         int,
         Field(
             ge=0,
             le=MOST_FIGHTS,
-            description=f"For run: how many fights, 0 to {MOST_FIGHTS}; 0 is no limit.",
+            description=f"For run: how many fights, 0 to {MOST_FIGHTS}; 0 is no limit for sea and 20 for hero.",
         ),
     ] = 0,
 ) -> Done:
-    """Starts the bot in the background, which logs the account in here, and returns running and scheduled."""
+    """Starts the bot in the background, which logs the account in here, and returns running and automatic."""
     try:
-        control.start(task, fights)
+        control.start(task, mode, fights)
     except ControlError as error:
         raise ToolError(f"{error}. Nothing was started. Call get_status, or stop_bot first.") from error
     return done()
@@ -145,7 +151,7 @@ def start_bot(
 
 @server.tool(title="Stop the bot", annotations=SET)
 def stop_bot() -> Done:
-    """Stops the running bot, leaves the emulator open and returns running and scheduled."""
+    """Stops the running bot, leaves the emulator open and returns running and automatic."""
     try:
         control.stop()
     except ControlError as error:
@@ -153,15 +159,16 @@ def stop_bot() -> Done:
     return done()
 
 
-@server.tool(title="Set the schedule", annotations=SET)
-def set_schedule(
-    enabled: Annotated[bool, Field(description="true: run by itself on opening days. false: never run by itself.")],
+@server.tool(title="Start by itself", annotations=SET)
+def set_automatic(
+    mode: Mode,
+    enabled: Annotated[bool, Field(description="true: start this mode by itself. false: do not.")],
 ) -> Done:
-    """Turns the daily job on or off and returns running and scheduled; turning it on can take four minutes."""
+    """Sets whether a mode starts by itself and returns running and automatic; the first one takes up to 4 minutes."""
     try:
-        control.set_schedule(enabled)
+        control.set_auto(mode, enabled)
     except HostError as error:
-        raise ToolError(f"{error}. The schedule is off. Call get_status to check it.") from error
+        raise ToolError(f"{error}. Nothing was changed. Call get_status to check it.") from error
     return done()
 
 

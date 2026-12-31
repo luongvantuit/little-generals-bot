@@ -1,21 +1,24 @@
+export type Mode = "sea" | "hero"
+
 export type Settings = {
   chapters: number[]
   adb: string
   serial: string
   instance: string
   close_emulator: boolean
+  language: string
 }
 
 export type State = {
   version: string
   running: boolean
-  scheduled: boolean
+  automatic: Mode[]
   openings: { chapter: number; at: string }[]
+  hero_at: string
   settings: Settings
-  profile: { name: string; learned: string[]; missing: string[] }
+  profiles: Record<Mode, { name: string; learned: string[]; missing: string[] }>
   data_folder: string
   data_folder_lost: string
-  photo: string
   log: string[]
 }
 
@@ -25,11 +28,10 @@ type Answer<T> = { value: T; error: string }
 
 type Bridge = {
   state(): Promise<Answer<State>>
-  photo(name: string): Promise<Answer<string>>
-  start(task: "learn" | "run"): Promise<Answer<null>>
+  start(task: "learn" | "run", mode: Mode): Promise<Answer<null>>
   stop(): Promise<Answer<boolean>>
   save(changes: Partial<Settings>): Promise<Answer<null>>
-  schedule(enabled: boolean): Promise<Answer<null>>
+  automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>
   detect(): Promise<Answer<Emulator[]>>
   move(folder: string): Promise<Answer<string>>
   choose_folder(): Promise<Answer<string>>

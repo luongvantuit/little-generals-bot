@@ -57,10 +57,25 @@ def test_saving_keeps_the_other_settings():
     assert Settings.load() == Settings(chapters=(2, 4), serial="127.0.0.1:7555")
 
 
-def test_a_photo_outside_the_photo_folder_is_not_given_out():
-    fill()
-    assert Control().photo("a.png")
-    assert Control().photo("../settings.json") == ""
+def test_every_chapter_has_its_next_opening_even_when_it_is_not_played():
+    Settings(chapters=(4,)).save()
+    assert [opening.chapter for opening in Control().status().openings] == [1, 2, 3, 4]
+
+
+def test_the_daily_job_exists_only_while_a_mode_starts_by_itself(monkeypatch):
+    jobs = []
+    monkeypatch.setattr(host, "is_scheduled", lambda: bool(jobs))
+    monkeypatch.setattr(host, "schedule", lambda starts: jobs.append(len(starts)))
+    monkeypatch.setattr(host, "unschedule", jobs.clear)
+    control = Control()
+    assert control.automatic() == []
+    control.set_auto("hero", True)
+    assert (control.automatic(), jobs) == (["hero"], [2])
+    control.set_auto("sea", True)
+    assert (control.automatic(), jobs) == (["sea", "hero"], [2])
+    control.set_auto("hero", False)
+    control.set_auto("sea", False)
+    assert (control.automatic(), jobs) == ([], [])
 
 
 def test_the_bot_is_started_once(monkeypatch):

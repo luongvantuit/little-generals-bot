@@ -6,6 +6,7 @@ from little_generals.profile import Profile
 from little_generals.reader import Reader
 
 LOWER_HALF = 850
+ENTRIES = {"sea": "entry", "hero": "hero_entry"}
 READ_AFTER = 0.4
 READ_AFTER_WHEN_COMPLETE = 10.0
 
@@ -16,6 +17,7 @@ class Sight:
         self.reader = reader or Reader()
         self.clock = clock
         self.reads = 0
+        self.mode = "sea"
         self._lost_since: float | None = None
 
     def known(self, frame: Frame) -> str:
@@ -31,7 +33,7 @@ class Sight:
         now = self.clock()
         if self._lost_since is None:
             self._lost_since = now
-        patience = READ_AFTER if self.profile.missing() else READ_AFTER_WHEN_COMPLETE
+        patience = READ_AFTER if self.profile.missing(self.mode) else READ_AFTER_WHEN_COMPLETE
         if now - self._lost_since < patience:
             return ""
         return self._read(frame)
@@ -66,9 +68,9 @@ class Sight:
         return self.profile.learned[name].centre
 
     def entry(self, frame: Frame) -> tuple[int, int] | None:
-        entry = BY_NAME["entry"]
-        if self.profile.trusted("entry"):
-            return self.profile.locate("entry", frame)
+        entry = BY_NAME[ENTRIES[self.mode]]
+        if self.profile.trusted(entry.name):
+            return self.profile.locate(entry.name, frame)
         word = find(entry, self._words(frame, 0), frame)
         if word is None:
             return None

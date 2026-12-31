@@ -1,4 +1,3 @@
-import base64
 import os
 import signal
 import subprocess
@@ -8,12 +7,13 @@ from datetime import datetime
 from pathlib import Path
 
 from little_generals import emulators, host, season, worker
-from little_generals.layout import ELEMENTS
-from little_generals.profile import RARE, Profile
+from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
 VERSION = "0.1.0"
+CHAPTERS = (1, 2, 3, 4)
 TASKS = ("learn", "run")
+MODES = ("sea", "hero")
 LOG_LINES = 300
 SCHEDULE_FRESH = 10.0
 STOP_WAIT = 8.0
@@ -40,17 +40,17 @@ class ProfileState:
 class Status:
     version: str
     running: bool
-    scheduled: bool
+    automatic: list[str]
     openings: list[Opening]
+    hero_at: str
     settings: dict
-    profile: ProfileState
+    profiles: dict[str, ProfileState]
     data_folder: str
     data_folder_lost: str
-    photo: str
 
 
-def latest(folder: str, pattern: str) -> Path | None:
-    paths = list((data_dir() / folder).glob(pattern))
+def latest_profile() -> Path | None:
+    paths = list((data_dir() / "profiles").glob("*.npz"))
     return max(paths, key=lambda path: path.stat().st_mtime) if paths else None
 
 
@@ -70,44 +70,44 @@ class Control:
             self._scheduled = (time.monotonic(), answer)
         return answer
 
-    def profile(self) -> ProfileState:
-        path = latest("profiles", "*.npz")
-        needed = [element.name for element in ELEMENTS if element.name != RARE]
-        missing = Profile(path).missing() if path else needed
-        return ProfileState(path.stem if path else "", [name for name in needed if name not in missing], missing)
+    def automatic(self) -> list[str]:
+        settings = Settings.load()
+        return [mode for mode in MODES if getattr(settings, mode)] if self.scheduled() else []
+
+    def profile(self, mode: str) -> ProfileState:
+        path = latest_profile()
+        missing = Profile(path).missing(mode) if path else needed(mode)
+        return ProfileState(path.stem if path else "", [name for name in needed(mode) if name not in missing], missing)
 
     def status(self) -> Status:
         settings = Settings.load()
-        photo, chosen = latest("shots", "*.png"), chosen_dir()
-        coming = season.upcoming(datetime.now(), settings.chapters, 4)
+        chosen = chosen_dir()
+        now = datetime.now()
+        coming = [season.upcoming(now, (chapter,), 1)[0] for chapter in CHAPTERS]
         return Status(
             version=VERSION,
             running=self.running(),
-            scheduled=self.scheduled(),
+            automatic=self.automatic(),
             openings=[Opening(chapter, at.isoformat()) for at, chapter in coming],
+            hero_at=season.next_hero(now).isoformat(),
             settings=asdict(settings),
-            profile=self.profile(),
+            profiles={mode: self.profile(mode) for mode in MODES},
             data_folder=str(data_dir()),
             data_folder_lost=str(chosen) if chosen and not chosen.is_dir() else "",
-            photo=photo.name if photo else "",
         )
 
     def log(self, lines: int = LOG_LINES) -> list[str]:
         path = worker.log_path()
         return path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:] if path.exists() else []
 
-    def photo(self, name: str) -> str:
-        path = data_dir() / "shots" / Path(name).name
-        return base64.b64encode(path.read_bytes()).decode() if path.is_file() else ""
-
-    def start(self, task: str, fights: int = 0) -> None:
-        if task not in TASKS:
-            raise ControlError(f"unknown task {task}")
+    def start(self, task: str, mode: str = "sea", fights: int = 0) -> None:
+        if task not in TASKS or mode not in MODES:
+            raise ControlError(f"unknown task {task} {mode}")
         if self.running():
             raise ControlError("the bot is already running")
         extra = ["--fights", str(fights)] if task == "run" and fights else []
         self._process = subprocess.Popen(
-            host.command(task, *extra),
+            host.command(task, "--mode", mode, *extra),
             cwd=host.work_dir(),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
@@ -133,15 +133,19 @@ class Control:
     def save(self, changes: dict) -> None:
         stored = {**asdict(Settings.load()), **changes}
         settings = Settings(**stored)
-        settings.chapters = tuple(sorted({int(chapter) for chapter in settings.chapters} & {1, 2, 3, 4}))
+        settings.chapters = tuple(sorted({int(chapter) for chapter in settings.chapters} & set(CHAPTERS)))
         settings.save()
 
-    def set_schedule(self, enabled: bool) -> None:
-        self._scheduled = (0.0, False)
-        if not enabled:
+    def set_auto(self, mode: str, enabled: bool) -> None:
+        others = [other for other in self.automatic() if other != mode]
+        chosen = {other: other in others for other in MODES} | {mode: enabled}
+        installed = self.scheduled()
+        if enabled and not installed:
+            host.schedule(worker.starts(datetime.now().date()))
+        elif installed and not any(chosen.values()):
             host.unschedule()
-            return
-        host.schedule(datetime.combine(datetime.now().date(), season.OPENS_AT) - worker.LEAD)
+        self._scheduled = (0.0, False)
+        self.save(chosen)
 
     def detect(self) -> list[emulators.Emulator]:
         return emulators.detect()

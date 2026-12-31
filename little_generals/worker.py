@@ -14,7 +14,10 @@ from little_generals.profile import Profile
 from little_generals.settings import Settings, data_dir
 from little_generals.sight import Sight
 
-LEAD = timedelta(minutes=10)
+SEA_LEAD = timedelta(minutes=10)
+HERO_LEAD = timedelta(minutes=5)
+HERO_FIGHTS = 20
+HERO_FROM = clock(9, 0)
 STOPS_AT = clock(9, 50)
 RETRY_WINDOW = timedelta(minutes=15)
 RUN_LIMIT = timedelta(hours=1)
@@ -46,11 +49,11 @@ def set_up_log() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", handlers=handlers)
 
 
-def open_climber(device: Device) -> Climber:
+def open_climber(device: Device, mode: str = "sea") -> Climber:
     device.ensure_game()
     name = device.profile_name()
     profile = Profile(data_dir() / "profiles" / f"{name}.npz")
-    missing = profile.missing()
+    missing = profile.missing(mode)
     log.info("profile %s: %s", name, f"still to learn {', '.join(missing)}" if missing else "complete")
     return Climber(device, Sight(profile))
 
@@ -59,10 +62,10 @@ def seconds_until(moment: datetime) -> float:
     return max(0.0, (moment - datetime.now()).total_seconds())
 
 
-def fight(climber: Climber, opening: datetime, until: datetime, max_fights: int = 0) -> Result:
+def fight(climber: Climber, opening: datetime, until: datetime, max_fights: int = 0, mode: str = "sea") -> Result:
     total = Result()
     while True:
-        part = climber.climb(time.monotonic() + seconds_until(until), max_fights=max_fights)
+        part = climber.climb(time.monotonic() + seconds_until(until), max_fights=max_fights, mode=mode)
         total.ended = part.ended
         total.fights += part.fights
         total.losses += part.losses
@@ -100,30 +103,56 @@ def report(climber: Climber, result: Result, began: float) -> None:
     host.notify(TITLE, text)
 
 
-def learn() -> None:
-    climber = open_climber(Device())
+def learn(mode: str = "sea") -> None:
+    climber = open_climber(Device(), mode)
     began = time.monotonic()
-    report(climber, climber.climb(began + 300, fight=False), began)
+    report(climber, climber.climb(began + 300, fight=False, mode=mode), began)
 
 
-def run(max_fights: int = 0) -> None:
-    climber = open_climber(Device())
+def run(mode: str = "sea", max_fights: int = 0) -> None:
+    climber = open_climber(Device(), mode)
     began, now = time.monotonic(), datetime.now()
-    report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, max_fights), began)
+    limit = max_fights or (HERO_FIGHTS if mode == "hero" else 0)
+    report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, limit, mode), began)
+
+
+def starts(day: date) -> list[datetime]:
+    return [
+        datetime.combine(day, season.OPENS_AT) - SEA_LEAD,
+        datetime.combine(day, season.HERO_OPENS_AT) - HERO_LEAD,
+    ]
+
+
+def scheduled_sea(climber: Climber) -> None:
+    opening = datetime.combine(date.today(), season.OPENS_AT)
+    wait_at_login(climber, opening)
+    log.info("logging in")
+    began = time.monotonic()
+    report(climber, fight(climber, opening, datetime.combine(date.today(), STOPS_AT)), began)
+
+
+def scheduled_hero(climber: Climber) -> None:
+    opening = datetime.combine(date.today(), season.HERO_OPENS_AT)
+    climber.device.restart_game()
+    for ready_at in (opening - timedelta(seconds=25), opening):
+        climber.climb(time.monotonic() + max(20.0, seconds_until(ready_at)), fight=False, mode="hero")
+        time.sleep(seconds_until(ready_at))
+    began = time.monotonic()
+    report(climber, fight(climber, opening, opening + RETRY_WINDOW, HERO_FIGHTS, "hero"), began)
 
 
 def scheduled() -> None:
     settings = Settings.load()
-    if season.chapter_opening(date.today()) not in settings.chapters:
+    mode = "sea" if datetime.now().time() < HERO_FROM else "hero"
+    if mode == "sea" and not (settings.sea and season.chapter_opening(date.today()) in settings.chapters):
         log.info("no chosen chapter opens today")
         return
-    opening = datetime.combine(date.today(), season.OPENS_AT)
+    if mode == "hero" and not settings.hero:
+        log.info("the hero challenge is off")
+        return
     device = Device()
     try:
-        climber = open_climber(device)
-        wait_at_login(climber, opening)
-        log.info("logging in")
-        report(climber, fight(climber, opening, datetime.combine(date.today(), STOPS_AT)), time.monotonic())
+        (scheduled_sea if mode == "sea" else scheduled_hero)(open_climber(device, mode))
     finally:
         if settings.close_emulator:
             device.close_emulator()

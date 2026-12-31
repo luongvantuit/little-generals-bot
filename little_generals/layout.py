@@ -28,20 +28,24 @@ class Element:
     icon: Box | None = None
     likeness: float = 0.7
     signs: tuple[str, ...] = ()
+    mode: str = ""
 
 
 ELEMENTS = (
     Element("battle", "luot hien tai", (360, 180), icon=(626, 1034, 672, 1080), likeness=0.6),
-    Element("next", "ai sau", (531, 1090), "green", likeness=0.6),
+    Element("next", "ai sau", (531, 1090), "green", likeness=0.6, mode="sea"),
     Element("lineup", "vao tran chien", (531, 1084), "green", likeness=0.6),
-    Element("loss", "xac nhan", (354, 1092), "orange", likeness=0.6),
-    Element("stage", "thach", (360, 1209), "orange"),
-    Element("done", "da vuot ai", (360, 1210), "grey", likeness=0.6),
+    Element("loss", "xac nhan", (354, 1092), "orange", likeness=0.6, mode="sea"),
+    Element("stage", "thach", (360, 1209), "orange", mode="sea"),
+    Element("done", "da vuot ai", (360, 1210), "grey", likeness=0.6, mode="sea"),
+    Element("hero", "khieu chien", (359, 1165), "green", mode="hero"),
+    Element("confirm", "xac nhan", (347, 1189), "green", likeness=0.6, mode="hero"),
     Element("login", "vao game", (360, 924), "orange"),
     Element("realm", "bi canh", (554, 1075), "orange", likeness=0.6),
     Element("adventure", "bi canh", (554, 1075), "brown", likeness=0.6),
     Element("city", "xuat", (56, 1240), "bright", icon=(22, 1198, 80, 1252), signs=("chieu mo", "dieu phoi", "xuat")),
-    Element("entry", "tu hai phuc ma", (180, 640), anywhere=True, likeness=0.75),
+    Element("entry", "tu hai phuc ma", (180, 640), anywhere=True, likeness=0.75, mode="sea"),
+    Element("hero_entry", "thu thach tuong", (172, 640), anywhere=True, likeness=0.75, mode="hero"),
 )
 BY_NAME = {element.name: element for element in ELEMENTS}
 SCREENS = tuple(element for element in ELEMENTS if not element.anywhere)

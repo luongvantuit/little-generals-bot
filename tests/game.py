@@ -17,10 +17,13 @@ BUTTONS = {
     "battle": [("Lượt hiện tại: 1/15", (259, 166, 463, 197), GREY)],
     "next": [("Xác nhận", (100, 1062, 250, 1120), ORANGE), ("Ải sau", (465, 1058, 574, 1116), GREEN)],
     "loss": [("Xác nhận", (271, 1063, 420, 1121), ORANGE)],
+    "hero": [("Khiêu chiến", (272, 1143, 446, 1188), GREEN)],
+    "perfect": [("Khiêu chiến", (272, 1143, 446, 1188), GREEN)],
+    "confirm": [("Xác nhận", (273, 1163, 420, 1215), GREEN)],
     "loading": [],
 }
 SKIP = (610, 1020, 688, 1094)
-ENTRY = ("Tứ Hải Phục Ma", 80, 305)
+ENTRIES = {"Tứ Hải Phục Ma": (1500, 80, 305), "Thử Thách Tướng": (2100, 70, 274)}
 
 
 class Clock:
@@ -35,10 +38,10 @@ class Clock:
 
 
 class Game:
-    def __init__(self, clock, fights, size=(720, 1280), entry_at=1500):
+    def __init__(self, clock, fights, size=(720, 1280)):
         self.clock, self.fights, self.size = clock, list(fights), size
         self.shift = round(size[1] * 720 / size[0]) - 1280
-        self.scroll, self.entry_at = 0, entry_at
+        self.scroll = 0
         self.screen, self.after, self.ready = "login", None, 0.0
         self.taps, self.stray, self.latency = [], [], 0.1
         self.partial = 0
@@ -47,9 +50,10 @@ class Game:
         shown = [(text, self.lower(box), colour) for text, box, colour in BUTTONS[self.screen]]
         if self.screen == "battle":
             shown = list(BUTTONS["battle"])
-        row = self.entry_at - self.scroll
-        if self.screen == "realm" and 0 < row < 1000:
-            shown.append((ENTRY[0], (ENTRY[1], row, ENTRY[2], row + 48), GREY))
+        for text, (at, left, right) in ENTRIES.items():
+            row = at - self.scroll
+            if self.screen == "realm" and 0 < row < 1000:
+                shown.append((text, (left, row, right, row + 48), GREY))
         return shown
 
     def lower(self, box):
@@ -101,18 +105,20 @@ class Game:
             "Bí Cảnh": ("realm", 0.5),
             "Tứ Hải Phục Ma": ("stage" if self.fights else "locked", 0.5),
             "Thách": ("lineup", 0.4),
+            "Thử Thách Tướng": ("hero", 0.5),
+            "Khiêu chiến": ("lineup", 0.4),
             "Ải sau": ("lineup" if self.fights else "locked", 0.4),
             "Vào trận chiến": ("battle", 0.5),
-            "Xác nhận": ("stage", 0.4),
+            "Xác nhận": ("stage" if self.screen != "confirm" else "hero" if self.fights else "perfect", 0.4),
         }
-        if self.screen == "locked":
+        if self.screen in ("locked", "perfect"):
             return
         self.go(*steps[text])
         if text == "Vào game":
             self.screen = "loading"
 
     def swipe(self, height, up):
-        self.scroll = max(0, min(900, self.scroll + (400 if up else -400)))
+        self.scroll = max(0, min(1300, self.scroll + (400 if up else -400)))
 
 
 class FakeReader:

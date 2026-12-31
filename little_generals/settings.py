@@ -69,6 +69,9 @@ def move_data(folder: Path | None) -> Path:
 @dataclass
 class Settings:
     chapters: tuple[int, ...] = (2, 3, 4)
+    sea: bool = True
+    hero: bool = False
+    language: str = ""
     adb: str = ""
     serial: str = ""
     instance: str = ""

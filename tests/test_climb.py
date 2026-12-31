@@ -74,8 +74,22 @@ def test_the_fight_limit_is_kept(tmp_path):
     assert play(tmp_path / "profile.npz", max_fights=2)[3].fights == 2
 
 
+def test_the_hero_challenge_is_learned_and_ends_when_nothing_is_left(tmp_path):
+    path = tmp_path / "profile.npz"
+    stars = ["confirm"] * 5
+    game, _, sight, result, _ = play(path, fights=stars, mode="hero")
+    assert (result.ended, result.fights) == ("finished", 5)
+    assert game.stray == []
+    assert sight.profile.missing("hero") == []
+    assert set(sight.profile.missing("sea")) == {"next", "loss", "stage", "entry"}
+
+    game, reader, _, result, _ = play(path, fights=stars, mode="hero")
+    assert (result.ended, result.fights, reader.calls) == ("finished", 5, 0)
+    assert play(path, fights=stars, mode="hero", max_fights=2)[3].fights == 2
+
+
 def test_a_damaged_profile_is_learned_again(tmp_path):
     path = tmp_path / "profile.npz"
     path.write_bytes(b"not a profile")
-    assert set(Profile(path).missing()) == set(BY_NAME) - {"done"}
+    assert set(Profile(path).missing()) == {name for name in BY_NAME if BY_NAME[name].mode != "hero"} - {"done"}
     assert play(path)[3].ended == "locked"

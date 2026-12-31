@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from little_generals.layout import ADVENTURE_ICON, BACK, BLANK
 from little_generals.pace import Pace
-from little_generals.sight import Sight
+from little_generals.sight import ENTRIES, Sight
 
 REFUSED_AFTER = 4.0
 LOST_AFTER = 45.0
@@ -13,7 +13,8 @@ UNSETTLED_LOOKS = 8
 PRESS_AGAIN = 0.3
 WHOLE_AFTER = 1.5
 FIGHT_TOP = 0.75
-FIGHT = ("stage", "lineup", "battle", "next", "loss")
+FIGHT = ("stage", "hero", "lineup", "battle", "next", "loss", "confirm")
+GATES = {"sea": "stage", "hero": "hero"}
 log = logging.getLogger("bot")
 
 
@@ -32,8 +33,9 @@ class Climber:
         self.clock = clock
         self.sleep = sleep
 
-    def climb(self, until: float, fight: bool = True, max_fights: int = 0) -> Result:
+    def climb(self, until: float, fight: bool = True, max_fights: int = 0, mode: str = "sea") -> Result:
         result = Result()
+        gate, self.sight.mode = GATES[mode], mode
         last, before, since, pressed = "", "", self.clock(), 0.0
         progress = self.clock()
         stage_pressed: float | None = None
@@ -46,7 +48,7 @@ class Climber:
                 result.ended = "time is up"
                 return result
             fighting = last in FIGHT or (not last and before in FIGHT and now - since < WHOLE_AFTER)
-            frame = self.device.look(FIGHT_TOP if fighting and not self.sight.profile.missing() else 0)
+            frame = self.device.look(FIGHT_TOP if fighting and not self.sight.profile.missing(mode) else 0)
             screen = self.sight.screen(frame)
             now = self.clock()
             if screen != last:
@@ -65,7 +67,7 @@ class Climber:
                 blanks = 0
             elif now - progress > LOST_AFTER:
                 return result
-            if screen in ("battle", "next", "lineup", "loss"):
+            if screen in ("battle", "next", "lineup", "loss", "confirm"):
                 stage_pressed = None
 
             if not screen:
@@ -85,19 +87,24 @@ class Climber:
                     result.ended = "finished"
                     return result
                 continue
-            if screen == "stage":
+            if screen in GATES.values() and screen != gate:
+                if now - pressed > 1.0:
+                    self.device.tap(*self.sight.fixed(BACK, frame))
+                    pressed = self.clock()
+                continue
+            if screen == gate:
                 if not fight:
                     result.ended = "ready"
                     return result
                 if stage_pressed is not None and now - stage_pressed > REFUSED_AFTER:
-                    result.ended = "locked"
+                    result.ended = "finished" if mode == "hero" and result.fights else "locked"
                     return result
                 if stage_pressed is None:
                     stage_pressed = now
-            if screen in ("next", "loss") and max_fights and result.fights >= max_fights:
+            if screen in ("next", "loss", "confirm") and max_fights and result.fights >= max_fights:
                 result.ended = "limit"
                 return result
-            if screen in ("next", "lineup", "loss", "adventure") and now - since > STUCK_AFTER:
+            if screen in ("next", "lineup", "loss", "confirm", "adventure") and now - since > STUCK_AFTER:
                 self.sight.profile.forget(screen)
                 last = ""
                 continue
@@ -110,7 +117,7 @@ class Climber:
                     if swipes > 42:
                         return result
                     self.sleep(0.5)
-                elif entry_seen == spot and (self.sight.settled("entry") or looks > UNSETTLED_LOOKS):
+                elif entry_seen == spot and (self.sight.settled(ENTRIES[mode]) or looks > UNSETTLED_LOOKS):
                     self._press(spot, True)
                     entry_seen = None
                     self.sleep(0.5)

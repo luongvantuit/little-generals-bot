@@ -19,7 +19,7 @@ class FakeClimber:
     def __init__(self, parts):
         self.parts, self.restarts, self.device = list(parts), 0, self
 
-    def climb(self, until, max_fights=0):
+    def climb(self, until, max_fights=0, mode="sea"):
         return Result(*self.parts.pop(0))
 
     def restart_game(self):
@@ -55,7 +55,9 @@ def test_the_bot_logs_in_again_only_when_it_has_to(parts, minutes_open, expected
     assert ((result.ended, result.fights), climber.restarts) == (expected, restarts)
 
 
-def test_a_day_without_a_chosen_chapter_does_not_touch_the_emulator(monkeypatch):
+@pytest.mark.parametrize("hour", [7, 9])
+def test_a_mode_that_is_off_does_not_touch_the_emulator(monkeypatch, hour):
+    monkeypatch.setattr(worker, "HERO_FROM", (datetime.now() + timedelta(minutes=8 - hour)).time())
     monkeypatch.setattr(worker.season, "chapter_opening", lambda day: 1)
     monkeypatch.setattr(worker, "Device", lambda: pytest.fail("the emulator was used"))
     worker.scheduled()
@@ -93,16 +95,22 @@ def test_the_player_chooses_between_several_instances(monkeypatch):
 
 
 def test_the_windows_task_keeps_paths_with_spaces_and_ampersands_whole():
-    text = host.windows_task(datetime(2027, 1, 5, 7, 50), [r"C:\My & Bot\bot.exe", "scheduled"], Path(r"C:\My & Bot"))
+    text = host.windows_task(
+        worker.starts(date(2027, 1, 5)), [r"C:\My & Bot\bot.exe", "scheduled"], Path(r"C:\My & Bot")
+    )
     task = ElementTree.fromstring(text.encode("utf-16"))
     space = "{http://schemas.microsoft.com/windows/2004/02/mit/task}"
-    assert task.find(f".//{space}StartBoundary").text == "2027-01-05T07:50:00"
+    starts = [start.text for start in task.iter(f"{space}StartBoundary")]
+    assert starts == ["2027-01-05T07:50:00", "2027-01-05T09:55:00"]
     assert task.find(f".//{space}Command").text == r"C:\My & Bot\bot.exe"
     assert task.find(f".//{space}Arguments").text == "scheduled"
 
 
 def test_the_launch_agent_keeps_the_mac_awake():
-    path, content = host.launch_agent(datetime(2027, 1, 5, 7, 50), ["bot", "scheduled"], Path("/tmp"))
+    path, content = host.launch_agent(worker.starts(date(2027, 1, 5)), ["bot", "scheduled"], Path("/tmp"))
     assert path.name == "local.little-generals-bot.plist"
-    assert plistlib.loads(plistlib.dumps(content))["StartCalendarInterval"] == {"Hour": 7, "Minute": 50}
+    assert plistlib.loads(plistlib.dumps(content))["StartCalendarInterval"] == [
+        {"Hour": 7, "Minute": 50},
+        {"Hour": 9, "Minute": 55},
+    ]
     assert content["ProgramArguments"][-2:] == ["bot", "scheduled"]

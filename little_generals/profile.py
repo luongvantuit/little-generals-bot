@@ -28,6 +28,10 @@ class Learned:
         return (left + right) // 2, (top + bottom) // 2
 
 
+def needed(mode: str) -> list[str]:
+    return [e.name for e in BY_NAME.values() if e.mode in ("", mode) and e.name != RARE]
+
+
 def cut(frame: Frame, box: Box) -> np.ndarray:
     left, top, right, bottom = (max(0, value // 2) for value in box)
     return frame.small[top:bottom, left:right]
@@ -74,8 +78,8 @@ class Profile:
     def trusted(self, name: str) -> bool:
         return name in self.learned and self.learned[name].sightings >= NEEDED
 
-    def missing(self) -> list[str]:
-        return [name for name in BY_NAME if name != RARE and not self.trusted(name)]
+    def missing(self, mode: str = "sea") -> list[str]:
+        return [name for name in needed(mode) if not self.trusted(name)]
 
     def forget(self, name: str) -> None:
         if self.learned.pop(name, None):
