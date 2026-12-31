@@ -7,8 +7,8 @@ export function isCounted(
   return errand in turns
 }
 
-export function costOf({ prices, places }: Turns, count: number): number {
-  return prices.slice(0, count).reduce((sum, price) => sum + price, 0) * places
+export function costOf({ prices }: Turns, count: number): number {
+  return prices.slice(0, count).reduce((sum, price) => sum + price, 0)
 }
 
 export function costOfAll({ settings, turns }: State): number {

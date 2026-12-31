@@ -90,7 +90,8 @@
     "errand_costs": "{errand}: no free turn left, skipped",
     "chest_taken": "100 points reached, chest taken",
     "daily_result": "{points}/100 points, {spent} Bao Ngoc spent. Done: {done}. Skipped: {skipped}",
-    "spent": "{errand}: spent {price} Bao Ngoc"
+    "spent": "{errand}: spent {price} Bao Ngoc",
+    "voyages_sent": "Voyages: {count} sent"
   },
   "ended": {
     "finished": "Finished",
@@ -177,7 +178,7 @@
     "recruit": "Recruit once",
     "recruitNeeds": "Free recruit not used yet",
     "dungeon": "Dungeon sweeps",
-    "dungeonNeeds": "Level 13, 2 dungeons",
+    "dungeonNeeds": "Level 13, all 4",
     "goal": "{chosen} of {all} chores on, at most {cost, number} Bao Ngoc",
     "start": "Do them now",
     "mail": "Collect the mail",
@@ -187,7 +188,7 @@
     "idle": "Collect idle income",
     "idleNeeds": "Always",
     "voyage": "Voyages",
-    "voyageNeeds": "Level 12, with energy",
+    "voyageNeeds": "Until energy is out",
     "tower": "Trial Tower daily reward",
     "towerNeeds": "Passed floor 10",
     "likes": "Like 3 players on the ranking",
@@ -203,7 +204,16 @@
     "turnsOf": "Turns: {name}",
     "free": "{count, plural, one {# turn} other {# turns}}, free",
     "paid": "{count} turns, {cost, number} Bao Ngoc",
-    "costs": "Costs up to {cost, number} Bao Ngoc"
+    "costs": "Costs up to {cost, number} Bao Ngoc",
+    "dungeonCosts": "At the game's price",
+    "buyMore": "Buy more",
+    "voyageFrom": "Lowest voyage colour",
+    "goalMore": "{chosen} of {all} chores on, at most {cost, number} Bao Ngoc plus extra dungeon turns",
+    "green": "Green up",
+    "blue": "Blue up",
+    "purple": "Purple up",
+    "orange": "Orange up",
+    "red": "Red only"
   },
   "errand": {
     "friends": "Friend gifts",

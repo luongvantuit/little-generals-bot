@@ -6,18 +6,18 @@ class Turns:
     prices: tuple[int, ...]
     usual: int
     least: int = 1
-    places: int = 1
-
-    def cost(self, count: int) -> int:
-        return sum(self.prices[:count])
 
 
 TURNS = {
-    "voyage": Turns((0,) * 8, usual=3),
     "quick": Turns((0, 50, 100, 200, 300), usual=1),
     "inn": Turns((0, 50, 100, 150, 200), usual=1),
     "donate": Turns((0, 0, 20, 40, 60), usual=2, least=2),
-    "dungeon": Turns((0, 0, 20, 30, 50, 100), usual=2, least=2, places=2),
+}
+
+VOYAGES = {4: 2, 6: 3, 8: 4, 12: 5, 16: 6}
+MORE_SWEEPS = (20, 30, 50, 100, *(200,) * 8)
+SWEEPS = {
+    sum(MORE_SWEEPS[first:last]) for first in range(len(MORE_SWEEPS)) for last in range(first + 1, len(MORE_SWEEPS) + 1)
 }
 
 

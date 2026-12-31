@@ -148,7 +148,13 @@ def read_season(climber: Climber) -> None:
 def run_daily(climber: Climber) -> None:
     sight = climber.sight
     settings = Settings.load()
-    runner = daily.Runner(climber.device, lambda frame: sight.reader.read(frame.large), turns=settings.turns)
+    runner = daily.Runner(
+        climber.device,
+        lambda frame: sight.reader.read(frame.large),
+        turns=settings.turns,
+        voyage_from=settings.voyage_from,
+        buy_dungeons=settings.buy_dungeons,
+    )
     outcome = runner.run(settings.errands, time.monotonic() + DAILY_LIMIT)
     titles = {name: Message(title) for name, title in daily.TITLES.items()}
     said = Message(

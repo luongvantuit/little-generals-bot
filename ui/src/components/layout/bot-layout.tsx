@@ -59,6 +59,13 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
   const chapterTitle = next
     ? t("mode.chapter", { n: next.chapter })
     : t("mode.noChapter")
+  const goal = {
+    chosen: state.settings.errands.length,
+    all: ERRANDS.length,
+    cost: costOfAll(state),
+  }
+  const buysDungeons =
+    state.settings.buy_dungeons && state.settings.errands.includes("dungeon")
   const headers = {
     sea: { title: chapterTitle, at: next?.at, action: t("run.fight") },
     hero: {
@@ -68,11 +75,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
     },
     daily: {
       title: t("mode.daily"),
-      note: t("daily.goal", {
-        chosen: state.settings.errands.length,
-        all: ERRANDS.length,
-        cost: costOfAll(state),
-      }),
+      note: buysDungeons ? t("daily.goalMore", goal) : t("daily.goal", goal),
       action: t("daily.start"),
     },
   }
@@ -202,12 +205,10 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
           )}
           {mode === "daily" && (
             <ErrandList
-              chosen={state.settings.errands}
-              disabled={state.running}
+              settings={state.settings}
               turns={state.turns}
-              counts={state.settings.turns}
-              onChoose={(errands) => save({ errands })}
-              onCount={(turns) => save({ turns })}
+              disabled={state.running}
+              onSave={save}
             />
           )}
           <Activity entries={entries} />

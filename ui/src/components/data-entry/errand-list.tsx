@@ -1,28 +1,29 @@
 import { useTranslations } from "use-intl"
 
+import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { ColourSelect } from "@/components/data-entry/colour-select"
 import { TurnsSelect } from "@/components/data-entry/turns-select"
-import { ERRANDS, type Counted, type Errand, type Turns } from "@/lib/bridge"
+import {
+  ERRANDS,
+  type Counted,
+  type Errand,
+  type Settings,
+  type Turns,
+} from "@/lib/bridge"
 import { costOf, isCounted } from "@/lib/turns"
 
 type Props = {
-  chosen: Errand[]
-  disabled: boolean
+  settings: Settings
   turns: Record<Counted, Turns>
-  counts: Record<Counted, number>
-  onChoose: (errands: Errand[]) => void
-  onCount: (counts: Record<Counted, number>) => void
+  disabled: boolean
+  onSave: (changes: Partial<Settings>) => void
 }
 
-function ErrandList({
-  chosen,
-  disabled,
-  turns,
-  counts,
-  onChoose,
-  onCount,
-}: Props) {
+function ErrandList({ settings, turns, disabled, onSave }: Props) {
+  const { errands: chosen, turns: counts } = settings
+  const onChoose = (errands: Errand[]) => onSave({ errands })
   const t = useTranslations("daily")
   const texts = {
     mail: { title: t("mail"), needs: t("mailNeeds") },
@@ -36,7 +37,10 @@ function ErrandList({
     friends: { title: t("friends"), needs: t("friendsNeeds") },
     donate: { title: t("donate"), needs: t("donateNeeds") },
     recruit: { title: t("recruit"), needs: t("recruitNeeds") },
-    dungeon: { title: t("dungeon"), needs: t("dungeonNeeds") },
+    dungeon: {
+      title: t("dungeon"),
+      needs: settings.buy_dungeons ? t("dungeonCosts") : t("dungeonNeeds"),
+    },
     collect: { title: t("collect"), needs: t("collectNeeds") },
   }
 
@@ -72,13 +76,34 @@ function ErrandList({
                   : texts[errand].needs}
               </span>
             </Label>
+            {errand === "voyage" && (
+              <ColourSelect
+                lowest={settings.voyage_from}
+                disabled={disabled || !chosen.includes(errand)}
+                onLowest={(voyage_from) => onSave({ voyage_from })}
+              />
+            )}
+            {errand === "dungeon" && (
+              <Label className="text-sm font-normal">
+                <Checkbox
+                  checked={settings.buy_dungeons}
+                  disabled={disabled || !chosen.includes(errand)}
+                  onCheckedChange={(on) =>
+                    onSave({ buy_dungeons: on === true })
+                  }
+                />
+                {t("buyMore")}
+              </Label>
+            )}
             {isCounted(errand, turns) && (
               <TurnsSelect
                 label={texts[errand].title}
                 turns={turns[errand]}
                 count={counts[errand]}
                 disabled={disabled || !chosen.includes(errand)}
-                onCount={(count) => onCount({ ...counts, [errand]: count })}
+                onCount={(count) =>
+                  onSave({ turns: { ...counts, [errand]: count } })
+                }
               />
             )}
             <Switch

@@ -9,23 +9,25 @@ export const ERRANDS = [
   "tower",
   "likes",
   "inn",
-  "friends",
   "donate",
-  "recruit",
   "dungeon",
+  "friends",
+  "recruit",
   "collect",
 ] as const
 
 export type Errand = (typeof ERRANDS)[number]
 
-export type Counted = "voyage" | "quick" | "inn" | "donate" | "dungeon"
+export type Counted = "quick" | "inn" | "donate"
 
-export type Turns = { prices: number[]; least: number; places: number }
+export type Turns = { prices: number[]; least: number }
 
 export type Settings = {
   chapters: number[]
   errands: Errand[]
   turns: Record<Counted, number>
+  voyage_from: number
+  buy_dungeons: boolean
   adb: string
   serial: string
   instance: string

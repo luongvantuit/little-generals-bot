@@ -83,13 +83,15 @@ class Settings:
         "tower",
         "likes",
         "inn",
-        "friends",
         "donate",
-        "recruit",
         "dungeon",
+        "friends",
+        "recruit",
         "collect",
     )
     turns: dict[str, int] = field(default_factory=lambda: settled({}))
+    voyage_from: int = 4
+    buy_dungeons: bool = False
     language: str = ""
     adb: str = ""
     serial: str = ""

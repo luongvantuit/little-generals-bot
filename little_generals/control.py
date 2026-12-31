@@ -10,7 +10,7 @@ from little_generals import daily, emulators, engine, host, platform_tools, seas
 from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
-from little_generals.turns import TURNS, Turns, settled
+from little_generals.turns import TURNS, VOYAGES, Turns, settled
 
 VERSION = "0.3.0"
 CHAPTERS = (1, 2, 3, 4)
@@ -169,6 +169,9 @@ class Control:
         settings.chapters = tuple(sorted({int(chapter) for chapter in settings.chapters} & set(CHAPTERS)))
         settings.errands = tuple(name for name in daily.NAMES if name in settings.errands)
         settings.turns = settled(settings.turns)
+        if settings.voyage_from not in VOYAGES.values():
+            settings.voyage_from = Settings.voyage_from
+        settings.buy_dungeons = settings.buy_dungeons is True
         settings.save()
 
     def set_auto(self, mode: str, enabled: bool) -> None:

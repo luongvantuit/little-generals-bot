@@ -22,30 +22,28 @@ CORNERS = {
     ("city", "menu"): (655, 1213),
     ("city", "march"): (56, 1201),
     ("march", "hangup"): (360, 899),
+    ("city", "guild"): (412, 1204),
+    ("city", "mines"): (517, 1215),
     ("ranks", "rank"): (360, 340),
 }
+MINES = ("Phó Bản Vàng", "Phó Bản EXP", "Phó Bản Rèn", "Phó Bản Đá Quý")
+BEHIND = {"reward": "list", "ask": "donate", "pick": "voyage", "sweep": "mines"}
 HEARTS = ((284, 246), (479, 312), (90, 293))
 
 
 class Town:
-    def __init__(
-        self,
-        open_tasks=tuple(LIST),
-        points=0,
-        donated=0,
-        free=True,
-        turns=None,
-        slow=0,
-        no_effect=(),
-        visible=10,
-        energy=3,
-    ):
+    def __init__(self, open_tasks=tuple(LIST), points=0, donated=0, free=True, no_effect=(), visible=10, **more):
+        turns, slow, energy = more.get("turns"), more.get("slow", 0), more.get("energy", 3)
         self.clock = Clock()
         self.free_coins = free
         self.tasks = dict.fromkeys(open_tasks, "go")
         self.points, self.donated, self.free = points, donated, free
         self.turns, self.slow, self.quick, self.coins, self.wanted = turns, slow, 0, 0, 0
         self.energy, self.claimed, self.liked, self.view = energy, [], set(), 0
+        self.trips = list(more.get("trips", (("Thơ", 16), ("Trà", 8), ("Gạo", 8), ("Củi", 6))))
+        self.fresh, self.heroes, self.trip = more.get("fresh", []), more.get("heroes", 9), None
+        self.choices = {key: more[key] for key in ("voyage_from", "buy_dungeons") if key in more}
+        self.deep = 0
         self.swept, self.bought, self.mine, self.dungeon_price = set(), set(), "", 20
         self.no_effect, self.visible, self.scroll = no_effect, visible, 0
         self.page, self.behind, self.spent, self.chests, self.taps = "login", "city", 0, 0, []
@@ -71,7 +69,14 @@ class Town:
 
     def swipe(self, height, up):
         self.scroll += self.page == "list"
+        self.deep = int(self.page == "mines" and up)
         self.view += (1 if up else -1) if self.page == "city" else 0
+
+    def mines(self):
+        return [(name, 330 + 310 * i) for i, name in enumerate(MINES[self.deep : self.deep + 3])]
+
+    def mine_at(self, x, y):
+        return next((name for name, my in self.mines() if abs(x - 565) + abs(y - my) < 60), "")
 
     def finish(self, name):
         if name not in self.no_effect:
@@ -83,6 +88,10 @@ class Town:
         near = [to for (page, to), (cx, cy) in CORNERS.items() if page == self.page and abs(x - cx) + abs(y - cy) < 30]
         if near:
             self.page = near[0]
+        elif self.page == "mines" and (
+            opened := [name for name, my in self.mines() if abs(x - 565) + abs(y - my) < 60]
+        ):
+            self.mine, self.page = opened[0], "sweep"
         elif self.page == "rank" and (x, y) in HEARTS:
             self.liked.add((x, y))
         elif abs(x - 61) + abs(y - 1215) < 20 and self.page != "login":
@@ -91,7 +100,7 @@ class Town:
             name = next(n for n, (t, _) in LIST.items() for s, _, wy in self.shown() if s == t and wy == y - 20)
             self.scroll = 0
             if text == "Đến":
-                self.page = name
+                self.page = "mines" if name == "dungeon" else name
             else:
                 self.tasks[name] = "got"
                 self.points += LIST[name][1]
@@ -101,8 +110,10 @@ class Town:
             self.points = 0
         else:
             ACTIONS.get((self.page, text), lambda town: None)(self)
-            if not text and self.page in ("reward", "ask", "costs", "pick"):
-                self.page = {"reward": "list", "ask": "donate"}.get(self.page, "city")
+            if not text and self.page in ("reward", "ask", "costs", "pick", "sweep"):
+                self.page = {"reward": "list", "ask": "donate", "pick": "voyage", "sweep": "mines"}.get(
+                    self.page, "city"
+                )
 
 
 def go(page):
@@ -117,22 +128,41 @@ def claim(name, page=None):
     return claimed
 
 
+def pick(index):
+    def picked(town):
+        if town.energy:
+            town.trip, town.page = town.trips[index], "pick"
+
+    return picked
+
+
 def send(town):
+    if not town.heroes:
+        return
     town.energy -= 1
-    town.claimed.append("sent")
+    town.heroes -= 1
+    town.trips.remove(town.trip)
+    town.claimed.append(town.trip)
     town.page = "voyage"
+
+
+def renew(town):
+    town.trips = town.fresh.pop(0)
+
+
+def voyage_words(town):
+    words = [("Nhận nhanh", 200, 1150)]
+    if town.fresh:
+        words.append(("Làm mới miễn phí", 520, 1150))
+    for i, (name, hours) in enumerate(town.trips):
+        y = 300 + 200 * i
+        words += [(name, 200, y - 40), (f"Thời gian nhiệm vụ: {hours} giờ", 330, y - 20), (f"Phái{' ' * i}", 600, y)]
+    return [*words, ("Tăng tốc", 600, 1050)]
 
 
 def city(town):
     signs = [("BXH", 200, 600), ("Quán", 500, 600), ("Trọ", 500, 630), ("Thí", 600, 400), ("Luyện", 600, 430)]
     return [("Xuất", 56, 1240), ("Chiêu", 300, 700), ("mộ", 300, 732), *(signs if town.view < 0 else [])]
-
-
-def enter(mine):
-    def opened(town):
-        town.mine, town.page = mine, "sweep"
-
-    return opened
 
 
 def donate(town):
@@ -183,7 +213,9 @@ def recruit(town):
 
 def sweep(town):
     if town.mine in town.swept:
-        town.wanted, town.page, town.behind = town.dungeon_price, "costs", "sweep"
+        if town.mine not in town.bought:
+            town.wanted, town.page, town.behind = town.dungeon_price, "costs", "sweep"
+        return
     town.swept.add(town.mine)
     if len(town.swept) == 2:
         town.finish("dungeon")
@@ -205,12 +237,8 @@ PAGES = {
         ("Tác chiến nhanh", 160, 1060),
         ("Nhận thu hoạch", 470, 1060),
     ],
-    "voyage": lambda town: [
-        ("Nhận nhanh", 360, 1000),
-        ("Tiêu hao:", 400, 500),
-        ("Phái", 600, 500),
-        ("Tăng tốc", 600, 650),
-    ],
+    "voyage": voyage_words,
+    "guild": lambda town: [("Đại Điện", 300, 400), ("Cúng tế", 500, 700), ("Xuất", 400, 1250)],
     "pick": lambda town: [("Chỉ định Tướng", 360, 500), ("Phái nhanh", 200, 900), ("Phái", 520, 900)],
     "quick": quick_words,
     "tower": lambda town: [("Thưởng ngày", 660, 330), ("Khiêu Chiến", 360, 1070)],
@@ -235,8 +263,11 @@ PAGES = {
         ("Cúng tế", 360, 1100),
     ],
     "recruit": lambda town: [("Miễn phí" if town.free else "Một lần", 200, 1050), ("Mười lần", 520, 1050)],
-    "dungeon": lambda town: [("Phó Bản Vàng", 360, 400), ("Phó Bản EXP", 360, 700)],
-    "sweep": lambda town: [("Càn quét nhanh", 360, 1000), ("Khiêu Chiến", 360, 1100)],
+    "mines": lambda town: [
+        ("PB Ngày", 160, 1200),
+        *((f"Tầng {i}", 66, y - 88) for i, (_, y) in enumerate(town.mines(), 7)),
+    ],
+    "sweep": lambda town: [(town.mine, 260, 500), ("Càn quét nhanh", 360, 1000), ("Khiêu Chiến", 360, 1100)],
     "costs": lambda town: [
         (f"Có tiêu {town.wanted} để mua không?", 360, 600),
         ("Hủy", 200, 800),
@@ -260,7 +291,9 @@ ACTIONS = {
     ("march", "Viễn Chinh"): go("voyage"),
     ("voyage", "Nhận nhanh"): claim("voyage"),
     ("voyage", "Tăng tốc"): claim("paid"),
-    ("voyage", "Phái"): lambda town: setattr(town, "page", "pick" if town.energy else "voyage"),
+    **{("voyage", f"Phái{' ' * i}"): pick(i) for i in range(4)},
+    ("voyage", "Làm mới miễn phí"): renew,
+    ("guild", "Cúng tế"): go("donate"),
     ("pick", "Phái"): send,
     ("city", "BXH"): go("ranks"),
     ("city", "Quán"): go("inn"),
@@ -276,22 +309,21 @@ ACTIONS = {
     ("ask", "Cúng tế"): donate,
     ("recruit", "Miễn phí"): recruit,
     ("recruit", "Một lần"): lambda town: setattr(town, "spent", town.spent + 1),
-    ("dungeon", "Phó Bản Vàng"): enter("gold"),
-    ("dungeon", "Phó Bản EXP"): enter("experience"),
     ("sweep", "Càn quét nhanh"): sweep,
-    ("costs", "Hủy"): go("city"),
+    ("costs", "Hủy"): lambda town: setattr(town, "page", town.behind),
     ("costs", "Xác nhận"): pay,
     ("quick", "Tác chiến nhanh"): fight_quickly,
     **{("quick", str(price)): fight_quickly for price in (50, 100, 200, 300)},
 }
 
 
+SENT = (("Thơ", 16), ("Trà", 8), ("Gạo", 8))
 LISTED = ("friends", "donate", "recruit", "dungeon", "collect")
 WALKED = ("mail", "sign", "idle", "voyage", "quick", "tower", "likes", "inn")
 
 
 def play(town, chosen=LISTED):
-    runner = daily.Runner(town, town.read, town.clock, town.clock.sleep, town.turns)
+    runner = daily.Runner(town, town.read, town.clock, town.clock.sleep, turns=town.turns, **town.choices)
     return runner.run(chosen, town.clock() + 1200)
 
 
@@ -316,8 +348,8 @@ def test_only_the_tasks_that_are_switched_on_are_done():
 
 
 def test_a_task_the_account_does_not_have_is_skipped():
-    outcome = play(Town(open_tasks=("friends", "recruit")))
-    assert (sorted(outcome.done), sorted(outcome.skipped)) == (["collect", "friends", "recruit"], ["donate", "dungeon"])
+    outcome = play(Town(open_tasks=("friends",)))
+    assert (sorted(outcome.done), outcome.skipped) == (["collect", "donate", "dungeon", "friends"], ["recruit"])
 
 
 def test_tasks_below_the_fold_are_found():
@@ -327,15 +359,15 @@ def test_tasks_below_the_fold_are_found():
 def test_used_up_free_turns_are_never_paid_for():
     town = Town(donated=2, free=False)
     outcome = play(town)
-    assert (town.spent, sorted(outcome.skipped)) == (0, ["donate", "recruit"])
+    assert (town.spent, town.donated, outcome.skipped) == (0, 2, ["recruit"])
 
 
-def test_a_question_about_spending_is_refused(monkeypatch):
-    monkeypatch.setitem(ACTIONS, ("sweep", "Càn quét nhanh"), go("costs"))
-    town = Town(open_tasks=("dungeon",))
-    outcome = play(town)
-    assert (town.spent, outcome.skipped) == (0, ["friends", "donate", "recruit", "dungeon"])
-    assert ("costs", "Hủy") in town.taps
+def test_a_question_about_spending_is_refused():
+    town = Town()
+    town.swept = set(MINES)
+    outcome = play(town, ("dungeon",))
+    assert (town.spent, outcome.spent) == (0, 0)
+    assert town.taps.count(("costs", "Hủy")) == 4
 
 
 def test_a_stuck_task_is_tried_twice_and_the_others_still_run():
@@ -364,20 +396,38 @@ def test_everything_together_never_presses_what_costs():
     town = Town()
     outcome = play(town, daily.NAMES)
     assert (outcome.skipped, town.spent) == ([], 0)
-    assert set(town.claimed) == {"mail", "sign", "idle", "voyage", "sent", "quick", "tower", "inn"}
+    assert set(town.claimed) == {"mail", "sign", "idle", "voyage", "quick", "tower", "inn", *SENT}
 
 
-def test_three_voyages_are_sent_while_there_is_energy():
-    full, tired = Town(), Town(energy=1)
-    play(full, ("voyage",))
-    assert play(tired, ("voyage",)).done == ["voyage"]
-    assert (full.claimed.count("sent"), tired.claimed.count("sent")) == (3, 1)
+@pytest.mark.parametrize(("lowest", "sent"), [(6, 1), (5, 1), (4, 3), (3, 4), (2, 4)])
+def test_voyages_are_sent_from_the_chosen_colour_up(lowest, sent):
+    town = Town(voyage_from=lowest, energy=9)
+    play(town, ("voyage",))
+    assert [trip for trip in town.claimed if trip != "voyage"] == [*SENT, ("Củi", 6)][:sent]
 
 
-def test_the_inn_is_skipped_without_a_free_turn():
+def test_the_best_voyages_get_the_last_energy():
+    town = Town(voyage_from=2, energy=1, trips=(("Củi", 6), ("Thơ", 16)))
+    play(town, ("voyage",))
+    assert town.claimed == ["voyage", ("Thơ", 16)]
+
+
+def test_a_free_refresh_looks_for_better_voyages():
+    town = Town(voyage_from=5, trips=(("Củi", 4),), fresh=[[("Trà", 8)], [("Thơ", 12), ("Củi", 4)]])
+    play(town, ("voyage",))
+    assert town.claimed == ["voyage", ("Thơ", 12)]
+
+
+def test_voyages_stop_when_no_general_is_left():
+    town = Town(heroes=1, energy=9)
+    assert play(town, ("voyage", "mail")).skipped == []
+    assert town.claimed.count("voyage") == 1 and len(town.trips) == 3
+
+
+def test_the_inn_buys_nothing_when_the_chosen_turns_are_used():
     town = Town(free=False)
-    assert play(town, ("inn",)).skipped == ["inn"]
-    assert "paid" not in town.claimed
+    play(town, ("inn",))
+    assert (town.spent, town.coins) == (0, 0)
 
 
 def test_task_rewards_are_left_alone_when_switched_off():
@@ -436,12 +486,19 @@ def test_the_inn_confirms_only_the_chosen_turns(count, spent):
     assert (town.spent, outcome.spent, outcome.done) == (spent, spent, ["inn"])
 
 
-@pytest.mark.parametrize(("count", "price", "bought"), [(2, 20, 0), (3, 20, 2), (3, 50, 0), (4, 50, 2)])
-def test_dungeon_sweeps_are_bought_up_to_the_chosen_price(count, price, bought):
-    town = Town(open_tasks=("dungeon",), turns={"dungeon": count})
+@pytest.mark.parametrize(("buy", "price", "bought"), [(False, 50, 0), (True, 50, 4), (True, 100, 4), (True, 77, 0)])
+def test_all_dungeons_are_swept_and_more_is_bought_only_when_ticked(buy, price, bought):
+    town = Town(buy_dungeons=buy)
     town.dungeon_price = price
-    play(town, ("dungeon",))
-    assert (len(town.bought), town.spent) == (bought, bought * price)
+    outcome = play(town, ("dungeon",))
+    assert (town.swept, outcome.done) == (set(MINES), ["dungeon"])
+    assert (len(town.bought), town.spent, outcome.spent) == (bought, bought * price, bought * price)
+
+
+def test_the_guild_donation_goes_on_after_the_daily_task_is_done():
+    town = Town(open_tasks=(), donated=2, turns={"donate": 3})
+    assert play(town, ("donate",)).done == ["donate"]
+    assert (town.donated, town.spent) == (3, 20)
 
 
 def test_the_question_about_a_higher_floor_is_answered(monkeypatch):
@@ -454,12 +511,14 @@ def test_the_question_about_a_higher_floor_is_answered(monkeypatch):
 
 
 def test_the_chosen_turns_are_kept_within_what_the_game_offers():
-    Control().save({"turns": {"donate": 99, "quick": 0, "inn": "x"}})
-    assert Settings.load().turns == {"voyage": 3, "quick": 1, "inn": 1, "donate": 5, "dungeon": 2}
+    Control().save({"turns": {"donate": 99, "quick": 0, "inn": "x"}, "voyage_from": 9, "buy_dungeons": "yes"})
+    assert (Settings.load().voyage_from, Settings.load().buy_dungeons) == (4, False)
+    assert Settings.load().turns == {"quick": 1, "inn": 1, "donate": 5}
 
 
 def test_every_chore_has_a_switch_and_a_default():
-    assert set(Settings().errands) == set(daily.NAMES) == set(daily.TITLES)
+    assert Settings().errands == daily.NAMES
+    assert set(daily.NAMES) == set(daily.TITLES)
 
 
 def test_the_choice_is_saved_and_daily_tasks_do_not_start_by_themselves():

@@ -90,7 +90,8 @@
     "errand_costs": "{errand}: hết lượt miễn phí, bỏ qua",
     "chest_taken": "Đủ 100 điểm, đã nhận rương",
     "daily_result": "{points}/100 điểm, đã tiêu {spent} Bảo Ngọc. Xong: {done}. Bỏ qua: {skipped}",
-    "spent": "{errand}: đã dùng {price} Bảo Ngọc"
+    "spent": "{errand}: đã dùng {price} Bảo Ngọc",
+    "voyages_sent": "Viễn Chinh: đã phái {count} đội"
   },
   "ended": {
     "finished": "Xong",
@@ -177,7 +178,7 @@
     "recruit": "Chiêu mộ 1 lần",
     "recruitNeeds": "Còn lượt miễn phí",
     "dungeon": "Quét Phó Bản Ngày",
-    "dungeonNeeds": "Cấp 13, 2 phó bản",
+    "dungeonNeeds": "Cấp 13, cả 4 loại",
     "goal": "Đang bật {chosen}/{all} việc, tốn tối đa {cost, number} Bảo Ngọc",
     "start": "Làm ngay",
     "mail": "Nhận hết thư",
@@ -187,7 +188,7 @@
     "idle": "Nhận thu hoạch treo máy",
     "idleNeeds": "Lúc nào cũng được",
     "voyage": "Phái Viễn Chinh",
-    "voyageNeeds": "Cấp 12, còn sức",
+    "voyageNeeds": "Đến khi hết sức",
     "tower": "Thưởng ngày Tháp Thí Luyện",
     "towerNeeds": "Đã qua tầng 10",
     "likes": "Thích 3 người trên BXH",
@@ -203,7 +204,16 @@
     "turnsOf": "Số lượt: {name}",
     "free": "{count} lượt, miễn phí",
     "paid": "{count} lượt, {cost, number} Bảo Ngọc",
-    "costs": "Tốn tối đa {cost, number} Bảo Ngọc"
+    "costs": "Tốn tối đa {cost, number} Bảo Ngọc",
+    "dungeonCosts": "Giá theo game",
+    "buyMore": "Mua thêm",
+    "voyageFrom": "Phái từ màu nào",
+    "goalMore": "Đang bật {chosen}/{all} việc, tốn tối đa {cost, number} Bảo Ngọc và tiền mua lượt Phó Bản",
+    "green": "Từ Lục",
+    "blue": "Từ Lam",
+    "purple": "Từ Tím",
+    "orange": "Từ Cam",
+    "red": "Chỉ Đỏ"
   },
   "errand": {
     "friends": "Quà bạn bè",

@@ -32,12 +32,14 @@ language. Add a sentence to both files. `tests/test_messages.py` compares the tw
 
 - A `Chore` is a path of `Tap`s from the menu or the city. A `Tap` names the text to press, or a point measured from the
   `top` or `bottom` of a 720-wide frame for a button without text. `when` is text that must be on the screen first.
-- An `Errand` is a row of the daily page: the words of the row and the buttons to press. `places` gives each new try another
-  place.
+- An `Errand` is a row of the daily page: the words of the row and the buttons to press.
 
 `little_generals/turns.py` holds the price of each turn for the switches with a count. An entry in `OFFERS` reads the turn,
 the turns left and the button from the screen. Return no offer when the price read differs from the table, and never press
 again before the turns left went down: some buttons spend without asking.
+
+A voyage has no text for its colour. The hours do say it: `VOYAGES` maps 4, 6, 8, 12 and 16 hours to green, blue, purple,
+orange and red. Never press the voyage button "Tang toc", which spends.
 
 The reader drops accented letters ("Xac nhn"), so compare with `matching` and `holds`, never with `==`. A new
 switch also needs its texts in `ui/messages`, its name in `ERRANDS` of `ui/src/lib/bridge.ts` and in the default of
