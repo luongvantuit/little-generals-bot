@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from little_generals import emulators, host, season, worker
+from little_generals import emulators, engine, host, season, worker
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 
@@ -38,6 +38,7 @@ class ProfileState:
 @dataclass(frozen=True)
 class Status:
     version: str
+    engine: str
     running: bool
     automatic: list[str]
     openings: list[Opening]
@@ -85,6 +86,7 @@ class Control:
         coming = [season.upcoming(now, (chapter,), 1)[0] for chapter in CHAPTERS]
         return Status(
             version=VERSION,
+            engine=engine.installed(),
             running=self.running(),
             automatic=self.automatic(),
             openings=[Opening(chapter, at.isoformat()) for at, chapter in coming],

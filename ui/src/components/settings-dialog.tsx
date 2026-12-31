@@ -72,6 +72,7 @@ export function SettingsDialog({ state, problem, onSave, onMove }: Props) {
           <DialogTitle>{t("settings")}</DialogTitle>
           <DialogDescription>
             {t("version", { version: state.version })}
+            {state.engine && `, ${t("engine", { engine: state.engine })}`}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-5">

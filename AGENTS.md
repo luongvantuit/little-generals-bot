@@ -1,0 +1,42 @@
+# For maintainers and agents
+
+`README.md` says what the bot does and how to build it. This file holds what the code does not show.
+
+## Rules
+
+- No comments or docstrings. Code and docs are in English. Text for the player lives in `ui/src/i18n/messages.ts`, in
+  English and Vietnamese.
+- The code runs on Windows, macOS and Linux.
+- The bot only taps. Do not add code that changes the game, reads its memory or touches its network traffic. It must
+  not buy, press reset or change the line-up.
+- Files in `ui/src/components/ui` come from the shadcn command line. Wrap them, do not edit them.
+
+## Speed
+
+- `little_generals/pace.py` holds the slowdown. It applies to the fights only and must stay at 10% or more here. A test
+  measures it.
+- Logging in and walking to the stage page run at full speed.
+- Do not add anything to this repository that makes the fights faster than the slowdown allows.
+
+## Engines
+
+`little_generals/engine.py` looks for an installed Python package with an entry point in the group
+`little_generals.engine`. The entry point is called with the `Climber` and returns an object with the same `device`,
+`sight`, `log_in()` and `climb(until, fight, max_fights, mode)`. Without such a package, or when it fails to start, the
+built-in `Climber` plays. Changing those four names, `Result` or its `ended` values breaks the engines.
+
+| `ended` | Meaning |
+| --- | --- |
+| `finished` | nothing is left to fight |
+| `locked` | the stage page is there but the fight does not start |
+| `ready` | the stage page is there and `fight` was false |
+| `limit` | `max_fights` was reached |
+| `time is up` | `until` passed |
+| `lost` | the screen stayed unknown; the worker restarts the game |
+
+Packaged builds find no engines, so the files on the Releases page always use the built-in one.
+
+## Checks
+
+Run the commands under "Work on it" in `README.md`. A push to `main` runs the same checks in CI. A commit that gets a
+release tag must not have `[skip ci]` in its message.

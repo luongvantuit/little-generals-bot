@@ -17,6 +17,7 @@ export type State = {
   hero_at: string
   settings: Settings
   profiles: Record<Mode, { name: string; learned: string[]; missing: string[] }>
+  engine: string
   data_folder: string
   data_folder_lost: string
   log: string[]

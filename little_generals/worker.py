@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from datetime import time as clock
 from logging.handlers import RotatingFileHandler
 
-from little_generals import host, season
+from little_generals import engine, host, season
 from little_generals.climb import Climber, Result
 from little_generals.device import Device, DeviceError
 from little_generals.profile import Profile
@@ -56,7 +56,7 @@ def open_climber(device: Device, mode: str = "sea") -> Climber:
     profile = Profile(data_dir() / "profiles" / f"{name}.npz", device.look().height)
     missing = profile.missing(mode)
     log.info("profile %s: %s", name, f"still to learn {', '.join(missing)}" if missing else "complete")
-    return Climber(device, Sight(profile))
+    return engine.choose(Climber(device, Sight(profile)))
 
 
 def seconds_until(moment: datetime) -> float:
@@ -140,6 +140,7 @@ def scheduled_sea(climber: Climber) -> None:
     wait_at_login(climber, opening)
     log.info("logging in")
     began = time.monotonic()
+    climber.log_in()
     report(climber, fight(climber, opening, datetime.combine(date.today(), STOPS_AT)), began)
     read_season(climber)
 

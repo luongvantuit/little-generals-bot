@@ -16,8 +16,13 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.14", "pyinstaller>=6.16"]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.9"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "little_generals"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

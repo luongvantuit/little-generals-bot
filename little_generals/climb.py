@@ -39,6 +39,10 @@ class Climber:
         self.clock = clock
         self.sleep = sleep
 
+    def log_in(self) -> None:
+        if self.sight.settled("login"):
+            self.device.tap(*self.sight.target("login"))
+
     def climb(self, until: float, fight: bool = True, max_fights: int = 0, mode: str = "sea") -> Result:
         result = Result()
         gate, self.sight.mode = GATES[mode], mode

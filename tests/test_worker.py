@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from little_generals import host, season, worker
+from little_generals import engine, host, season, worker
 from little_generals.climb import Result
 from little_generals.settings import Settings
 
@@ -114,3 +114,21 @@ def test_the_launch_agent_keeps_the_mac_awake():
         {"Hour": 9, "Minute": 55},
     ]
     assert content["ProgramArguments"][-2:] == ["bot", "scheduled"]
+
+
+class FakePoint:
+    name = "special"
+
+    def __init__(self, load):
+        self.load = load
+
+
+def test_an_installed_engine_takes_over_and_a_broken_one_does_not(monkeypatch):
+    points = [FakePoint(lambda: lambda climber: ("special", climber))]
+    monkeypatch.setattr(engine, "entry_points", lambda group: points)
+    assert engine.installed() == "special"
+    assert engine.choose("built in") == ("special", "built in")
+    points[:] = [FakePoint(lambda: 1 / 0)]
+    assert engine.choose("built in") == "built in"
+    points.clear()
+    assert (engine.installed(), engine.choose("built in")) == ("", "built in")
