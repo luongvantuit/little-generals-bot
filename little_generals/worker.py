@@ -147,13 +147,15 @@ def read_season(climber: Climber) -> None:
 
 def run_daily(climber: Climber) -> None:
     sight = climber.sight
-    runner = daily.Runner(climber.device, lambda frame: sight.reader.read(frame.large))
-    outcome = runner.run(Settings.load().errands, time.monotonic() + DAILY_LIMIT)
+    settings = Settings.load()
+    runner = daily.Runner(climber.device, lambda frame: sight.reader.read(frame.large), turns=settings.turns)
+    outcome = runner.run(settings.errands, time.monotonic() + DAILY_LIMIT)
     titles = {name: Message(title) for name, title in daily.TITLES.items()}
     said = Message(
         "log.daily_result",
         {
             "points": outcome.points,
+            "spent": outcome.spent,
             "done": [titles[name] for name in outcome.done] or "-",
             "skipped": [titles[name] for name in outcome.skipped] or "-",
         },

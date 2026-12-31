@@ -89,7 +89,8 @@
     "errand_started": "Doing: {errand}",
     "errand_costs": "{errand}: no free turn left, skipped",
     "chest_taken": "100 points reached, chest taken",
-    "daily_result": "{points}/100 points. Done: {done}. Skipped: {skipped}"
+    "daily_result": "{points}/100 points, {spent} Bao Ngoc spent. Done: {done}. Skipped: {skipped}",
+    "spent": "{errand}: spent {price} Bao Ngoc"
   },
   "ended": {
     "finished": "Finished",
@@ -168,16 +169,16 @@
     "detect": "Find devices"
   },
   "daily": {
-    "rule": "Free turns only. What costs Bao Ngoc or cannot be done yet is skipped.",
+    "rule": "Free turns go first. Bao Ngoc is spent only when you choose more turns.",
     "friends": "Swap gifts with friends",
     "friendsNeeds": "Level 14, with friends",
-    "donate": "Guild donation twice",
+    "donate": "Guild donation",
     "donateNeeds": "In a guild",
     "recruit": "Recruit once",
     "recruitNeeds": "Free recruit not used yet",
-    "dungeon": "Daily dungeon sweep 3 times",
-    "dungeonNeeds": "Level 13, a floor already cleared",
-    "goal": "{chosen} of {all} chores on",
+    "dungeon": "Dungeon sweeps",
+    "dungeonNeeds": "Level 13, 2 dungeons",
+    "goal": "{chosen} of {all} chores on, at most {cost, number} Bao Ngoc",
     "start": "Do them now",
     "mail": "Collect the mail",
     "mailNeeds": "Level 10",
@@ -185,17 +186,24 @@
     "signNeeds": "Level 6",
     "idle": "Collect idle income",
     "idleNeeds": "Always",
-    "voyage": "Voyage: collect, then send 3",
-    "voyageNeeds": "Level 12, with voyage energy",
+    "voyage": "Voyages",
+    "voyageNeeds": "Level 12, with energy",
     "tower": "Trial Tower daily reward",
     "towerNeeds": "Passed floor 10",
     "likes": "Like 3 players on the ranking",
     "likesNeeds": "Level 11",
-    "inn": "Free Chieu Tai at the inn",
-    "innNeeds": "Level 36, free turn left",
+    "inn": "Chieu Tai at the inn",
+    "innNeeds": "Level 36",
     "collect": "Task rewards, 100-point chest",
     "collectNeeds": "Level 10",
-    "everything": "All"
+    "everything": "All",
+    "quick": "Quick battle",
+    "quickNeeds": "Quick battle unlocked",
+    "turns": "{count, plural, one {# turn} other {# turns}}",
+    "turnsOf": "Turns: {name}",
+    "free": "{count, plural, one {# turn} other {# turns}}, free",
+    "paid": "{count} turns, {cost, number} Bao Ngoc",
+    "costs": "Costs up to {cost, number} Bao Ngoc"
   },
   "errand": {
     "friends": "Friend gifts",
@@ -209,6 +217,7 @@
     "tower": "Trial Tower reward",
     "likes": "Likes",
     "inn": "Inn Chieu Tai",
-    "collect": "Task rewards"
+    "collect": "Task rewards",
+    "quick": "Quick battle"
   }
 }

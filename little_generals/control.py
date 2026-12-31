@@ -10,6 +10,7 @@ from little_generals import daily, emulators, engine, host, platform_tools, seas
 from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
+from little_generals.turns import TURNS, Turns, settled
 
 VERSION = "0.3.0"
 CHAPTERS = (1, 2, 3, 4)
@@ -48,6 +49,7 @@ class Status:
     openings: list[Opening]
     hero_at: str
     settings: dict
+    turns: dict[str, Turns]
     profiles: dict[str, ProfileState]
     data_folder: str
     data_folder_lost: str
@@ -119,6 +121,7 @@ class Control:
             openings=[Opening(chapter, at.isoformat()) for at, chapter in coming],
             hero_at=season.next_hero(now).isoformat(),
             settings=asdict(settings),
+            turns=TURNS,
             profiles={mode: self.profile(mode) for mode in MODES},
             data_folder=str(data_dir()),
             data_folder_lost=str(chosen) if chosen and not chosen.is_dir() else "",
@@ -165,6 +168,7 @@ class Control:
         settings = Settings(**stored)
         settings.chapters = tuple(sorted({int(chapter) for chapter in settings.chapters} & set(CHAPTERS)))
         settings.errands = tuple(name for name in daily.NAMES if name in settings.errands)
+        settings.turns = settled(settings.turns)
         settings.save()
 
     def set_auto(self, mode: str, enabled: bool) -> None:

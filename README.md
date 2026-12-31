@@ -77,11 +77,22 @@ does it when the account can, and otherwise goes on to the next one. The log end
 | Where | Chores |
 | --- | --- |
 | Menu | mail, daily sign-in |
-| City and battle page | idle income, voyages, Trial Tower daily reward, three likes on the ranking, free Chieu Tai at the inn |
-| Daily page | friend gifts, guild donation, free recruit, daily dungeon sweep, task rewards and the 100-point chest |
+| City and battle page | idle income, voyages, quick battle, Trial Tower daily reward, three likes on the ranking, Chieu Tai at the inn |
+| Daily page | friend gifts, guild donation, free recruit, dungeon sweeps, task rewards and the 100-point chest |
 
-It uses free turns only and answers Cancel when the game asks to spend. Voyages use voyage energy. It works in the
-Vietnamese version of the game, and does not start by itself yet.
+Five chores let you choose how many turns to take. Free turns go first, and the window shows what the rest costs:
+
+| Chore | Bao Ngoc for each turn |
+| --- | --- |
+| Guild donation | 0, 0, 20, 40, 60 |
+| Quick battle | 0, 50, 100, 200, 300 |
+| Chieu Tai at the inn | 0, 50, 100, 150, 200 |
+| Dungeon sweeps, for each of 2 dungeons | 0, 0, 20, 30, 50, 100 |
+| Voyages | voyage energy only |
+
+Nothing is spent unless you choose more than the free turns. The bot reads the price on the screen first and does not pay
+one that is higher than you chose. The game sells the remaining dungeon sweeps all at once, so the bot buys them only when
+the whole price fits. It works in the Vietnamese version of the game, and does not start by itself yet.
 
 ## Use a real phone
 

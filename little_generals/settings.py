@@ -2,10 +2,11 @@ import json
 import os
 import shutil
 import sys
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from little_generals.messages import Problem
+from little_generals.turns import settled
 
 NAME = "little-generals-bot"
 LOCATION = "location.json"
@@ -78,6 +79,7 @@ class Settings:
         "sign",
         "idle",
         "voyage",
+        "quick",
         "tower",
         "likes",
         "inn",
@@ -87,6 +89,7 @@ class Settings:
         "dungeon",
         "collect",
     )
+    turns: dict[str, int] = field(default_factory=lambda: settled({}))
     language: str = ""
     adb: str = ""
     serial: str = ""
@@ -100,10 +103,11 @@ class Settings:
             stored = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return cls()
-        known = {field.name for field in fields(cls)}
+        known = {known.name for known in fields(cls)}
         settings = cls(**{key: value for key, value in stored.items() if key in known})
         settings.chapters = tuple(settings.chapters)
         settings.errands = tuple(settings.errands)
+        settings.turns = settled(settings.turns)
         return settings
 
     def save(self) -> None:

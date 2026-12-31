@@ -33,6 +33,7 @@ import {
   type State,
   ERRANDS,
 } from "@/lib/bridge"
+import { costOfAll } from "@/lib/turns"
 
 const WAITS = ["start", "stop", "automatic", "move", "adb", "wireless"]
 const STARTS = { sea: "07:50", hero: "09:55", daily: undefined }
@@ -70,6 +71,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
       note: t("daily.goal", {
         chosen: state.settings.errands.length,
         all: ERRANDS.length,
+        cost: costOfAll(state),
       }),
       action: t("daily.start"),
     },
@@ -202,7 +204,10 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
             <ErrandList
               chosen={state.settings.errands}
               disabled={state.running}
+              turns={state.turns}
+              counts={state.settings.turns}
               onChoose={(errands) => save({ errands })}
+              onCount={(turns) => save({ turns })}
             />
           )}
           <Activity entries={entries} />

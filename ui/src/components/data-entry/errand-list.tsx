@@ -2,21 +2,34 @@ import { useTranslations } from "use-intl"
 
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { ERRANDS, type Errand } from "@/lib/bridge"
+import { TurnsSelect } from "@/components/data-entry/turns-select"
+import { ERRANDS, type Counted, type Errand, type Turns } from "@/lib/bridge"
+import { costOf, isCounted } from "@/lib/turns"
 
 type Props = {
   chosen: Errand[]
   disabled: boolean
+  turns: Record<Counted, Turns>
+  counts: Record<Counted, number>
   onChoose: (errands: Errand[]) => void
+  onCount: (counts: Record<Counted, number>) => void
 }
 
-function ErrandList({ chosen, disabled, onChoose }: Props) {
+function ErrandList({
+  chosen,
+  disabled,
+  turns,
+  counts,
+  onChoose,
+  onCount,
+}: Props) {
   const t = useTranslations("daily")
   const texts = {
     mail: { title: t("mail"), needs: t("mailNeeds") },
     sign: { title: t("sign"), needs: t("signNeeds") },
     idle: { title: t("idle"), needs: t("idleNeeds") },
     voyage: { title: t("voyage"), needs: t("voyageNeeds") },
+    quick: { title: t("quick"), needs: t("quickNeeds") },
     tower: { title: t("tower"), needs: t("towerNeeds") },
     likes: { title: t("likes"), needs: t("likesNeeds") },
     inn: { title: t("inn"), needs: t("innNeeds") },
@@ -27,8 +40,14 @@ function ErrandList({ chosen, disabled, onChoose }: Props) {
     collect: { title: t("collect"), needs: t("collectNeeds") },
   }
 
+  const costs = (errand: Errand) =>
+    isCounted(errand, turns) ? costOf(turns[errand], counts[errand]) : 0
+
   return (
-    <div data-slot="errand-list" className="border-b px-6 py-3">
+    <div
+      data-slot="errand-list"
+      className="max-h-[60vh] shrink-0 overflow-y-auto border-b px-6 py-3"
+    >
       <div className="flex items-center gap-4 pb-1">
         <p className="flex-1 text-sm text-muted-foreground">{t("rule")}</p>
         <Label htmlFor="errand-all">{t("everything")}</Label>
@@ -48,9 +67,20 @@ function ErrandList({ chosen, disabled, onChoose }: Props) {
             >
               {texts[errand].title}
               <span className="text-xs font-normal text-muted-foreground">
-                {texts[errand].needs}
+                {costs(errand)
+                  ? t("costs", { cost: costs(errand) })
+                  : texts[errand].needs}
               </span>
             </Label>
+            {isCounted(errand, turns) && (
+              <TurnsSelect
+                label={texts[errand].title}
+                turns={turns[errand]}
+                count={counts[errand]}
+                disabled={disabled || !chosen.includes(errand)}
+                onCount={(count) => onCount({ ...counts, [errand]: count })}
+              />
+            )}
             <Switch
               id={`errand-${errand}`}
               checked={chosen.includes(errand)}

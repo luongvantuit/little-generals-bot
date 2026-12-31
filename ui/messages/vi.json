@@ -89,7 +89,8 @@
     "errand_started": "Đang làm: {errand}",
     "errand_costs": "{errand}: hết lượt miễn phí, bỏ qua",
     "chest_taken": "Đủ 100 điểm, đã nhận rương",
-    "daily_result": "{points}/100 điểm. Xong: {done}. Bỏ qua: {skipped}"
+    "daily_result": "{points}/100 điểm, đã tiêu {spent} Bảo Ngọc. Xong: {done}. Bỏ qua: {skipped}",
+    "spent": "{errand}: đã dùng {price} Bảo Ngọc"
   },
   "ended": {
     "finished": "Xong",
@@ -168,16 +169,16 @@
     "detect": "Dò thiết bị"
   },
   "daily": {
-    "rule": "Chỉ dùng lượt miễn phí. Việc tốn Bảo Ngọc hoặc chưa đủ điều kiện thì bỏ qua.",
+    "rule": "Lượt miễn phí dùng trước. Chỉ tốn Bảo Ngọc khi bạn chọn thêm lượt.",
     "friends": "Nhận/Gửi quà bạn bè",
     "friendsNeeds": "Cấp 14, có bạn bè",
-    "donate": "Cúng Tế Bang 2 lần",
+    "donate": "Cúng Tế Bang",
     "donateNeeds": "Đã vào Bang",
     "recruit": "Chiêu mộ 1 lần",
     "recruitNeeds": "Còn lượt miễn phí",
-    "dungeon": "Quét Phó Bản Ngày 3 lần",
-    "dungeonNeeds": "Cấp 13, đã qua ít nhất 1 tầng",
-    "goal": "Đang bật {chosen}/{all} việc",
+    "dungeon": "Quét Phó Bản Ngày",
+    "dungeonNeeds": "Cấp 13, 2 phó bản",
+    "goal": "Đang bật {chosen}/{all} việc, tốn tối đa {cost, number} Bảo Ngọc",
     "start": "Làm ngay",
     "mail": "Nhận hết thư",
     "mailNeeds": "Cấp 10",
@@ -185,17 +186,24 @@
     "signNeeds": "Cấp 6",
     "idle": "Nhận thu hoạch treo máy",
     "idleNeeds": "Lúc nào cũng được",
-    "voyage": "Viễn Chinh: nhận quà, phái 3 lượt",
-    "voyageNeeds": "Cấp 12, còn sức Viễn Chinh",
+    "voyage": "Phái Viễn Chinh",
+    "voyageNeeds": "Cấp 12, còn sức",
     "tower": "Thưởng ngày Tháp Thí Luyện",
     "towerNeeds": "Đã qua tầng 10",
     "likes": "Thích 3 người trên BXH",
     "likesNeeds": "Cấp 11",
-    "inn": "Chiêu Tài miễn phí ở Quán Trọ",
-    "innNeeds": "Cấp 36, còn lượt miễn phí",
+    "inn": "Chiêu Tài ở Quán Trọ",
+    "innNeeds": "Cấp 36",
     "collect": "Thưởng nhiệm vụ, rương 100 điểm",
     "collectNeeds": "Cấp 10",
-    "everything": "Tất cả"
+    "everything": "Tất cả",
+    "quick": "Tác chiến nhanh",
+    "quickNeeds": "Đã mở Tác chiến nhanh",
+    "turns": "{count} lượt",
+    "turnsOf": "Số lượt: {name}",
+    "free": "{count} lượt, miễn phí",
+    "paid": "{count} lượt, {cost, number} Bảo Ngọc",
+    "costs": "Tốn tối đa {cost, number} Bảo Ngọc"
   },
   "errand": {
     "friends": "Quà bạn bè",
@@ -209,6 +217,7 @@
     "tower": "Thưởng Tháp Thí Luyện",
     "likes": "Thích trên BXH",
     "inn": "Chiêu Tài",
-    "collect": "Thưởng nhiệm vụ"
+    "collect": "Thưởng nhiệm vụ",
+    "quick": "Tác chiến nhanh"
   }
 }

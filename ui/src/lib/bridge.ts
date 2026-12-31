@@ -5,6 +5,7 @@ export const ERRANDS = [
   "sign",
   "idle",
   "voyage",
+  "quick",
   "tower",
   "likes",
   "inn",
@@ -17,9 +18,14 @@ export const ERRANDS = [
 
 export type Errand = (typeof ERRANDS)[number]
 
+export type Counted = "voyage" | "quick" | "inn" | "donate" | "dungeon"
+
+export type Turns = { prices: number[]; least: number; places: number }
+
 export type Settings = {
   chapters: number[]
   errands: Errand[]
+  turns: Record<Counted, number>
   adb: string
   serial: string
   instance: string
@@ -40,6 +46,7 @@ export type State = {
   openings: { chapter: number; at: string }[]
   hero_at: string
   settings: Settings
+  turns: Record<Counted, Turns>
   profiles: Record<Mode, { name: string; learned: string[]; missing: string[] }>
   engine: string
   installed: boolean

@@ -1,4 +1,5 @@
 import ast
+import re
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from little_generals.settings import Settings
 from little_generals.worker import ENDINGS
 
 SOURCES = Path(messages.__file__).parent.glob("*.py")
+ANY_PLACE = re.compile(r"\{(\w+)[,}]")
 SPEAKERS = ("Message", "Problem", "HostError", "DeviceError", "ControlError")
 WAITING = Message("log.profile_missing", {"name": "x", "buttons": [Message("button.next"), Message("button.stage")]})
 
@@ -37,7 +39,7 @@ def test_both_languages_say_the_same_things():
     english, vietnamese = catalogue("en"), catalogue("vi")
     assert english.keys() == vietnamese.keys()
     for code, text in english.items():
-        assert set(PLACE.findall(text)) == set(PLACE.findall(vietnamese[code])), code
+        assert set(ANY_PLACE.findall(text)) == set(ANY_PLACE.findall(vietnamese[code])), code
 
 
 def test_everything_the_bot_says_is_in_the_catalogue():

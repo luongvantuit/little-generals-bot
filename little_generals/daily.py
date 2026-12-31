@@ -6,6 +6,7 @@ from difflib import SequenceMatcher
 
 from little_generals.layout import BACK, BLANK, Word, from_bottom, likeness, plain
 from little_generals.messages import Message
+from little_generals.turns import TURNS, settled
 
 GOAL = 100
 SETTLE = 1.0
@@ -14,10 +15,11 @@ LOST_AFTER = 90.0
 TRIES = 2
 ALIKE = 0.8
 ROW = 90
+SWEEP = "Càn quét nhanh"
+AT_ONCE = ("donate", "quick")
 SCROLLS = 6
 LINE_GAP = 14
 CORNER = 160
-VOYAGE_CLAIM = 2
 MIDDLE = 360
 WAIT = 10.0
 BRIEF = 3.0
@@ -39,27 +41,18 @@ class Errand:
     wanted: str
     title: str
     steps: tuple[Step, ...]
-    turns: str = ""
-    free: int = 0
     places: tuple[Step, ...] = ()
 
 
 ERRANDS = (
     Errand("friends", "Tặng hảo hữu Điểm Tình Bạn", "errand.friends", (Step("Nhận/Gửi nhanh"),)),
-    Errand(
-        "donate",
-        "Cúng Tế Bang",
-        "errand.donate",
-        (Step("Cúng tế", most=2),),
-        turns="Số lần còn lại hôm nay",
-        free=2,
-    ),
+    Errand("donate", "Cúng Tế Bang", "errand.donate", ()),
     Errand("recruit", "Chiêu mộ 1 lần", "errand.recruit", (Step("Miễn phí"),)),
     Errand(
         "dungeon",
         "Tham dự PB Ngày",
         "errand.dungeon",
-        (Step("Càn quét nhanh"),),
+        (Step(SWEEP),),
         places=(Step("Phó Bản Vàng"), Step("Phó Bản EXP")),
     ),
 )
@@ -82,6 +75,7 @@ class Chore:
     title: str
     start: str
     taps: tuple[Tap, ...]
+    again: tuple[Tap, ...] = ()
 
 
 MENU = (655, 1213)
@@ -95,13 +89,10 @@ CHORES = (
         "voyage",
         "errand.voyage",
         "city",
-        (
-            Tap(bottom=MARCH),
-            Tap("Viễn Chinh"),
-            Tap("Nhận nhanh"),
-            *(Tap("Phái"), Tap("Phái nhanh", when="Chỉ định Tướng"), Tap("Phái", when="Chỉ định Tướng")) * 3,
-        ),
+        (Tap(bottom=MARCH), Tap("Viễn Chinh"), Tap("Nhận nhanh")),
+        again=(Tap("Phái"), Tap("Phái nhanh", when="Chỉ định Tướng"), Tap("Phái", when="Chỉ định Tướng")),
     ),
+    Chore("quick", "errand.quick", "city", (Tap(bottom=MARCH), Tap(bottom=CHEST), Tap("Tác chiến nhanh"))),
     Chore(
         "tower",
         "errand.tower",
@@ -120,12 +111,7 @@ CHORES = (
             Tap(top=(90, 293), when="Lượt thích hôm nay"),
         ),
     ),
-    Chore(
-        "inn",
-        "errand.inn",
-        "city",
-        (Tap("Quán Trọ"), Tap("Chiêu Tài"), Tap("Chiêu Tài", when="Miễn phí")),
-    ),
+    Chore("inn", "errand.inn", "city", (Tap("Quán Trọ"), Tap("Chiêu Tài"))),
 )
 COLLECT = "collect"
 NAMES = (*(chore.name for chore in CHORES), *(errand.name for errand in ERRANDS), COLLECT)
@@ -141,6 +127,7 @@ class Row:
 @dataclass
 class Outcome:
     points: int = 0
+    spent: int = 0
     done: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
 
@@ -217,15 +204,89 @@ def asks_to_spend(words: list[Word]) -> bool:
     return bool(matching(words, "Hủy")) and any(seen(words, sign) for sign in SPENDING)
 
 
-def turns_used(words: list[Word], errand: Errand) -> int | None:
+@dataclass(frozen=True)
+class Offer:
+    index: int
+    left: int
+    button: Word
+
+
+def numbers(words: list[Word]) -> set[int]:
+    return {int(number) for word in words for number in re.findall(r"\d+", word.text)}
+
+
+def left_of(words: list[Word], line: str) -> tuple[Word, list[int]] | None:
     for word in words:
-        if errand.turns and holds(word.text, errand.turns) and (count := COUNT.search(word.text)):
-            return int(count[2]) - int(count[1])
+        if holds(word.text, line) and (found := re.findall(r"\d+", word.text)):
+            return word, [int(number) for number in found]
     return None
 
 
+def lowest(words: list[Word], text: str, below: int) -> Word | None:
+    found = [word for word in matching(words, text) if word.box[1] > below]
+    return max(found, key=lambda word: word.box[1], default=None)
+
+
+def donate_offer(words: list[Word]) -> Offer | None:
+    line = left_of(words, "Số lần cúng tế hôm nay còn")
+    if not line or len(line[1]) < 2:
+        return None
+    word, (left, total, *_) = line
+    button = lowest(words, "Cúng tế", word.box[3])
+    index = total - left
+    prices = TURNS["donate"].prices
+    if not button or index < 0:
+        return None
+    if index >= len(prices):
+        return Offer(index, left, button)
+    between = [other for other in words if word.box[3] <= centre(other)[1] < button.box[1]]
+    if prices[index] and prices[index] not in numbers(between):
+        return None
+    return Offer(index, left, button)
+
+
+def donate_door(words: list[Word]) -> Word | None:
+    if seen(words, "Số lượng") or seen(words, "Số lần cúng tế hôm nay còn"):
+        return None
+    return lowest(words, "Cúng tế", 0) if seen(words, "miễn phí cúng tế") else None
+
+
+def quick_offer(words: list[Word]) -> Offer | None:
+    line = left_of(words, "Số lần còn lại hôm nay")
+    if not line:
+        return None
+    word, (left, *_) = line
+    if button := lowest(words, "Tác chiến nhanh", word.box[3]):
+        return Offer(0, left, button)
+    for other in words:
+        price = re.fullmatch(r"\D{0,2}(\d+)\D{0,2}", other.text.strip())
+        near = 0 <= centre(other)[1] - word.box[3] < ROW and abs(centre(other)[0] - centre(word)[0]) < CORNER
+        if near and price and int(price[1]) in TURNS["quick"].prices[1:]:
+            return Offer(TURNS["quick"].prices.index(int(price[1])), left, other)
+    return None
+
+
+def inn_offer(words: list[Word]) -> Offer | None:
+    titles = [word for word in matching(words, "Chiêu Tài") if abs(centre(word)[0] - MIDDLE) < CORNER]
+    paid = len(TURNS["inn"].prices) - 1
+    if free := next(iter(matching(words, "Miễn phí")), None):
+        button = max(titles, key=lambda word: word.box[1], default=None)
+        return Offer(0, paid + 1, button) if button and button.box[1] > free.box[1] else None
+    line = left_of(words, "Số lần còn")
+    if not line or not titles or line[1][0] < 1:
+        return None
+    left = line[1][0]
+    button = max(titles, key=lambda word: word.box[1])
+    return Offer(paid - left + 1, left, button) if button.box[1] > line[0].box[1] else None
+
+
+OFFERS = {"donate": donate_offer, "quick": quick_offer, "inn": inn_offer}
+
+
 class Runner:
-    def __init__(self, device, read, clock=time.monotonic, sleep=time.sleep) -> None:
+    def __init__(self, device, read, clock=time.monotonic, sleep=time.sleep, turns: dict | None = None) -> None:
+        self.turns = settled(turns or {})
+        self.outcome = Outcome()
         self.device = device
         self.read = read
         self.clock = clock
@@ -233,7 +294,7 @@ class Runner:
         self.height = 0
 
     def run(self, chosen: tuple[str, ...], until: float) -> Outcome:
-        outcome = Outcome()
+        outcome = self.outcome
         for chore in CHORES:
             if chore.name in chosen and self.clock() < until:
                 log.info(Message("log.errand_started", {"errand": Message(chore.title)}))
@@ -287,7 +348,8 @@ class Runner:
             return False
         if chore.start == "city":
             self._tap_at(from_bottom(BACK, self.height))
-        for index, tap in enumerate(chore.taps):
+        taps = (*chore.taps, *chore.again * self.turns.get(chore.name, 0))
+        for index, tap in enumerate(taps):
             search = chore.start == "city" and index == 0 and bool(tap.text)
             for _ in range(tap.times):
                 pressed = self._press(tap, search)
@@ -295,15 +357,61 @@ class Runner:
                     log.info(Message("log.errand_costs", {"errand": Message(chore.title)}))
                     return False
                 if not pressed and not tap.optional:
-                    return self._enough(chore, index)
+                    return bool(chore.again) and index >= len(chore.taps)
+        if chore.name in OFFERS:
+            return self._buy(chore.name, chore.title) > 0
         words = self._look()
         if asks_to_spend(words):
             self._refuse(words)
             return False
         return True
 
-    def _enough(self, chore: Chore, index: int) -> bool:
-        return chore.name == "voyage" and index > VOYAGE_CLAIM
+    def _buy(self, name: str, title: str) -> int:
+        prices, most = TURNS[name].prices, self.turns[name]
+        bought, last = 0, None
+        opened = False
+        limit = self.clock() + PATIENCE
+        while self.clock() < limit:
+            words = self._look()
+            if asks_to_spend(words):
+                if last is None or not self._accept(words, title, prices[last.index]):
+                    self._refuse(words)
+                    return bought
+                continue
+            offer = OFFERS[name](words)
+            if offer and (last is None or offer.left < last.left):
+                if last is not None:
+                    bought += 1
+                if offer.index >= most:
+                    return bought
+                price, last = prices[offer.index], offer
+                opened = False
+                limit = self.clock() + PATIENCE
+                self._tap(offer.button)
+                if price and name in AT_ONCE:
+                    self._note(title, price)
+            elif offer is None and seen(words, "Nhấn vào chỗ trống"):
+                self._tap_at(from_bottom(BLANK, self.height))
+            elif name == "donate" and not opened and (button := donate_door(words)):
+                opened = True
+                self._tap(button)
+            else:
+                self.sleep(SETTLE)
+        return bought
+
+    def _accept(self, words: list[Word], title: str, most: int) -> bool:
+        asked = [word for word in words if any(holds(word.text, sign) for sign in SPENDING)]
+        button = lowest(words, "Xác nhận", 0)
+        price = max(numbers(asked), default=0)
+        if not button or not 0 < price <= most:
+            return False
+        self._tap(button)
+        self._note(title, price)
+        return True
+
+    def _note(self, title: str, price: int) -> None:
+        self.outcome.spent += price
+        log.info(Message("log.spent", {"errand": Message(title), "price": price}))
 
     def _press(self, tap: Tap, search: bool) -> bool | None:
         limit = self.clock() + (BRIEF if tap.optional else WAIT)
@@ -393,19 +501,29 @@ class Runner:
                 return
 
     def _do(self, errand: Errand, attempt: int) -> None:
+        if errand.name in OFFERS:
+            self._buy(errand.name, errand.title)
+            return
+        extra = 0
+        if errand.name in TURNS:
+            extra = TURNS[errand.name].cost(self.turns[errand.name])
         steps = (*errand.steps, *errand.places[attempt - 1 : attempt])
         pressed = dict.fromkeys(steps, 0)
+        finished = False
         limit = self.clock() + PATIENCE
         while self.clock() < limit:
             words = self._look()
             if asks_to_spend(words):
-                log.info(Message("log.errand_costs", {"errand": Message(errand.title)}))
-                self._refuse(words)
+                if not extra or not self._accept(words, errand.title, extra):
+                    log.info(Message("log.errand_costs", {"errand": Message(errand.title)}))
+                    self._refuse(words)
                 return
-            used = turns_used(words, errand)
-            if used is not None and used >= errand.free:
+            if seen(words, "Hiện có ải cao hơn") and (button := lowest(words, "Xác nhận", 0)):
+                self._tap(button)
+                continue
+            if finished:
                 return
-            step, button = self._next(errand, words, pressed, used is not None)
+            step, button = self._next(words, pressed, 1 if extra else 0)
             if button is None:
                 if any(pressed.values()) and on_list(words):
                     return
@@ -414,18 +532,11 @@ class Runner:
             pressed[step] += 1
             limit = self.clock() + PATIENCE
             self._tap(button)
-            if all(pressed[step] >= step.most for step in steps):
-                return
+            finished = not extra and all(pressed[step] >= step.most for step in steps)
 
-    def _next(self, errand: Errand, words: list[Word], pressed: dict[Step, int], asked: bool):
-        if errand.turns and any(pressed.values()) and not asked:
-            return None, None
+    def _next(self, words: list[Word], pressed: dict[Step, int], more: int):
         for step in pressed:
-            buttons = [] if pressed[step] >= step.most else matching(words, step.text)
-            if asked:
-                line = next(word for word in words if holds(word.text, errand.turns))
-                buttons = [button for button in buttons if button.box[1] > line.box[1]]
-            if buttons:
-                pick = min if asked else max
-                return step, pick(buttons, key=lambda word: word.box[1])
+            most = step.most + (more if step.text == SWEEP else 0)
+            if pressed[step] < most and (button := lowest(words, step.text, 0)):
+                return step, button
         return None, None
