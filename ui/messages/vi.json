@@ -18,11 +18,13 @@
     "seconds": "giây"
   },
   "emulator": {
-    "title": "Giả lập",
-    "detect": "Dò giả lập",
+    "title": "Thiết bị",
+    "detect": "Dò thiết bị",
     "automatic": "Tự động",
     "noGame": "Chưa cài game",
-    "buttonsLearned": "Nút đã học"
+    "buttonsLearned": "Nút đã học",
+    "notAllowed": "Chưa cho phép",
+    "goWireless": "Chuyển sang wifi"
   },
   "run": {
     "fight": "Đánh ngay",
@@ -115,10 +117,10 @@
     "game_missing": "Giả lập này chưa cài game",
     "game_not_opened": "Game không mở được",
     "no_screenshot": "Không chụp được màn hình game từ giả lập",
-    "several_emulators": "Nhiều giả lập có cài game; hãy chọn một ở ô Giả lập: {serials}",
-    "no_emulator": "Không thấy giả lập nào đang mở có cài game; hãy mở nó và bật adb",
+    "several_emulators": "Nhiều giả lập có cài game; hãy chọn một ở ô Thiết bị: {serials}",
+    "no_emulator": "Không thấy giả lập nào đang mở có cài game; hãy mở nó và bật adb, hoặc chọn điện thoại ở ô Thiết bị",
     "chosen_adb_missing": "Không thấy chương trình adb ở {path}",
-    "adb_missing": "Không thấy adb; hãy cài giả lập hoặc chọn adb trong Cài đặt",
+    "adb_missing": "Không thấy adb; hãy bấm Cài adb, hoặc chọn adb trong Cài đặt",
     "several_instances": "Có nhiều máy ảo BlueStacks; hãy chọn một trong Cài đặt: {names}",
     "bluestacks_missing": "Không thấy BlueStacks ở {path}",
     "open_by_hand": "Hãy tự mở giả lập; bot không mở được trên hệ điều hành này",
@@ -135,6 +137,29 @@
     "not_moved": "Chưa chuyển được dữ liệu: {reason}",
     "folder_inside": "Hãy chọn thư mục nằm ngoài thư mục dữ liệu hiện tại",
     "folder_missing": "Không có thư mục {folder}",
-    "not_installed": "Bản này không cài qua bộ cài; hãy tự xóa thư mục của nó"
+    "not_installed": "Bản này không cài qua bộ cài; hãy tự xóa thư mục của nó",
+    "adb_not_installed": "Chưa cài được adb: {reason}",
+    "phone_silent": "Điện thoại không trả lời; hãy kiểm tra cáp hoặc wifi và Gỡ lỗi USB",
+    "phone_locked": "Điện thoại đang khóa; hãy mở khóa rồi thử lại",
+    "phone_without_wifi": "Điện thoại chưa vào wifi; hãy nối cùng wifi với máy tính này",
+    "phone_wifi_failed": "Điện thoại không trả lời qua wifi ở {address}; hãy kiểm tra hai máy có chung wifi không"
+  },
+  "adb": {
+    "missing": "Máy này chưa có adb, chương trình để bot điều khiển thiết bị.",
+    "terms": "Tải từ Google. Bấm cài là bạn đồng ý với",
+    "license": "điều khoản",
+    "install": "Cài adb",
+    "installing": "Đang cài"
+  },
+  "phone": {
+    "open": "Dùng điện thoại thật",
+    "title": "Dùng điện thoại thật",
+    "stepDeveloper": "Trên điện thoại, mở Cài đặt > Giới thiệu điện thoại, bấm Số bản dựng 7 lần.",
+    "stepDebug": "Mở Tùy chọn nhà phát triển, bật Gỡ lỗi USB. Máy Xiaomi bật thêm Gỡ lỗi USB (Cài đặt bảo mật).",
+    "stepCable": "Cắm cáp vào máy tính này rồi bấm Cho phép trên điện thoại.",
+    "stepChoose": "Bấm Dò thiết bị, sau đó chọn điện thoại ở ô Thiết bị.",
+    "wireless": "Muốn bỏ cáp: chọn điện thoại rồi bấm Chuyển sang wifi. Hai máy phải chung wifi. Khởi động lại điện thoại thì làm lại bước này.",
+    "keep": "Bỏ mã khóa màn hình hoặc để máy mở khóa sẵn, và cắm sạc trong lúc bot chơi.",
+    "detect": "Dò thiết bị"
   }
 }

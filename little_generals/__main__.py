@@ -60,6 +60,7 @@ def main() -> int:
         command.add_argument("--mode", choices=["sea", "hero"], default="sea")
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
     commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
+    commands.add_parser("get-adb", help="download adb from Google into the data folder")
     for name, text in (
         ("clean", "stop the bot and remove its schedule; the uninstaller runs this"),
         ("uninstall", "remove the installed app"),
@@ -76,6 +77,11 @@ def main() -> int:
         return worker.work(lambda: worker.run(args.mode, args.fights))
     if args.command == "scheduled":
         return worker.work(worker.scheduled)
+    if args.command == "get-adb":
+        from little_generals import platform_tools
+
+        print(platform_tools.install())
+        return 0
     if args.command == "mcp":
         from little_generals.mcp_server import serve
 

@@ -18,6 +18,14 @@
 - Logging in and walking to the stage page run at full speed.
 - Do not add anything to this repository that makes the fights faster than the slowdown allows.
 
+## Messages
+
+`ui/messages/en.json` and `vi.json` hold every sentence, for the window and for Python. The bot logs
+`Message(code, values)` and raises `Problem(code, **values)`; the log file keeps the code, and whoever shows it picks the
+language. Add a sentence to both files. `tests/test_messages.py` compares the two files and the codes in the source.
+`log.play` is the line the window counts fights from, so an engine must log it too:
+`Message("log.play", {"screen": ..., "fights": ..., "losses": ...})`.
+
 ## Engines
 
 `little_generals/engine.py` looks for an installed Python package with an entry point in the group

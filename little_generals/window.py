@@ -59,6 +59,12 @@ class Bridge:
     def automatic(self, mode: str, enabled: bool) -> dict:
         return answer(self._control.set_auto, mode, enabled)
 
+    def install_adb(self) -> dict:
+        return answer(self._control.install_adb)
+
+    def go_wireless(self) -> dict:
+        return answer(self._control.go_wireless)
+
     def detect(self) -> dict:
         return answer(lambda: [asdict(emulator) for emulator in self._control.detect()])
 

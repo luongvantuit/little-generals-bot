@@ -25,12 +25,19 @@ export type State = {
   profiles: Record<Mode, { name: string; learned: string[]; missing: string[] }>
   engine: string
   installed: boolean
+  has_adb: boolean
   data_folder: string
   data_folder_lost: string
   log: Entry[]
 }
 
-export type Emulator = { serial: string; name: string; has_game: boolean }
+export type Emulator = {
+  serial: string
+  name: string
+  has_game: boolean
+  phone: boolean
+  allowed: boolean
+}
 
 type Answer<T> = { value: T; error: Message | null }
 
@@ -50,6 +57,8 @@ type Bridge = {
   save(changes: Partial<Settings>): Promise<Answer<null>>
   automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>
   detect(): Promise<Answer<Emulator[]>>
+  install_adb(): Promise<Answer<string>>
+  go_wireless(): Promise<Answer<string>>
   move(folder: string): Promise<Answer<string>>
   speak(language: string): Promise<Answer<null>>
   uninstall(data: boolean): Promise<Answer<null>>

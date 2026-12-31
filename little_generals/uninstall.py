@@ -10,7 +10,7 @@ from little_generals import host
 from little_generals.control import Control
 from little_generals.settings import LOCATION, MOVED, NAME, chosen_dir, home_dir
 
-DATA = (*MOVED, "bot.lock", "schedule.log", "selftest.txt", "task.xml", LOCATION)
+DATA = (*MOVED, "bot.lock", "schedule.log", "selftest.txt", "task.xml", "platform-tools", LOCATION)
 BUNDLE = f"local.{NAME}"
 TRACES = (
     f"Caches/{BUNDLE}",

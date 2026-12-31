@@ -145,12 +145,16 @@ def read_season(climber: Climber) -> None:
 
 
 def run(mode: str = "sea", max_fights: int = 0) -> None:
-    climber = open_climber(Device(), mode)
-    began, now = time.monotonic(), datetime.now()
-    limit = max_fights or (HERO_FIGHTS if mode == "hero" else 0)
-    report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, limit, mode), began)
-    if mode == "sea":
-        read_season(climber)
+    device = Device()
+    try:
+        climber = open_climber(device, mode)
+        began, now = time.monotonic(), datetime.now()
+        limit = max_fights or (HERO_FIGHTS if mode == "hero" else 0)
+        report(climber, fight(climber, now - RETRY_WINDOW, now + RUN_LIMIT, limit, mode), began)
+        if mode == "sea":
+            read_season(climber)
+    finally:
+        device.release()
 
 
 def starts(day: date) -> list[datetime]:
@@ -193,6 +197,7 @@ def scheduled() -> None:
     try:
         (scheduled_sea if mode == "sea" else scheduled_hero)(open_climber(device, mode))
     finally:
+        device.release()
         if settings.close_emulator:
             device.close_emulator()
 

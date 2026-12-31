@@ -15,6 +15,8 @@ import {
   SectionTitle,
 } from "@/components/layout/section"
 import { SettingsDialog } from "@/components/data-entry/settings-dialog"
+import { AdbAlert } from "@/components/feedback/adb-alert"
+import { PhoneGuide } from "@/components/data-display/phone-guide"
 import { WorkBar } from "@/components/feedback/work-bar"
 import { Button } from "@/components/ui/button"
 import { RefreshCWIcon } from "@/components/ui/refresh-cw"
@@ -30,7 +32,7 @@ import {
   type State,
 } from "@/lib/bridge"
 
-const WAITS = ["start", "stop", "automatic", "move"]
+const WAITS = ["start", "stop", "automatic", "move", "adb", "wireless"]
 const STARTS = { sea: "07:50", hero: "09:55" }
 
 type Props = Omit<ReturnType<typeof useBot>, "state"> & { state: State }
@@ -42,6 +44,10 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
   const [mode, setMode] = useState<Mode>("sea")
   const [refreshIcon, refreshControl] = useIconMotion()
 
+  const detect = () =>
+    act("detect", async () =>
+      setEmulators(await ask((bridge) => bridge.detect()))
+    )
   const save = (changes: Partial<Settings>) =>
     act("save", () => ask((bridge) => bridge.save(changes)))
   const next = state.openings
@@ -80,11 +86,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
                 aria-label={t("emulator.detect")}
                 title={t("emulator.detect")}
                 disabled={busy === "detect"}
-                onClick={() =>
-                  act("emulator.detect", async () =>
-                    setEmulators(await ask((bridge) => bridge.detect()))
-                  )
-                }
+                onClick={detect}
                 {...refreshControl}
               >
                 <RefreshCWIcon ref={refreshIcon} size={16} />
@@ -95,8 +97,13 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
               mode={mode}
               emulators={emulators}
               detecting={busy === "detect"}
+              switching={busy === "wireless"}
               onChoose={(serial) => save({ serial })}
+              onWireless={() =>
+                act("wireless", () => ask((bridge) => bridge.go_wireless()))
+              }
             />
+            <PhoneGuide onDetect={detect} />
           </Section>
           <div className="mt-auto border-t border-sidebar-border">
             <SettingsDialog
@@ -139,6 +146,14 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
               />
             </div>
           </header>
+          {!state.has_adb && (
+            <AdbAlert
+              installing={busy === "adb"}
+              onInstall={() =>
+                act("adb", () => ask((bridge) => bridge.install_adb()))
+              }
+            />
+          )}
           {(problem || state.data_folder_lost) && (
             <div
               role="alert"

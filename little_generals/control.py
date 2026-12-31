@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from little_generals import emulators, engine, host, season, worker
+from little_generals import emulators, engine, host, platform_tools, season, worker
 from little_generals.messages import Entry, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
@@ -15,7 +15,7 @@ VERSION = "0.2.0"
 CHAPTERS = (1, 2, 3, 4)
 MODES = ("sea", "hero")
 LOG_LINES = 300
-SCHEDULE_FRESH = 10.0
+CHECK_FRESH = 10.0
 STOP_WAIT = 8.0
 
 
@@ -41,6 +41,7 @@ class Status:
     version: str
     engine: str
     installed: bool
+    has_adb: bool
     running: bool
     automatic: list[str]
     openings: list[Opening]
@@ -60,6 +61,7 @@ class Control:
     def __init__(self) -> None:
         self._process: subprocess.Popen | None = None
         self._scheduled = (0.0, False)
+        self._adb = (0.0, False)
 
     def running(self) -> bool:
         started = self._process is not None and self._process.poll() is None
@@ -67,10 +69,30 @@ class Control:
 
     def scheduled(self) -> bool:
         checked, answer = self._scheduled
-        if not checked or time.monotonic() - checked > SCHEDULE_FRESH:
+        if not checked or time.monotonic() - checked > CHECK_FRESH:
             answer = host.is_scheduled()
             self._scheduled = (time.monotonic(), answer)
         return answer
+
+    def has_adb(self) -> bool:
+        checked, answer = self._adb
+        if not checked or time.monotonic() - checked > CHECK_FRESH:
+            answer = host.has_adb()
+            self._adb = (time.monotonic(), answer)
+        return answer
+
+    def install_adb(self) -> str:
+        path = platform_tools.install()
+        self.save({"adb": ""})
+        self._adb = (0.0, False)
+        return path
+
+    def go_wireless(self) -> str:
+        if self.running():
+            raise ControlError("problem.already_running")
+        serial = emulators.go_wireless(Settings.load().serial)
+        self.save({"serial": serial})
+        return serial
 
     def automatic(self) -> list[str]:
         settings = Settings.load()
@@ -90,6 +112,7 @@ class Control:
             version=VERSION,
             engine=engine.installed(),
             installed=host.installation() is not None,
+            has_adb=self.has_adb(),
             running=self.running(),
             automatic=self.automatic(),
             openings=[Opening(chapter, at.isoformat()) for at, chapter in coming],

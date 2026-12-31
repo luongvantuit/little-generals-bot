@@ -103,12 +103,23 @@ def known_adbs() -> list[Path]:
     return [Path("/usr/bin/adb"), home / "Android/Sdk/platform-tools/adb"]
 
 
+def own_adb() -> Path:
+    return home_dir() / "platform-tools" / ("adb.exe" if WINDOWS else "adb")
+
+
+def has_adb() -> bool:
+    try:
+        return bool(adb_path())
+    except HostError:
+        return False
+
+
 def adb_path() -> str:
     if chosen := Settings.load().adb:
         if not Path(chosen).exists():
             raise HostError("problem.chosen_adb_missing", path=chosen)
         return chosen
-    found = next((str(path) for path in known_adbs() if path.exists()), None) or shutil.which("adb")
+    found = next((str(path) for path in (*known_adbs(), own_adb()) if path.exists()), None) or shutil.which("adb")
     if not found:
         raise HostError("problem.adb_missing")
     return found

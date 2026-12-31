@@ -36,6 +36,7 @@ Take the file for your system from the Releases page.
 | macOS on Apple silicon with BlueStacks | the author's machine |
 | Windows with BlueStacks | built and started by CI, not yet played on a real machine |
 | LDPlayer, MuMu Player, NoxPlayer, MEmu | searched for by their usual ports, not yet tried |
+| Android phone over USB or Wi-Fi | not yet tried on a real phone |
 | Linux | from source only, with an emulator you open yourself |
 
 The app is not signed. On macOS, open it once, then choose Open Anyway in System Settings > Privacy & Security. On
@@ -57,11 +58,28 @@ If you used the 0.1.0 zip, turn Auto start off and on again in the new app, then
 3. Press **Fight now**, or turn on **Auto start** for the mode. On an emulator it does not know yet, the bot reads the
    screen while it plays; do this once before a race.
 
-The bot looks for a running emulator by itself. Press **Detect** to see the list and choose one when several have the
+The bot looks for a running emulator by itself. Press **Find devices** to see the list and choose one when several have the
 game. BlueStacks is opened by the bot; open any other emulator yourself. Closing the window does not stop the bot.
+
+If the computer has no adb, the window offers to download it from Google. Emulators usually bring their own.
 
 The computer has to be on, awake and logged in at 07:50 on an opening day, and at 09:55 for the hero
 challenge. Do not log in on another device while it plays.
+
+## Use a real phone
+
+The bot controls a phone the same way as an emulator: it looks at the screen and taps.
+
+1. On the phone, tap Settings > About phone > Build number 7 times, then turn on USB debugging in Developer options.
+   Xiaomi phones also need USB debugging (Security settings).
+2. Plug in the cable and tap Allow on the phone. Some brands need their USB driver on Windows.
+3. Press **Find devices** and choose the phone. A phone is never used until you choose it.
+4. To drop the cable, press **Switch to Wi-Fi**. It lasts until the phone restarts. Use it on your own network only:
+   the phone then listens for debugging there, and asks before it trusts a new computer.
+
+The bot cannot open a screen lock. Remove the PIN or leave the phone unlocked, and keep it charging: the bot keeps the
+screen on while it plays and restores the setting afterwards. It uses the phone's screen, so nobody else can use the
+phone meanwhile.
 
 ## How it learns an emulator
 
@@ -124,7 +142,7 @@ installs, updates and removes the result. It also clears the app's web cache on 
 
 On Linux the window also needs `uv pip install "pywebview[qt]"`.
 
-Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `mcp`, `selftest`, `uninstall`. `run` and
+Commands without a window: `run`, `calendar`, `schedule on`, `schedule off`, `get-adb`, `mcp`, `selftest`, `uninstall`. `run` and
 `schedule` take `--mode sea` or `--mode hero`.
 
 The icon is the game's own and belongs to its publisher.

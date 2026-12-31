@@ -18,11 +18,13 @@
     "seconds": "s"
   },
   "emulator": {
-    "title": "Emulator",
-    "detect": "Detect emulators",
+    "title": "Device",
+    "detect": "Find devices",
     "automatic": "Automatic",
     "noGame": "No game",
-    "buttonsLearned": "Buttons learned"
+    "buttonsLearned": "Buttons learned",
+    "notAllowed": "Not allowed yet",
+    "goWireless": "Switch to Wi-Fi"
   },
   "run": {
     "fight": "Fight now",
@@ -115,10 +117,10 @@
     "game_missing": "The game is not installed in this emulator",
     "game_not_opened": "The game did not open",
     "no_screenshot": "No usable screenshot of the game from the emulator",
-    "several_emulators": "Several emulators have the game; choose one in the emulator list: {serials}",
-    "no_emulator": "No running emulator with the game was found; open it and turn adb on",
+    "several_emulators": "Several emulators have the game; choose one in the Device list: {serials}",
+    "no_emulator": "No running emulator with the game was found; open it and turn adb on, or choose a phone in the Device list",
     "chosen_adb_missing": "The chosen adb is not at {path}",
-    "adb_missing": "Adb was not found; install an emulator or choose adb in Settings",
+    "adb_missing": "Adb was not found; press Install adb, or choose adb in Settings",
     "several_instances": "Several BlueStacks instances; choose one in Settings: {names}",
     "bluestacks_missing": "BlueStacks was not found at {path}",
     "open_by_hand": "Start the emulator by hand; the bot cannot open one on this system",
@@ -135,6 +137,29 @@
     "not_moved": "The data was not moved: {reason}",
     "folder_inside": "Choose a folder outside the current data folder",
     "folder_missing": "The folder {folder} does not exist",
-    "not_installed": "This copy was not installed; delete its folder"
+    "not_installed": "This copy was not installed; delete its folder",
+    "adb_not_installed": "Adb was not installed: {reason}",
+    "phone_silent": "The phone does not answer; check the cable or Wi-Fi and USB debugging",
+    "phone_locked": "The phone is locked; unlock it and try again",
+    "phone_without_wifi": "The phone is not on Wi-Fi; connect it to the same Wi-Fi as this computer",
+    "phone_wifi_failed": "The phone did not answer over Wi-Fi at {address}; check that both use the same Wi-Fi"
+  },
+  "adb": {
+    "missing": "This computer has no adb, the program the bot uses to control a device.",
+    "terms": "Downloaded from Google. Installing means you accept",
+    "license": "its terms",
+    "install": "Install adb",
+    "installing": "Installing"
+  },
+  "phone": {
+    "open": "Use a real phone",
+    "title": "Use a real phone",
+    "stepDeveloper": "On the phone, open Settings > About phone and tap Build number 7 times.",
+    "stepDebug": "Open Developer options and turn on USB debugging. On Xiaomi, also turn on USB debugging (Security settings).",
+    "stepCable": "Plug the cable into this computer and tap Allow on the phone.",
+    "stepChoose": "Press Find devices, then choose the phone in the Device list.",
+    "wireless": "To drop the cable, choose the phone and press Switch to Wi-Fi. Both must be on the same Wi-Fi. Do it again after the phone restarts.",
+    "keep": "Remove the screen PIN or leave the phone unlocked, and keep it charging while the bot plays.",
+    "detect": "Find devices"
   }
 }

@@ -85,7 +85,7 @@ def read_log(
 
 @server.tool(title="Find emulators", annotations=SEE)
 def find_emulators() -> Emulators:
-    """Looks for running emulators on this computer and returns each one's adb serial, name and has_game."""
+    """Looks for running emulators and connected phones; returns each serial, name, has_game, phone and allowed."""
     try:
         return Emulators(control.detect())
     except HostError as error:

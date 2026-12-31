@@ -17,6 +17,8 @@ GAME = emulators.GAME
 SHOTS_KEPT = 40
 LOOKS = 5
 LOW_DISK_GB = 5
+STAY_ON = "stay_on_while_plugged_in"
+LOCKED = "dumpsys window | grep -E '(isKeyguardShowing|mShowingLockscreen|mDreamingLockscreen)=true'"
 log = logging.getLogger("bot")
 
 
@@ -31,6 +33,11 @@ class Device:
         self.scale = 0.0
         self.left = 0
         self.size: tuple[int, int] | None = None
+        self.stay_on = ""
+
+    @property
+    def phone(self) -> bool:
+        return not emulators.is_local(self.serial)
 
     def _adb(self, *arguments: str, timeout: float = 20) -> bytes:
         try:
@@ -70,6 +77,8 @@ class Device:
         if self.booted():
             return
         if not host.is_bluestacks():
+            if self.phone:
+                raise DeviceError("problem.phone_silent")
             raise DeviceError("problem.emulator_silent", serial=self.serial)
         free = shutil.disk_usage(Path.home()).free / 1e9
         if free < LOW_DISK_GB:
@@ -88,11 +97,26 @@ class Device:
                 time.sleep(2)
         raise DeviceError("problem.emulator_not_started")
 
+    def wake(self) -> None:
+        if not self.stay_on:
+            self.stay_on = self.shell("settings", "get", "global", STAY_ON) or "0"
+        self.shell("svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        time.sleep(1)
+        if self.shell(LOCKED):
+            raise DeviceError("problem.phone_locked")
+
+    def release(self) -> None:
+        if self.stay_on:
+            self.shell("settings", "put", "global", STAY_ON, self.stay_on if self.stay_on.isdigit() else "0")
+            self.stay_on = ""
+
     def game_in_front(self) -> bool:
         return GAME in self.shell("dumpsys activity activities | grep -i resumedActivity")
 
     def ensure_game(self, timeout: float = 120) -> None:
         self.ensure_emulator()
+        if self.phone:
+            self.wake()
         if not self.shell("pm", "path", GAME):
             raise DeviceError("problem.game_missing")
         deadline = time.monotonic() + timeout

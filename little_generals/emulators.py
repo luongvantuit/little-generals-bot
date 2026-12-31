@@ -1,5 +1,7 @@
+import re
 import socket
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -7,6 +9,8 @@ from little_generals import host
 from little_generals.settings import Settings
 
 GAME = "com.gameyk.mavn"
+WIRELESS_PORT = 5555
+WIFI_ADDRESS = re.compile(r"dev wlan\d+ .*?src (\d+\.\d+\.\d+\.\d+)")
 PORTS = {
     **dict.fromkeys(range(5555, 5596, 10), "BlueStacks"),
     **dict.fromkeys((5557, 5559, 5561), "LDPlayer"),
@@ -21,6 +25,8 @@ class Emulator:
     serial: str
     name: str
     has_game: bool
+    phone: bool = False
+    allowed: bool = True
 
 
 def _adb(program: str, *arguments: str, timeout: float = 5) -> str:
@@ -55,7 +61,9 @@ def _describe(program: str, serial: str) -> tuple[str, Emulator] | None:
     maker = "BlueStacks" if serial == host.bluestacks_serial() else PORTS.get(int(port) if port.isdigit() else 0, "")
     model = answer[1].strip()
     name = f"{maker} ({model})" if maker else model
-    return answer[0], Emulator(serial, name, any(line.startswith("package:") for line in answer[2:]))
+    return answer[0], Emulator(
+        serial, name, any(line.startswith("package:") for line in answer[2:]), phone=not is_local(serial)
+    )
 
 
 def detect() -> list[Emulator]:
@@ -65,13 +73,29 @@ def detect() -> list[Emulator]:
         reachable = [port for port, is_open in zip(ports, pool.map(_open_port, ports), strict=True) if is_open]
         list(pool.map(lambda port: _adb(program, "connect", f"127.0.0.1:{port}"), reachable))
         listed = [line.split() for line in _adb(program, "devices").splitlines()[1:]]
-        serials = [parts[0] for parts in listed if parts[1:] == ["device"] and is_local(parts[0])]
+        serials = [parts[0] for parts in listed if parts[1:] == ["device"]]
+        waiting = [parts[0] for parts in listed if parts[1:] == ["unauthorized"] and not is_local(parts[0])]
         described = list(pool.map(lambda serial: _describe(program, serial), sorted(serials)))
     found = {}
     for item in described:
         if item:
             found.setdefault(*item)
-    return sorted(found.values(), key=lambda emulator: not emulator.has_game)
+    ready = sorted(found.values(), key=lambda emulator: (emulator.phone, not emulator.has_game))
+    return ready + [Emulator(serial, serial, has_game=False, phone=True, allowed=False) for serial in waiting]
+
+
+def go_wireless(serial: str) -> str:
+    program = host.adb_path()
+    address = WIFI_ADDRESS.search(_adb(program, "-s", serial, "shell", "ip route"))
+    if not address:
+        raise host.HostError("problem.phone_without_wifi")
+    wireless = f"{address[1]}:{WIRELESS_PORT}"
+    _adb(program, "-s", serial, "tcpip", str(WIRELESS_PORT))
+    for _ in range(6):
+        time.sleep(1)
+        if "connected to" in _adb(program, "connect", wireless):
+            return wireless
+    raise host.HostError("problem.phone_wifi_failed", address=wireless)
 
 
 def choose_serial() -> str:
@@ -79,7 +103,7 @@ def choose_serial() -> str:
         return chosen
     if host.is_bluestacks():
         return host.bluestacks_serial()
-    playable = [emulator for emulator in detect() if emulator.has_game]
+    playable = [emulator for emulator in detect() if emulator.has_game and not emulator.phone]
     if len(playable) > 1:
         raise host.HostError("problem.several_emulators", serials=[emulator.serial for emulator in playable])
     if not playable:

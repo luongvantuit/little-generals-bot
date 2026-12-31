@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils"
 const actionButton = cva("rounded-xl font-bold", {
   variants: {
     look: {
-      solid: "shadow-key hover:bg-primary hover:brightness-105 active:shadow-none",
+      solid:
+        "shadow-key hover:bg-primary hover:brightness-105 active:shadow-none",
       line: "border-foreground/25 bg-transparent text-foreground hover:bg-foreground/8",
     },
     small: {

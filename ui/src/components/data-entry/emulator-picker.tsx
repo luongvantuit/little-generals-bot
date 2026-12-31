@@ -1,5 +1,6 @@
 import { useTranslations } from "use-intl"
 
+import { ActionButton } from "@/components/general/action-button"
 import { Progress } from "@/components/ui/progress"
 import {
   Select,
@@ -18,7 +19,9 @@ type Props = {
   mode: Mode
   emulators: Emulator[]
   detecting: boolean
+  switching: boolean
   onChoose: (serial: string) => void
+  onWireless: () => void
 }
 
 function EmulatorPicker({
@@ -26,12 +29,20 @@ function EmulatorPicker({
   mode,
   emulators,
   detecting,
+  switching,
   onChoose,
+  onWireless,
 }: Props) {
   const t = useTranslations("emulator")
   const { serial } = state.settings
   const { learned, missing } = state.profiles[mode]
+  const note = ({ allowed, has_game }: Emulator) => {
+    if (!allowed) return ` (${t("notAllowed")})`
+    return has_game ? "" : ` (${t("noGame")})`
+  }
   const listed = emulators.some((emulator) => emulator.serial === serial)
+
+  const cabled = serial && !/[:]|^emulator-/.test(serial)
 
   return (
     <div data-slot="emulator-picker" className="grid gap-3">
@@ -60,11 +71,21 @@ function EmulatorPicker({
                 disabled={!emulator.has_game}
               >
                 {emulator.name}
-                {!emulator.has_game && ` (${t("noGame")})`}
+                {note(emulator)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+      )}
+      {cabled && !detecting && (
+        <ActionButton
+          look="line"
+          small
+          disabled={state.running || switching}
+          onClick={onWireless}
+        >
+          {t("goWireless")}
+        </ActionButton>
       )}
       {missing.length > 0 && (
         <div className="grid gap-2">

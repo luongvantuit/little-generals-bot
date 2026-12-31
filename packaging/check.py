@@ -39,4 +39,12 @@ with tempfile.TemporaryDirectory() as home:
         timeout=60,
     )
 print(answer.stdout[:300], answer.stderr[-500:])
-sys.exit(0 if '"serverInfo"' in answer.stdout else 1)
+if '"serverInfo"' not in answer.stdout:
+    sys.exit(1)
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
+    environment = {**os.environ, "LITTLE_GENERALS_HOME": home}
+    got = subprocess.run(
+        [str(terminal), "get-adb"], env=environment, capture_output=True, text=True, check=True, timeout=120
+    )
+    print(subprocess.run([got.stdout.strip(), "version"], capture_output=True, text=True, check=True).stdout)
