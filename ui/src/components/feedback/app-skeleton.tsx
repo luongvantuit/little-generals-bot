@@ -25,15 +25,15 @@ function AppSkeleton({ problem }: { problem?: Message }) {
         </div>
       </aside>
       <main className="flex-1">
-        <div className="dark grid gap-6 bg-sea px-6 pt-5 pb-4">
+        <div className="grid gap-6 border-b px-6 pt-5 pb-4">
           <div className="flex justify-between">
             <div className="grid gap-2">
               <Skeleton className="h-7 w-36" />
               <Skeleton className="h-4 w-48" />
             </div>
-            <Skeleton className="h-14 w-56" />
+            <Skeleton className="h-7 w-40" />
           </div>
-          <Skeleton className="h-11 w-36 rounded-xl" />
+          <Skeleton className="h-11 w-36 rounded-full" />
         </div>
         {problem ? (
           <p role="alert" className="px-6 py-4 text-sm text-destructive">

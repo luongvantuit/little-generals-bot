@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import { Progress } from "@/components/ui/progress"
 import {
   Select,
@@ -78,14 +78,14 @@ function EmulatorPicker({
         </Select>
       )}
       {cabled && !detecting && (
-        <ActionButton
+        <PillButton
           look="line"
           small
           disabled={state.running || switching}
           onClick={onWireless}
         >
           {t("goWireless")}
-        </ActionButton>
+        </PillButton>
       )}
       {mode !== "daily" && missing.length > 0 && (
         <div className="grid gap-2">

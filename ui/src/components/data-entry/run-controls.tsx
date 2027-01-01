@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
 import { useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import { StateBadge } from "@/components/feedback/state-badge"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -45,24 +45,24 @@ function RunControls({
         >
           {running ? (
             <>
-              <ActionButton
+              <PillButton
                 look="line"
                 disabled={busy === "stop"}
                 onClick={onStop}
               >
                 {t("stop")}
-              </ActionButton>
+              </PillButton>
               <StateBadge>
                 {step ? t("progress", step) : t("running")}
               </StateBadge>
             </>
           ) : (
-            <ActionButton
+            <PillButton
               disabled={busy === "start" || !startable}
               onClick={onStart}
             >
               {action}
-            </ActionButton>
+            </PillButton>
           )}
         </motion.div>
       </AnimatePresence>

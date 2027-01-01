@@ -1,16 +1,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Nunito Variable', sans-serif;
-    --font-mono: 'Nunito Variable', sans-serif;
+    --font-sans: 'Geist Variable', sans-serif;
+    --font-mono: 'Geist Variable', sans-serif;
     --animate-sweep: sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    --animate-roll: roll 0.35s cubic-bezier(0.2, 0.8, 0.1, 1);
     --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.1, 1);
+    @keyframes roll {
+      from { transform: translateY(-45%); }
+    }
     @keyframes rise {
       from { transform: translateY(10px); }
     }
@@ -18,10 +22,8 @@
       from { transform: translateX(-100%); }
       to { transform: translateX(350%); }
     }
-    --shadow-key: inset 0 -3px 0 var(--edge);
     --color-brand: var(--brand);
     --color-wash: var(--wash);
-    --color-sea: var(--sea);
     --color-ok: var(--ok);
     --color-ok-mark: var(--ok-mark);
     --color-held: var(--held);
@@ -57,69 +59,65 @@
 }
 
 :root {
-    --background: #f7f8ff;
-    --foreground: #1f1a47;
-    --card: #f7f8ff;
-    --card-foreground: #1f1a47;
-    --popover: #ffffff;
-    --popover-foreground: #1f1a47;
-    --primary: #ffc629;
-    --primary-foreground: #241a4d;
-    --edge: #d08f00;
-    --secondary: #e6e8fa;
-    --secondary-foreground: #1f1a47;
-    --muted: #e6e8fa;
-    --muted-foreground: #5a5685;
-    --accent: #dfe2f8;
-    --accent-foreground: #1f1a47;
-    --destructive: #b3203a;
-    --border: #d3d6f0;
-    --input: #8884b5;
-    --ring: #5b46c9;
+    --background: #fbfcff;
+    --foreground: #191a1d;
+    --card: #fbfcff;
+    --card-foreground: #191a1d;
+    --popover: #fbfcff;
+    --popover-foreground: #191a1d;
+    --primary: #191a1d;
+    --primary-foreground: #f0f3f9;
+    --secondary: #dbe1ed;
+    --secondary-foreground: #191a1d;
+    --muted: #dbe1ed;
+    --muted-foreground: #535a67;
+    --accent: #d8deea;
+    --accent-foreground: #191a1d;
+    --destructive: #92400e;
+    --border: #cfd6e3;
+    --input: #7f8693;
+    --ring: #191a1d;
     --radius: 0.75rem;
-    --sidebar: #eceefc;
-    --sidebar-foreground: #1f1a47;
-    --sidebar-border: #d3d6f0;
-    --brand: #0e86b0;
-    --wash: #d5d9f7;
-    --sea: #17124a;
-    --ok: #0b6b4f;
-    --ok-mark: #12a87b;
-    --held: #8a4a00;
-    --held-mark: #f0a020;
+    --sidebar: #f0f3f9;
+    --sidebar-foreground: #191a1d;
+    --sidebar-border: #cfd6e3;
+    --brand: #13b3f7;
+    --wash: #e5f5ff;
+    --ok: #065f46;
+    --ok-mark: #10b981;
+    --held: #92400e;
+    --held-mark: #f59e0b;
     color-scheme: light;
 }
 
 .dark {
-    --background: #15122e;
-    --foreground: #efeeff;
-    --card: #15122e;
-    --card-foreground: #efeeff;
-    --popover: #1d1940;
-    --popover-foreground: #efeeff;
-    --primary: #ffc629;
-    --primary-foreground: #241a4d;
-    --edge: #c98a00;
-    --secondary: #282350;
-    --secondary-foreground: #efeeff;
-    --muted: #282350;
-    --muted-foreground: #aaa5d6;
-    --accent: #241f49;
-    --accent-foreground: #efeeff;
-    --destructive: #ff8fa0;
-    --border: #302a5c;
-    --input: #7d77b0;
-    --ring: #8fdcf7;
-    --sidebar: #100d25;
-    --sidebar-foreground: #efeeff;
-    --sidebar-border: #302a5c;
-    --brand: #4fcdf2;
-    --wash: #2d2660;
-    --sea: #17124a;
-    --ok: #5fe3b5;
-    --ok-mark: #22c997;
-    --held: #ffc56b;
-    --held-mark: #f0a020;
+    --background: #181a1e;
+    --foreground: #e7ebf4;
+    --card: #181a1e;
+    --card-foreground: #e7ebf4;
+    --popover: #1b1d22;
+    --popover-foreground: #e7ebf4;
+    --primary: #e7ebf4;
+    --primary-foreground: #121316;
+    --secondary: #24272d;
+    --secondary-foreground: #e7ebf4;
+    --muted: #24272d;
+    --muted-foreground: #9ea5b4;
+    --accent: #272a30;
+    --accent-foreground: #e7ebf4;
+    --destructive: #fbbf24;
+    --border: #2a2e34;
+    --input: #7f8693;
+    --ring: #e7ebf4;
+    --sidebar: #121316;
+    --sidebar-foreground: #e7ebf4;
+    --sidebar-border: #34373f;
+    --brand: #13b3f7;
+    --wash: #0d2b3b;
+    --ok: #34d399;
+    --ok-mark: #10b981;
+    --held: #fbbf24;
+    --held-mark: #f59e0b;
     color-scheme: dark;
 }
 

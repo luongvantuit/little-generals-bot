@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useLocale, useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import { UninstallForm } from "@/components/data-entry/uninstall-form"
 import { Button } from "@/components/ui/button"
 import {
@@ -92,15 +92,15 @@ function SettingsDialog({
               {state.data_folder}
             </p>
             <div className="flex gap-2">
-              <ActionButton
+              <PillButton
                 look="line"
                 small
                 disabled={state.running}
                 onClick={chooseFolder}
               >
                 {t("move")}
-              </ActionButton>
-              <ActionButton
+              </PillButton>
+              <PillButton
                 look="line"
                 small
                 className="border-transparent"
@@ -108,7 +108,7 @@ function SettingsDialog({
                 onClick={() => onMove("")}
               >
                 {t("useDefault")}
-              </ActionButton>
+              </PillButton>
             </div>
           </div>
           <div className="grid gap-2">
@@ -122,13 +122,9 @@ function SettingsDialog({
                 onChange={(event) => setAdb(event.target.value)}
                 onBlur={() => onSave({ adb: adb.trim() })}
               />
-              <ActionButton
-                look="line"
-                className="h-10 px-4"
-                onClick={chooseAdb}
-              >
+              <PillButton look="line" className="h-10 px-4" onClick={chooseAdb}>
                 {t("browse")}
-              </ActionButton>
+              </PillButton>
             </div>
           </div>
           <div className="grid gap-2">

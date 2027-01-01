@@ -33,6 +33,7 @@ function TurnsSelect({ label, turns, count, disabled, onCount }: Props) {
       <SelectTrigger
         data-slot="turns-select"
         size="sm"
+        className="bg-background dark:bg-background dark:hover:bg-accent"
         aria-label={t("turnsOf", { name: label })}
       >
         <SelectValue>{t("turns", { count })}</SelectValue>

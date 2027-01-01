@@ -8,7 +8,7 @@ import { EmulatorPicker } from "@/components/data-entry/emulator-picker"
 import { ErrandList } from "@/components/data-entry/errand-list"
 import { ModeList } from "@/components/navigation/mode-list"
 import { Opening } from "@/components/data-display/opening"
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import { RunControls } from "@/components/data-entry/run-controls"
 import {
   Section,
@@ -92,7 +92,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
         >
           <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
             <img src="./icon.png" alt="" className="size-7 rounded-md" />
-            <span className="text-sm font-extrabold">{t("app.name")}</span>
+            <span className="text-sm font-semibold">{t("app.name")}</span>
           </div>
           <ModeList
             state={state}
@@ -107,7 +107,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-lg text-muted-foreground hover:bg-accent"
+                className="rounded-[6px] text-muted-foreground hover:bg-accent"
                 aria-label={t("emulator.detect")}
                 title={t("emulator.detect")}
                 disabled={busy === "detect"}
@@ -145,7 +145,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
           </div>
         </aside>
         <main className="flex min-w-0 flex-1 flex-col">
-          <header className="dark relative overflow-hidden bg-sea text-foreground">
+          <header className="relative overflow-hidden border-b">
             <SeaField active={state.running} />
             <WorkBar active={state.running || WAITS.includes(busy)} />
             <div className="relative grid gap-6 px-6 pt-5 pb-4">
@@ -197,9 +197,9 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
                   : t("app.folderLost", { folder: state.data_folder_lost })}
               </span>
               {problem && (
-                <ActionButton look="line" small onClick={dismiss}>
+                <PillButton look="line" small onClick={dismiss}>
                   {t("app.dismiss")}
-                </ActionButton>
+                </PillButton>
               )}
             </div>
           )}

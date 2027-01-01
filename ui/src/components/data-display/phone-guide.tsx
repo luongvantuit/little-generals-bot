@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import {
   Dialog,
   DialogClose,
@@ -32,7 +32,7 @@ function PhoneGuide({ onDetect }: { onDetect: () => void }) {
         </DialogHeader>
         <ol
           data-slot="phone-guide"
-          className="grid list-decimal gap-3 pl-5 text-sm marker:font-bold"
+          className="grid list-decimal gap-3 pl-5 text-sm marker:font-semibold"
         >
           {steps.map((step) => (
             <li key={step} className="pl-1">
@@ -42,9 +42,9 @@ function PhoneGuide({ onDetect }: { onDetect: () => void }) {
         </ol>
         <p className="text-sm text-muted-foreground">{t("wireless")}</p>
         <DialogClose asChild>
-          <ActionButton className="justify-self-end" onClick={onDetect}>
+          <PillButton className="justify-self-end" onClick={onDetect}>
             {t("detect")}
-          </ActionButton>
+          </PillButton>
         </DialogClose>
       </DialogContent>
     </Dialog>

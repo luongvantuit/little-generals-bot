@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 
@@ -22,14 +22,14 @@ function UninstallForm({ disabled, onConfirm }: Props) {
         className="flex items-center justify-between gap-4 border-t pt-5"
       >
         <p className="text-sm text-muted-foreground">{t("hint")}</p>
-        <ActionButton
+        <PillButton
           look="line"
           small
           disabled={disabled}
           onClick={() => setOpen(true)}
         >
           {t("title")}
-        </ActionButton>
+        </PillButton>
       </div>
     )
 
@@ -45,12 +45,12 @@ function UninstallForm({ disabled, onConfirm }: Props) {
         <Label htmlFor="delete-data">{t("deleteData")}</Label>
       </div>
       <div className="flex justify-end gap-2">
-        <ActionButton look="line" small onClick={() => setOpen(false)}>
+        <PillButton look="line" small onClick={() => setOpen(false)}>
           {t("cancel")}
-        </ActionButton>
-        <ActionButton small disabled={disabled} onClick={() => onConfirm(data)}>
+        </PillButton>
+        <PillButton small disabled={disabled} onClick={() => onConfirm(data)}>
           {t("title")}
-        </ActionButton>
+        </PillButton>
       </div>
     </div>
   )

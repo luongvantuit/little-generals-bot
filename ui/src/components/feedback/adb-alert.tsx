@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl"
 
-import { ActionButton } from "@/components/general/action-button"
+import { PillButton } from "@/components/general/pill-button"
 
 const TERMS = "https://developer.android.com/studio/terms"
 
@@ -15,7 +15,7 @@ function AdbAlert({ installing, onInstall }: Props) {
       className="flex items-center justify-between gap-4 border-b bg-wash px-6 py-3 text-sm"
     >
       <div>
-        <p className="font-bold">{t("missing")}</p>
+        <p className="font-semibold">{t("missing")}</p>
         <p className="text-muted-foreground">
           {t("terms")}{" "}
           <a
@@ -29,9 +29,9 @@ function AdbAlert({ installing, onInstall }: Props) {
           .
         </p>
       </div>
-      <ActionButton small disabled={installing} onClick={onInstall}>
+      <PillButton small disabled={installing} onClick={onInstall}>
         {installing ? t("installing") : t("install")}
-      </ActionButton>
+      </PillButton>
     </div>
   )
 }

@@ -50,10 +50,10 @@ void main() {
   float light = net(p * 2.6, time) * 0.7 + net(p * 4.3 + 7.0, time * 1.3) * 0.3;
   float slant = p.x * 2.2 - uv.y * 1.6;
   float rays = 0.5 + 0.5 * sin(slant * 2.1 + time * 0.3) * sin(slant * 3.7 - time * 0.2);
-  float side = 0.22 + 0.78 * smoothstep(0.2, 0.85, uv.x);
+  float side = smoothstep(0.25, 0.9, uv.x);
   float height = smoothstep(-0.2, 1.1, uv.y);
-  vec3 water = mix(deep * 0.75, mix(deep, glow, 0.24), height * (0.55 + 0.45 * rays));
-  water += glow * light * side * height * (0.34 + 0.3 * energy);
+  vec3 water = mix(deep, glow, side * height * (0.05 + 0.07 * rays));
+  water = mix(water, glow, light * side * height * (0.2 + 0.3 * energy));
   gl_FragColor = vec4(water, 1.0);
 }
 `
@@ -102,10 +102,13 @@ function SeaField({ active }: { active: boolean }) {
     gl.enableVertexAttribArray(corner)
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
     const at = (name: string) => gl.getUniformLocation(program, name)
-    const [size, time, energy] = ["size", "time", "energy"].map(at)
-    const style = getComputedStyle(element)
-    gl.uniform3fv(at("deep"), channels(style.backgroundColor))
-    gl.uniform3fv(at("glow"), channels(style.color))
+    const [size, time, energy, deep, glow] = [
+      "size",
+      "time",
+      "energy",
+      "deep",
+      "glow",
+    ].map(at)
 
     let frame = 0
     let last = 0
@@ -122,6 +125,9 @@ function SeaField({ active }: { active: boolean }) {
         element.width = width * scale
         element.height = height * scale
       }
+      const style = getComputedStyle(element)
+      gl.uniform3fv(deep, channels(style.backgroundColor))
+      gl.uniform3fv(glow, channels(style.color))
       gl.viewport(0, 0, element.width, element.height)
       gl.uniform2f(size, element.width, element.height)
       gl.uniform1f(time, clock)
@@ -152,7 +158,7 @@ function SeaField({ active }: { active: boolean }) {
       data-slot="sea-field"
       ref={canvas}
       aria-hidden
-      className="pointer-events-none absolute inset-0 size-full bg-sea text-brand"
+      className="pointer-events-none absolute inset-0 size-full bg-background text-brand"
     />
   )
 }

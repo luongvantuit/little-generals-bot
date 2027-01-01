@@ -34,6 +34,7 @@ function ColourSelect({ lowest, disabled, onLowest }: Props) {
       <SelectTrigger
         data-slot="colour-select"
         size="sm"
+        className="bg-background dark:bg-background dark:hover:bg-accent"
         aria-label={t("voyageFrom")}
       >
         <SelectValue />

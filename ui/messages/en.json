@@ -12,10 +12,7 @@
     "chapter": "Chapter {n}",
     "noChapter": "No chapter chosen",
     "title": "Modes",
-    "days": "d",
-    "hours": "h",
-    "minutes": "min",
-    "seconds": "s",
+    "days": "{n, plural, one {# day} other {# days}}",
     "daily": "Daily chores"
   },
   "emulator": {

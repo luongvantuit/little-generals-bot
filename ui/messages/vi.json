@@ -12,10 +12,7 @@
     "chapter": "Ải {n}",
     "noChapter": "Chưa chọn ải",
     "title": "Chế độ",
-    "days": "ngày",
-    "hours": "giờ",
-    "minutes": "phút",
-    "seconds": "giây",
+    "days": "{n} ngày",
     "daily": "Việc hằng ngày"
   },
   "emulator": {

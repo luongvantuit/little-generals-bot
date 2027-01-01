@@ -9,10 +9,10 @@ function Opening({ title, at, note }: Props) {
   return (
     <div data-slot="opening" className="flex items-start justify-between gap-6">
       <div>
-        <h1 className="text-2xl font-extrabold">{title}</h1>
-        {note && <p className="mt-1 text-sm text-foreground/85">{note}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
         {at && (
-          <p className="mt-1 text-sm text-foreground/85 first-letter:uppercase">
+          <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase">
             {format.dateTime(new Date(at), "opening")}
           </p>
         )}
