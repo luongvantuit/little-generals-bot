@@ -12,7 +12,7 @@ from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 from little_generals.turns import TURNS, VOYAGES, Turns, settled
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 CHAPTERS = (1, 2, 3, 4)
 AUTOMATIC = ("sea", "hero")
 MODES = (*AUTOMATIC, "daily")
