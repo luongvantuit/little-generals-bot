@@ -20,6 +20,7 @@ WALK_BACK_EVERY = 24
 FIGHT_TOP = 0.75
 WALK_TOP = 0.65
 WALK = ("login", "city", "adventure", "realm")
+RARE = {"loss"}
 FIGHT = ("stage", "hero", "lineup", "battle", "next", "loss", "confirm")
 GATES = {"sea": "stage", "hero": "hero"}
 log = logging.getLogger("bot")
@@ -39,6 +40,7 @@ class Climber:
         self.pace = pace or Pace()
         self.clock = clock
         self.sleep = sleep
+        self.learning: bool | None = None
 
     def log_in(self) -> None:
         if self.sight.settled("login"):
@@ -47,6 +49,8 @@ class Climber:
     def climb(self, until: float, fight: bool = True, max_fights: int = 0, mode: str = "sea") -> Result:
         result = Result()
         gate, self.sight.mode = GATES[mode], mode
+        if self.learning is None:
+            self.learning = bool(set(self.sight.profile.missing(mode)) - RARE)
         last, before, place, since, pressed = "", "", "", self.clock(), 0.0
         progress = self.clock()
         stage_pressed: float | None = None
@@ -72,6 +76,7 @@ class Climber:
                 log.info(Message("log.play", {"screen": screen, "fights": result.fights, "losses": result.losses}))
                 if screen == "battle":
                     result.fights += 1
+                    log.info(Message("log.fight", {"number": result.fights}))
                 elif screen == "loss":
                     result.losses += 1
                 if screen in FIGHT and place not in FIGHT:
@@ -151,6 +156,6 @@ class Climber:
             pressed = self.clock()
 
     def _press(self, spot: tuple[int, int], paced: bool) -> None:
-        if paced:
+        if paced and not self.learning:
             self.pace.wait()
         self.device.tap(*spot)

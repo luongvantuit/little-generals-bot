@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from little_generals import daily, emulators, engine, host, platform_tools, season, worker
-from little_generals.messages import Entry, Problem, message_of, read_entry
+from little_generals.messages import Entry, Message, Problem, message_of, read_entry
 from little_generals.profile import Profile, needed
 from little_generals.settings import Settings, chosen_dir, data_dir, move_data
 from little_generals.turns import TURNS, VOYAGES, Turns, settled
@@ -186,6 +186,7 @@ class Control:
             host.unschedule()
         self._scheduled = (0.0, False)
         self.save(chosen)
+        worker.note(Message("log.auto_on" if enabled else "log.auto_off", {"mode": Message(f"mode.{mode}")}))
 
     def detect(self) -> list[emulators.Emulator]:
         return emulators.detect()

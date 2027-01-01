@@ -58,6 +58,13 @@
     "cancel": "Cancel"
   },
   "log": {
+    "auto_on": "Auto start is on: {mode}",
+    "auto_off": "Auto start is off: {mode}",
+    "auto_started": "Started by itself: {mode}, opens at {time}",
+    "waiting_at_login": "On the login page, logging in at {time}",
+    "waiting_at_hero": "On the challenge page, pressing from {time}",
+    "rushing": "Pressing until it opens at {time}",
+    "fight": "Fight {number}",
     "play": "On {screen}: {fights} fights, {losses} losses",
     "other": "{text}",
     "emulator_closed": "Emulator closed",

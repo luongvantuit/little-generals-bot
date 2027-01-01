@@ -6,7 +6,7 @@ emulator. The window is in English and Vietnamese, where the app is called "Bot 
 | Mode | What the bot does |
 | --- | --- |
 | Sea climb (Tu Hai Phuc Ma) | logs in at 08:00 when a chapter opens, climbs, and tries again after a loss |
-| Hero challenge (Thu Thach Tuong) | waits on the page and fights at 10:00 every day, 20 fights at most |
+| Hero challenge (Thu Thach Tuong) | waits on the page, presses from 25 seconds before 10:00 every day, 20 fights at most |
 
 The bot looks at the screen and taps it, as a player does. It does not change the game, read its memory or touch its
 network traffic. It never buys anything and never changes your line-up.
@@ -16,8 +16,8 @@ This is a hobby project. It is not made or supported by the publisher of the gam
 ## Before you use it
 
 - A game can forbid bots and close accounts that use them. Read its terms first. You carry that risk.
-- **The speed is limited.** In the fights this build waits an extra 12% of the time every step took. It is slower
-  than the author's own bot, on purpose. Logging in and walking to the stage page is not slowed down.
+- **The speed is limited.** In the fights this build waits about 5% longer, on purpose. Logging in, walking to the stage
+  page and the first run on a new emulator are not slowed down.
 - Opening dates start as a calculation from one server. After the first sea run in a season the bot reads the season
   countdown on the stage page and corrects them. Run it once by hand if your server may differ. The next season is
   expected 3 days after this one ends.

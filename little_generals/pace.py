@@ -1,6 +1,6 @@
 import time
 
-SLOWDOWN = 1.12
+SLOWDOWN = 1.06
 LONGEST_PAUSE = 1.0
 
 

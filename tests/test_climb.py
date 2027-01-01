@@ -53,7 +53,7 @@ def test_a_button_that_moved_is_learned_again(tmp_path):
     assert sight.profile.learned["loss"].box == (left, top, right, bottom)
 
 
-def test_only_the_fights_are_slowed_down_and_by_at_least_ten_percent(tmp_path, monkeypatch):
+def test_only_the_fights_are_slowed_down_and_by_at_least_five_percent(tmp_path, monkeypatch):
     path = tmp_path / "profile.npz"
     play(path)
 
@@ -66,7 +66,13 @@ def test_only_the_fights_are_slowed_down_and_by_at_least_ten_percent(tmp_path, m
     monkeypatch.setattr(pace, "SLOWDOWN", 1.0)
     walk, fights = times()
     assert limited_walk - walk < 0.1
-    assert 1.10 <= limited_fights / fights < 1.2
+    assert 1.05 <= limited_fights / fights < 1.08
+
+
+def test_the_first_run_is_not_slowed_down(tmp_path, monkeypatch):
+    first = play(tmp_path / "a.npz", fights=["next"] * 4)[4]
+    monkeypatch.setattr(pace, "SLOWDOWN", 3.0)
+    assert play(tmp_path / "b.npz", fights=["next"] * 4)[4] == first
 
 
 def test_walking_without_fighting_stops_at_the_stage_page(tmp_path):

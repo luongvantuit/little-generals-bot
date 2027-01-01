@@ -80,6 +80,7 @@ def test_the_daily_job_exists_only_while_a_mode_starts_by_itself(monkeypatch):
     control.set_auto("hero", False)
     control.set_auto("sea", False)
     assert (control.automatic(), jobs) == ([], [])
+    assert [entry.message.code for entry in control.log()] == ["log.auto_on"] * 2 + ["log.auto_off"] * 2
 
 
 def test_the_bot_is_started_once(monkeypatch):

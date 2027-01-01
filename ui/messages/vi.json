@@ -58,6 +58,13 @@
     "cancel": "Hủy"
   },
   "log": {
+    "auto_on": "Đã bật tự chạy: {mode}",
+    "auto_off": "Đã tắt tự chạy: {mode}",
+    "auto_started": "Tự chạy: {mode}, mở lúc {time}",
+    "waiting_at_login": "Đã ở trang đăng nhập, sẽ vào game lúc {time}",
+    "waiting_at_hero": "Đã ở trang thử thách, bắt đầu bấm từ {time}",
+    "rushing": "Bấm liên tục chờ mở lúc {time}",
+    "fight": "Trận {number}",
     "play": "Đang ở {screen}: {fights} trận, thua {losses}",
     "other": "{text}",
     "emulator_closed": "Đã đóng giả lập",

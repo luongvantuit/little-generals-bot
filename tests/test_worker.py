@@ -1,4 +1,5 @@
 import plistlib
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
@@ -19,7 +20,7 @@ class FakeClimber:
     def __init__(self, parts):
         self.parts, self.restarts, self.device = list(parts), 0, self
 
-    def climb(self, until, max_fights=0, mode="sea"):
+    def climb(self, until, fight=True, max_fights=0, mode="sea"):
         return Result(*self.parts.pop(0))
 
     def restart_game(self):
@@ -41,10 +42,11 @@ def test_openings_follow_the_season_cycle():
 @pytest.mark.parametrize(
     ("parts", "minutes_open", "expected", "restarts"),
     [
-        ([("locked", 40, 2)], 0, ("locked", 40), 0),
-        ([("locked", 0, 0), ("locked", 40, 0)], 0, ("locked", 40), 1),
+        ([("locked", 40, 2)], 1, ("locked", 40), 0),
+        ([("locked", 0, 0), ("locked", 40, 0)], 1, ("locked", 40), 1),
+        ([("time is up", 0, 0)], -1, ("time is up", 0), 0),
         ([("locked", 0, 0)], 20, ("locked", 0), 0),
-        ([("lost", 10, 0), ("finished", 30, 0)], 0, ("finished", 40), 1),
+        ([("lost", 10, 0), ("finished", 30, 0)], 1, ("finished", 40), 1),
         ([("time is up", 7, 0)], 0, ("time is up", 7), 0),
     ],
 )
@@ -53,6 +55,37 @@ def test_the_bot_logs_in_again_only_when_it_has_to(parts, minutes_open, expected
     now = datetime.now()
     result = worker.fight(climber, now - timedelta(minutes=minutes_open), now + timedelta(hours=1))
     assert ((result.ended, result.fights), climber.restarts) == (expected, restarts)
+
+
+class RushClimber(FakeClimber):
+    def __init__(self, opening):
+        super().__init__([])
+        self.opening, self.early, self.calls = opening, 0, []
+
+    def climb(self, until, fight=True, max_fights=0, mode="sea"):
+        self.calls.append((fight, mode))
+        time.sleep(0.05)
+        if not fight:
+            return Result("ready")
+        if datetime.now() < self.opening:
+            self.early += 1
+            return Result("finished" if self.early == 1 else "locked", self.early % 2)
+        return Result("finished", 5)
+
+    def ensure_game(self):
+        pass
+
+
+def test_the_hero_button_is_pressed_before_the_opening(monkeypatch):
+    opening, seen = datetime.now() + timedelta(seconds=0.4), []
+    monkeypatch.setattr(worker, "RUSH_BEFORE", timedelta(seconds=0.3))
+    monkeypatch.setattr(worker, "RUSH_AFTER", timedelta(0))
+    monkeypatch.setattr(worker, "report", lambda climber, result, began: seen.append(result.fights))
+    climber = RushClimber(opening)
+    worker.rush_hero(climber, opening, 20)
+    assert climber.calls[0] == (False, "hero")
+    assert climber.early >= 2
+    assert (seen, climber.restarts) == ([5], 0)
 
 
 @pytest.mark.parametrize("hour", [7, 9])

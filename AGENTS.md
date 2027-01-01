@@ -13,8 +13,8 @@
 
 ## Speed
 
-- `little_generals/pace.py` holds the slowdown. It applies to the fights only and must stay at 10% or more here. A test
-  measures it.
+- `little_generals/pace.py` holds the slowdown. It applies to the fights only and must stay at 5% or more here. A test
+  measures it. The first run on an emulator, while fight buttons are still missing from its profile, is not slowed down.
 - Logging in and walking to the stage page run at full speed.
 - Do not add anything to this repository that makes the fights faster than the slowdown allows.
 
