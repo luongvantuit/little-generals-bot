@@ -1,6 +1,6 @@
 [project]
 name = "little-generals-bot"
-version = "0.3.1"
+version = "0.4.0"
 description = "Desktop bot that climbs one game mode by tapping an Android emulator"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
