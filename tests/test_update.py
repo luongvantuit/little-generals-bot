@@ -128,14 +128,14 @@ def test_the_app_is_swapped_after_it_closed_or_kept(tmp_path, arrives):
     if arrives:
         new.mkdir()
         (new / "version").write_text("new")
-    closing = subprocess.Popen(["sleep", "0.3"])
+    closing = subprocess.Popen(["cat"], stdin=subprocess.PIPE)
     swap = subprocess.Popen(
         ["/bin/sh", "-c", update.SWAP_AFTER_EXIT, str(closing.pid), str(app), str(new), str(old), ""],
         stderr=subprocess.DEVNULL,
     )
     time.sleep(0.1)
     assert (app / "version").read_text() == "old"
-    closing.wait()
-    swap.wait(timeout=10)
+    closing.communicate()
+    swap.wait(timeout=60)
     assert (app / "version").read_text() == ("new" if arrives else "old")
     assert not old.exists()

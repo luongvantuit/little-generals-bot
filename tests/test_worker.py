@@ -80,8 +80,8 @@ class RushClimber(FakeClimber):
 
 
 def test_the_hero_button_is_pressed_before_the_opening(monkeypatch):
-    opening, seen = datetime.now() + timedelta(seconds=0.4), []
-    monkeypatch.setattr(worker, "RUSH_BEFORE", timedelta(seconds=0.3))
+    opening, seen = datetime.now() + timedelta(seconds=2), []
+    monkeypatch.setattr(worker, "RUSH_BEFORE", timedelta(seconds=1.8))
     monkeypatch.setattr(worker, "RUSH_AFTER", timedelta(0))
     monkeypatch.setattr(worker, "report", lambda climber, result, began: seen.append(result.fights))
     climber = RushClimber(opening)
