@@ -53,7 +53,10 @@ def uninstall(*arguments: str) -> None:
 
 
 def made() -> int:
-    return (terminal if MACOS else terminal.with_name("_internal")).stat().st_ino if terminal.exists() else 0
+    try:
+        return (terminal if MACOS else terminal.with_name("_internal")).stat().st_ino
+    except FileNotFoundError:
+        return 0
 
 
 def update() -> None:
