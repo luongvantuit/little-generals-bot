@@ -6,11 +6,21 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from little_generals.messages import Problem
-from little_generals.turns import settled
+from little_generals.turns import CLIMBS, climb_limits, settled
 
 NAME = "little-generals-bot"
 LOCATION = "location.json"
-MOVED = ("settings.json", "season.json", "activity.log", "activity.log.1", "bot.log", "bot.log.1", "profiles", "shots")
+MOVED = (
+    "settings.json",
+    "season.json",
+    "activity.log",
+    "activity.log.1",
+    "bot.log",
+    "bot.log.1",
+    "daily.json",
+    "profiles",
+    "shots",
+)
 
 
 def home_dir() -> Path:
@@ -81,10 +91,17 @@ class Settings:
         "voyage",
         "quick",
         "tower",
+        "nightmare",
+        "training",
+        "battlefield",
+        "river",
+        "generals",
+        "horse",
+        "dungeon",
+        "arena",
         "likes",
         "inn",
         "donate",
-        "dungeon",
         "friends",
         "recruit",
         "collect",
@@ -92,6 +109,9 @@ class Settings:
     turns: dict[str, int] = field(default_factory=lambda: settled({}))
     voyage_from: int = 4
     buy_dungeons: bool = False
+    use_up_energy: bool = False
+    climbs: tuple[str, ...] = CLIMBS
+    climb_losses: dict[str, int] = field(default_factory=lambda: climb_limits({}))
     language: str = ""
     adb: str = ""
     serial: str = ""
@@ -110,6 +130,8 @@ class Settings:
         settings.chapters = tuple(settings.chapters)
         settings.errands = tuple(settings.errands)
         settings.turns = settled(settings.turns)
+        settings.climbs = tuple(settings.climbs)
+        settings.climb_losses = climb_limits(settings.climb_losses)
         return settings
 
     def save(self) -> None:

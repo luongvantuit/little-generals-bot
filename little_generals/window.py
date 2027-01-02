@@ -5,7 +5,7 @@ from pathlib import Path
 
 import webview
 
-from little_generals import host, speech, uninstall
+from little_generals import host, speech, uninstall, update
 from little_generals.control import Control
 from little_generals.messages import Problem, message_of
 from little_generals.settings import Settings
@@ -39,8 +39,8 @@ class Bridge:
             lambda: {**asdict(self._control.status()), "log": [asdict(entry) for entry in self._control.log()]}
         )
 
-    def start(self, mode: str) -> dict:
-        return answer(self._control.start, mode)
+    def start(self, mode: str, only: list[str] | None = None) -> dict:
+        return answer(self._control.start, mode, 0, tuple(only or ()))
 
     def stop(self) -> dict:
         return answer(self._control.stop)
@@ -71,6 +71,17 @@ class Bridge:
     def move(self, folder: str) -> dict:
         return answer(self._control.move, folder)
 
+    def check_update(self) -> dict:
+        return answer(self._control.check_update)
+
+    def update(self) -> dict:
+        return answer(self._update)
+
+    def _update(self) -> None:
+        ready = self._control.prepare_update()
+        self._after = lambda: update.install(ready, reopen=True)
+        threading.Timer(CLOSE_AFTER, self._window.destroy).start()
+
     def uninstall(self, data: bool) -> dict:
         return answer(self._uninstall, data)
 
@@ -94,7 +105,9 @@ class Bridge:
 def show() -> None:
     if not page().exists():
         raise SystemExit("the window is not built yet; run: pnpm --dir ui install && pnpm --dir ui build")
-    bridge = Bridge(Control())
+    control = Control()
+    control.watch_updates()
+    bridge = Bridge(control)
     bridge._window = webview.create_window(
         speech.title(),
         str(page()),

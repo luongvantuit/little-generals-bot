@@ -49,11 +49,17 @@ Name: "{autodesktop}\{cm:Title}"; Filename: "{app}\{#Program}.exe"; Tasks: deskt
 
 [Run]
 Filename: "{app}\{#Program}.exe"; Description: "{cm:LaunchProgram,{cm:Title}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Program}.exe"; Flags: nowait; Check: Reopening
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Code]
+function Reopening: Boolean;
+begin
+  Result := Pos('/REOPEN', Uppercase(GetCmdTail)) > 0;
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   DeleteData: Boolean;

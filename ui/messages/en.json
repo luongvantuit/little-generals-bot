@@ -13,7 +13,8 @@
     "noChapter": "No chapter chosen",
     "title": "Modes",
     "days": "{n, plural, one {# day} other {# days}}",
-    "daily": "Daily chores"
+    "daily": "Daily chores",
+    "towers": "Climb towers"
   },
   "emulator": {
     "title": "Device",
@@ -95,7 +96,13 @@
     "chest_taken": "100 points reached, chest taken",
     "daily_result": "{points}/100 points, {spent} Bao Ngoc spent. Done: {done}. Skipped: {skipped}",
     "spent": "{errand}: spent {price} Bao Ngoc",
-    "voyages_sent": "Voyages: {count} sent"
+    "voyages_sent": "Voyages: {count} sent",
+    "daily_paused": "A race is due, the current work is paused",
+    "daily_resumed": "The race is over, going on with what was left",
+    "tower_started": "Climbing: {tower}",
+    "tower_result": "{tower}: {why}. Cleared {won}, lost {lost}",
+    "towers_done": "Climb over: cleared {won}, lost {lost}",
+    "updated": "Updated to version {version}"
   },
   "ended": {
     "finished": "Finished",
@@ -153,7 +160,14 @@
     "phone_silent": "The phone does not answer; check the cable or Wi-Fi and USB debugging",
     "phone_locked": "The phone is locked; unlock it and try again",
     "phone_without_wifi": "The phone is not on Wi-Fi; connect it to the same Wi-Fi as this computer",
-    "phone_wifi_failed": "The phone did not answer over Wi-Fi at {address}; check that both use the same Wi-Fi"
+    "phone_wifi_failed": "The phone did not answer over Wi-Fi at {address}; check that both use the same Wi-Fi",
+    "logged_in_elsewhere": "The account was logged in on another device; the bot stopped so that it does not log you out there",
+    "update_damaged": "The downloaded update is damaged; try again",
+    "update_not_checked": "Could not look for a new version: {reason}",
+    "update_not_downloaded": "The update was not downloaded: {reason}",
+    "update_none": "This is the newest version",
+    "update_while_running": "The bot is running; update when it has finished",
+    "update_near_race": "A race starts soon; update after it"
   },
   "adb": {
     "missing": "This computer has no adb, the program the bot uses to control a device.",
@@ -174,7 +188,7 @@
     "detect": "Find devices"
   },
   "daily": {
-    "rule": "Free turns go first. Bao Ngoc is spent only when you choose more turns.",
+    "rule": "Free turns go first. Bao Ngoc is spent only when you choose more turns, Buy more or Use up energy.",
     "friends": "Swap gifts with friends",
     "friendsNeeds": "Level 14, with friends",
     "donate": "Guild donation",
@@ -192,7 +206,7 @@
     "idle": "Collect idle income",
     "idleNeeds": "Always",
     "voyage": "Voyages",
-    "voyageNeeds": "Until energy is out",
+    "voyageNeeds": "Free refreshes only",
     "tower": "Trial Tower daily reward",
     "towerNeeds": "Passed floor 10",
     "likes": "Like 3 players on the ranking",
@@ -217,7 +231,28 @@
     "blue": "Blue up",
     "purple": "Purple up",
     "orange": "Orange up",
-    "red": "Red only"
+    "red": "Red only",
+    "nightmare": "Nightmare Tower daily reward",
+    "nightmareNeeds": "Passed floor 10",
+    "training": "Faction Tower training",
+    "trainingNeeds": "Level 85, free turns",
+    "battlefield": "Ancient Battlefield daily reward",
+    "battlefieldNeeds": "Level 50",
+    "river": "River chests",
+    "riverNeeds": "Level 75, free chests",
+    "generals": "Pass Raid idle income",
+    "generalsNeeds": "Level 70",
+    "horse": "Stable idle income",
+    "horseNeeds": "Level 125",
+    "arena": "High Arena idle income",
+    "arenaNeeds": "Level 41",
+    "card": "Monthly card daily reward",
+    "cardNeeds": "Only with an active card; the game's assistant goes first",
+    "useUpEnergy": "Use up energy",
+    "voyageCosts": "After tickets, 30 Bao Ngoc a refresh, 20 at most",
+    "gifts": "Stage and idle rewards",
+    "tasks": "Daily tasks",
+    "startGroup": "Only this group"
   },
   "errand": {
     "friends": "Friend gifts",
@@ -232,6 +267,60 @@
     "likes": "Likes",
     "inn": "Inn Chieu Tai",
     "collect": "Task rewards",
-    "quick": "Quick battle"
+    "quick": "Quick battle",
+    "nightmare": "Nightmare Tower reward",
+    "training": "Faction Tower training",
+    "battlefield": "Ancient Battlefield reward",
+    "river": "River chests",
+    "generals": "Pass Raid",
+    "horse": "Stable",
+    "arena": "High Arena",
+    "card": "Monthly card"
+  },
+  "climbed": {
+    "stuck": "loss limit reached",
+    "finished": "nothing left to fight for now",
+    "closed": "not open today",
+    "lineup": "no line-up set",
+    "unreachable": "could not be opened",
+    "stopped": "stopped"
+  },
+  "tower": {
+    "main": "Main stages",
+    "trial": "Trial Tower",
+    "nightmare": "Nightmare Tower",
+    "soul_qin": "Soul Tower Qin",
+    "soul_han": "Soul Tower Han",
+    "soul_tang": "Soul Tower Tang",
+    "soul_song": "Soul Tower Song"
+  },
+  "towers": {
+    "start": "Climb now",
+    "rule": "Fights the next stage with the saved line-up and tries again after a loss. A win starts the count again.",
+    "goal": "{chosen} of {all} places on",
+    "main": "Main stages",
+    "mainNeeds": "The Xuat Chinh page",
+    "trial": "Trial Tower",
+    "trialNeeds": "Open every day",
+    "nightmare": "Nightmare Tower",
+    "nightmareNeeds": "Several teams fight each floor",
+    "souls": "Soul Towers",
+    "soulsNeeds": "Qin, Han, Tang and Song, those open that day",
+    "losses": "{count, plural, one {Stop after # loss} other {Stop after # losses}}",
+    "unlimited": "Try without limit",
+    "lossesOf": "Losses allowed: {name}",
+    "unlimitedNote": "Places without limit come last and go on until nothing is left or you press Stop."
+  },
+  "update": {
+    "found": "Version {version} is out",
+    "byHand": "The app closes, updates and opens again.",
+    "changes": "What is new",
+    "install": "Update",
+    "downloading": "Downloading {share}%",
+    "check": "Check now",
+    "checking": "Checking",
+    "latest": "This is the newest version",
+    "title": "New versions",
+    "hint": "The app tells you about a new version. It installs only when you press Update."
   }
 }

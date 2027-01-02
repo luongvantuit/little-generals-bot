@@ -1,7 +1,10 @@
 import plistlib
+import subprocess
+import sys
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from xml.etree import ElementTree
 
 import pytest
@@ -165,3 +168,55 @@ def test_an_installed_engine_takes_over_and_a_broken_one_does_not(monkeypatch):
     assert engine.choose("built in") == "built in"
     points.clear()
     assert (engine.installed(), engine.choose("built in")) == ("", "built in")
+
+
+HOLDER = """
+import sys, time
+from little_generals import worker
+def task():
+    worker.keep_progress(pid=worker.os.getpid(), left=["river", "mail"], resume=False)
+    print("ready", flush=True)
+    time.sleep(60)
+worker.work(task)
+"""
+
+
+def hold_the_lock(source=HOLDER):
+    holder = subprocess.Popen([sys.executable, "-c", source], stdout=subprocess.PIPE, text=True)
+    while holder.stdout.readline().strip() != "ready":
+        assert holder.poll() is None
+    return holder
+
+
+def test_a_race_pauses_the_daily_chores_and_resumes_what_was_left(monkeypatch):
+    holder, seen = hold_the_lock(), []
+    monkeypatch.setattr(worker, "due_mode", lambda: "hero")
+    monkeypatch.setattr(worker, "Device", lambda: SimpleNamespace(release=lambda: None, close_emulator=lambda: None))
+    monkeypatch.setattr(worker, "open_climber", lambda device, mode: "climber")
+    monkeypatch.setattr(worker, "scheduled_hero", lambda climber: seen.append("race"))
+    monkeypatch.setattr(worker, "run_daily", lambda climber, chosen: seen.append(chosen))
+    began = time.monotonic()
+    assert worker.work(worker.scheduled, worker.clear_way) == 0
+    assert seen == ["race", ("mail", "river")]
+    assert (holder.wait(5) is not None, time.monotonic() - began < 5) == (True, True)
+
+
+@pytest.mark.parametrize("due", ["", "hero"])
+def test_only_a_race_that_is_due_stops_only_the_daily_chores(monkeypatch, due):
+    source = HOLDER.replace('"river", "mail"], resume=False', '"mail"], resume=False')
+    holder = hold_the_lock(source if not due else source.replace("pid=worker.os.getpid()", "pid=1"))
+    monkeypatch.setattr(worker, "due_mode", lambda: due)
+    try:
+        assert worker.work(lambda: pytest.fail("it ran"), worker.clear_way) == 1
+        assert holder.poll() is None
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_chores_the_player_stopped_are_not_resumed(monkeypatch):
+    worker.keep_progress(pid=1, left=["mail"], resume=False)
+    monkeypatch.setattr(worker, "run_daily", lambda *chosen: pytest.fail("it ran"))
+    worker.resume_daily("climber")
+    worker.keep_progress(day="2020-01-01", resume=True)
+    worker.resume_daily("climber")

@@ -13,7 +13,8 @@
     "noChapter": "Chưa chọn ải",
     "title": "Chế độ",
     "days": "{n} ngày",
-    "daily": "Việc hằng ngày"
+    "daily": "Việc hằng ngày",
+    "towers": "Leo ải"
   },
   "emulator": {
     "title": "Thiết bị",
@@ -95,7 +96,13 @@
     "chest_taken": "Đủ 100 điểm, đã nhận rương",
     "daily_result": "{points}/100 điểm, đã tiêu {spent} Bảo Ngọc. Xong: {done}. Bỏ qua: {skipped}",
     "spent": "{errand}: đã dùng {price} Bảo Ngọc",
-    "voyages_sent": "Viễn Chinh: đã phái {count} đội"
+    "voyages_sent": "Viễn Chinh: đã phái {count} đội",
+    "daily_paused": "Tới giờ đua, việc đang làm tạm dừng",
+    "daily_resumed": "Đua xong, làm tiếp việc còn lại",
+    "tower_started": "Đang leo: {tower}",
+    "tower_result": "{tower}: {why}. Qua {won} ải, thua {lost}",
+    "towers_done": "Leo ải xong: qua {won} ải, thua {lost}",
+    "updated": "Đã cập nhật lên phiên bản {version}"
   },
   "ended": {
     "finished": "Xong",
@@ -153,7 +160,14 @@
     "phone_silent": "Điện thoại không trả lời; hãy kiểm tra cáp hoặc wifi và Gỡ lỗi USB",
     "phone_locked": "Điện thoại đang khóa; hãy mở khóa rồi thử lại",
     "phone_without_wifi": "Điện thoại chưa vào wifi; hãy nối cùng wifi với máy tính này",
-    "phone_wifi_failed": "Điện thoại không trả lời qua wifi ở {address}; hãy kiểm tra hai máy có chung wifi không"
+    "phone_wifi_failed": "Điện thoại không trả lời qua wifi ở {address}; hãy kiểm tra hai máy có chung wifi không",
+    "logged_in_elsewhere": "Tài khoản vừa đăng nhập ở máy khác; bot dừng để không đẩy bạn ra",
+    "update_damaged": "Bản mới tải về bị lỗi; hãy thử lại",
+    "update_not_checked": "Chưa kiểm tra được bản mới: {reason}",
+    "update_not_downloaded": "Chưa tải được bản mới: {reason}",
+    "update_none": "Bạn đang dùng bản mới nhất",
+    "update_while_running": "Bot đang chạy; hãy cập nhật khi bot chạy xong",
+    "update_near_race": "Sắp tới giờ đua; hãy cập nhật sau khi đua xong"
   },
   "adb": {
     "missing": "Máy này chưa có adb, chương trình để bot điều khiển thiết bị.",
@@ -174,7 +188,7 @@
     "detect": "Dò thiết bị"
   },
   "daily": {
-    "rule": "Lượt miễn phí dùng trước. Chỉ tốn Bảo Ngọc khi bạn chọn thêm lượt.",
+    "rule": "Lượt miễn phí dùng trước. Chỉ tốn Bảo Ngọc khi bạn chọn thêm lượt, tick Mua thêm hoặc Dùng hết điểm.",
     "friends": "Nhận/Gửi quà bạn bè",
     "friendsNeeds": "Cấp 14, có bạn bè",
     "donate": "Cúng Tế Bang",
@@ -192,7 +206,7 @@
     "idle": "Nhận thu hoạch treo máy",
     "idleNeeds": "Lúc nào cũng được",
     "voyage": "Phái Viễn Chinh",
-    "voyageNeeds": "Đến khi hết sức",
+    "voyageNeeds": "Chỉ làm mới miễn phí",
     "tower": "Thưởng ngày Tháp Thí Luyện",
     "towerNeeds": "Đã qua tầng 10",
     "likes": "Thích 3 người trên BXH",
@@ -217,7 +231,28 @@
     "blue": "Từ Lam",
     "purple": "Từ Tím",
     "orange": "Từ Cam",
-    "red": "Chỉ Đỏ"
+    "red": "Chỉ Đỏ",
+    "nightmare": "Thưởng ngày Tháp Ác Mộng",
+    "nightmareNeeds": "Đã qua tầng 10",
+    "training": "Rèn luyện Tháp Thế Lực",
+    "trainingNeeds": "Cấp 85, dùng hết lượt miễn phí",
+    "battlefield": "Thưởng ngày Chiến Trường Viễn Cổ",
+    "battlefieldNeeds": "Cấp 50",
+    "river": "Mở rương Khúc Thủy Lưu Thương",
+    "riverNeeds": "Cấp 75, rương miễn phí",
+    "generals": "Treo máy Qua Ải Trảm Tướng",
+    "generalsNeeds": "Cấp 70",
+    "horse": "Treo máy Chuồng Ngựa Tiên Cung",
+    "horseNeeds": "Cấp 125",
+    "arena": "Treo máy Đấu Trường Cao Cấp",
+    "arenaNeeds": "Cấp 41",
+    "card": "Thưởng ngày Thẻ Tháng",
+    "cardNeeds": "Chỉ bật khi có Thẻ Tháng, bot nhờ Trợ Lý làm trước",
+    "useUpEnergy": "Dùng hết điểm",
+    "voyageCosts": "Hết phiếu thì làm mới 30 Bảo Ngọc/lần, tối đa 20 lần",
+    "gifts": "Nhận thưởng ải và treo máy",
+    "tasks": "Nhiệm vụ hằng ngày",
+    "startGroup": "Chỉ làm nhóm này"
   },
   "errand": {
     "friends": "Quà bạn bè",
@@ -232,6 +267,60 @@
     "likes": "Thích trên BXH",
     "inn": "Chiêu Tài",
     "collect": "Thưởng nhiệm vụ",
-    "quick": "Tác chiến nhanh"
+    "quick": "Tác chiến nhanh",
+    "nightmare": "Thưởng Tháp Ác Mộng",
+    "training": "Rèn luyện Tháp Thế Lực",
+    "battlefield": "Thưởng Chiến Trường Viễn Cổ",
+    "river": "Rương Khúc Thủy Lưu Thương",
+    "generals": "Qua Ải Trảm Tướng",
+    "horse": "Chuồng Ngựa Tiên Cung",
+    "arena": "Đấu Trường Cao Cấp",
+    "card": "Thẻ Tháng"
+  },
+  "climbed": {
+    "stuck": "đủ số lần thua",
+    "finished": "không còn ải đánh được lúc này",
+    "closed": "hôm nay không mở",
+    "lineup": "chưa xếp đội hình",
+    "unreachable": "không vào được",
+    "stopped": "đã dừng"
+  },
+  "tower": {
+    "main": "Ải chính",
+    "trial": "Tháp Thí Luyện",
+    "nightmare": "Tháp Ác Mộng",
+    "soul_qin": "Tháp Hồn Tần",
+    "soul_han": "Tháp Hồn Hán",
+    "soul_tang": "Tháp Hồn Đường",
+    "soul_song": "Tháp Hồn Tống"
+  },
+  "towers": {
+    "start": "Leo ngay",
+    "rule": "Đánh ải kế tiếp bằng đội hình đã lưu, thua thì đánh lại. Thắng một ải thì đếm lại từ đầu.",
+    "goal": "Đang bật {chosen}/{all} nơi",
+    "main": "Ải chính",
+    "mainNeeds": "Xuất Chinh",
+    "trial": "Tháp Thí Luyện",
+    "trialNeeds": "Mở mỗi ngày",
+    "nightmare": "Tháp Ác Mộng",
+    "nightmareNeeds": "Mỗi tầng đánh nhiều đội",
+    "souls": "Tháp Hồn",
+    "soulsNeeds": "Tần, Hán, Đường, Tống, tháp nào mở hôm đó",
+    "losses": "Dừng sau {count} lần thua",
+    "unlimited": "Thử không giới hạn",
+    "lossesOf": "Số lần thua: {name}",
+    "unlimitedNote": "Nơi không giới hạn được leo sau cùng, chạy tới khi hết ải hoặc bạn bấm Dừng."
+  },
+  "update": {
+    "found": "Đã có phiên bản {version}",
+    "byHand": "Ứng dụng sẽ đóng, cập nhật rồi tự mở lại.",
+    "changes": "Có gì mới",
+    "install": "Cập nhật",
+    "downloading": "Đang tải {share}%",
+    "check": "Kiểm tra ngay",
+    "checking": "Đang kiểm tra",
+    "latest": "Bạn đang dùng bản mới nhất",
+    "title": "Bản mới",
+    "hint": "Có bản mới thì bot báo. Bot chỉ cài khi bạn bấm Cập nhật."
   }
 }

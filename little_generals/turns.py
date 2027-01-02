@@ -30,3 +30,18 @@ def settled(chosen: dict) -> dict[str, int]:
             count = turns.usual
         counts[name] = min(max(count, turns.least), len(turns.prices))
     return counts
+
+
+CLIMBS = ("main", "trial", "nightmare", "souls")
+USUAL_LOSSES = 3
+MOST_LOSSES = 999
+
+
+def climb_limits(chosen: dict) -> dict[str, int]:
+    limits = {}
+    for name in CLIMBS:
+        try:
+            limits[name] = min(max(int(chosen.get(name, USUAL_LOSSES)), 0), MOST_LOSSES)
+        except (TypeError, ValueError):
+            limits[name] = USUAL_LOSSES
+    return limits

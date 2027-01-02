@@ -87,7 +87,7 @@ function EmulatorPicker({
           {t("goWireless")}
         </PillButton>
       )}
-      {mode !== "daily" && missing.length > 0 && (
+      {(mode === "sea" || mode === "hero") && missing.length > 0 && (
         <div className="grid gap-2">
           <p className="flex justify-between text-sm">
             {t("buttonsLearned")}

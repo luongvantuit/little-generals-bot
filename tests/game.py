@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from little_generals.frame import Frame
-from little_generals.layout import BLANK, Word
+from little_generals.layout import BACK, BLANK, SAFE, Word
 
 GREEN, ORANGE, GREY, BROWN = (90, 200, 90), (250, 175, 50), (165, 160, 160), (165, 140, 115)
 BUTTONS = {
@@ -20,8 +20,11 @@ BUTTONS = {
     "hero": [("Khiêu chiến", (272, 1143, 446, 1188), GREEN)],
     "perfect": [("Khiêu chiến", (272, 1143, 446, 1188), GREEN)],
     "confirm": [("Xác nhận", (273, 1163, 420, 1215), GREEN)],
+    "flash": [("Khiêu chiến", (272, 1143, 446, 1188), GREEN)],
+    "vault": [],
     "loading": [],
 }
+MENU_TOP = 1165
 SKIP = (610, 1020, 688, 1094)
 ENTRIES = {"Tứ Hải Phục Ma": (1500, 80, 305), "Thử Thách Tướng": (2100, 70, 274)}
 
@@ -44,9 +47,10 @@ class Game:
         self.scroll = 0
         self.screen, self.after, self.ready = "login", None, 0.0
         self.taps, self.stray, self.latency = [], [], 0.1
-        self.blank = BLANK[0], BLANK[1] + self.shift
         self.stage_at = 0.0
         self.partial = 0
+        self.hero = False
+        self.lost_ways = 0
 
     def buttons(self):
         shown = [(text, self.lower(box), colour) for text, box, colour in BUTTONS[self.screen]]
@@ -93,7 +97,18 @@ class Game:
         self.taps.append((self.screen, x, y))
         if self.screen == "stage" and not self.stage_at:
             self.stage_at = self.clock()
-        if self.after or self.on_blank(x, y):
+        if self.screen == "vault":
+            if self.near(BACK, x, y):
+                self.go("city", 0.3)
+            return
+        behind = self.screen in ("flash", "battle") or (self.screen == "confirm" and self.after)
+        if self.hero and behind and y > MENU_TOP + self.shift:
+            self.screen, self.after = "vault", None
+            self.lost_ways += 1
+            return
+        if self.after:
+            return
+        if self.on_blank(x, y) or (self.near(SAFE, x, y) and self.screen != "battle"):
             return
         for text, (left, top, right, bottom), _ in self.buttons():
             if left <= x <= right and top - 40 <= y <= bottom:
@@ -106,7 +121,10 @@ class Game:
             self.stray.append((self.screen, x, y))
 
     def on_blank(self, x, y):
-        return abs(x - self.blank[0]) <= 2 and abs(y - self.blank[1]) <= 2
+        return self.near(BLANK, x, y)
+
+    def near(self, point, x, y):
+        return abs(x - point[0]) <= 2 and abs(y - point[1] - self.shift) <= 2
 
     def press(self, text):
         steps = {
@@ -126,6 +144,10 @@ class Game:
         self.go(*steps[text])
         if text == "Vào game":
             self.screen = "loading"
+        elif text == "Thử Thách Tướng":
+            self.hero = True
+        elif text == "Vào trận chiến" and self.hero:
+            self.screen = "flash"
 
     def swipe(self, height, up):
         self.scroll = max(0, min(1300, self.scroll + (400 if up else -400)))

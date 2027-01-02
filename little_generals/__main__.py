@@ -1,8 +1,9 @@
 import argparse
 import sys
 from datetime import datetime
+from pathlib import Path
 
-from little_generals import host, season, worker
+from little_generals import daily, host, season, worker
 from little_generals.settings import Settings, home_dir
 
 
@@ -15,6 +16,21 @@ def set_schedule(mode: str, enabled: bool) -> int:
         print(error, file=sys.stderr)
         return 1
     print(f"{mode}: {'on' if enabled else 'off'}")
+    return 0
+
+
+def update_now(package: Path | None) -> int:
+    from little_generals import update
+    from little_generals.control import Control
+
+    try:
+        if host.installation() is None:
+            raise host.HostError("problem.not_installed")
+        ready = update.prepare(package) if package else Control().prepare_update()
+        update.install(ready, reopen=False)
+    except (host.HostError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
     return 0
 
 
@@ -56,11 +72,14 @@ def main() -> int:
     commands.add_parser("scheduled", help="wait for today's opening, then fight")
     schedule = commands.add_parser("schedule", help="let a mode start by itself")
     schedule.add_argument("state", choices=["on", "off"])
-    run.add_argument("--mode", choices=["sea", "hero", "daily"], default="sea")
+    run.add_argument("--mode", choices=["sea", "hero", "daily", "towers"], default="sea")
+    run.add_argument("--only", nargs="+", choices=daily.NAMES, default=[], help="do only these daily chores")
     schedule.add_argument("--mode", choices=["sea", "hero"], default="sea")
     commands.add_parser("selftest", help="check that text reading and the window work on this computer")
     commands.add_parser("mcp", help="serve the bot's tools to an AI client over standard input and output")
     commands.add_parser("get-adb", help="download adb from Google into the data folder")
+    newer = commands.add_parser("update", help="install the newest release over this app")
+    newer.add_argument("--package", type=Path, help="install this downloaded package instead")
     for name, text in (
         ("clean", "stop the bot and remove its schedule; the uninstaller runs this"),
         ("uninstall", "remove the installed app"),
@@ -74,14 +93,16 @@ def main() -> int:
                 print(f"{opening:%Y-%m-%d %H:%M} chapter {chapter}")
         return 0
     if args.command == "run":
-        return worker.work(lambda: worker.run(args.mode, args.fights))
+        return worker.work(lambda: worker.run(args.mode, args.fights, tuple(args.only)))
     if args.command == "scheduled":
-        return worker.work(worker.scheduled)
+        return worker.work(worker.scheduled, worker.clear_way)
     if args.command == "get-adb":
         from little_generals import platform_tools
 
         print(platform_tools.install())
         return 0
+    if args.command == "update":
+        return update_now(args.package)
     if args.command == "mcp":
         from little_generals.mcp_server import serve
 

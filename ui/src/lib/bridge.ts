@@ -1,20 +1,37 @@
-export type Mode = "sea" | "hero" | "daily"
+export type Mode = "sea" | "hero" | "daily" | "towers"
 
-export const ERRANDS = [
+export const GIFTS = [
+  "idle",
+  "tower",
+  "nightmare",
+  "training",
+  "battlefield",
+  "river",
+  "generals",
+  "horse",
+  "arena",
+  "card",
+] as const
+
+export const TASKS = [
   "mail",
   "sign",
-  "idle",
+  "friends",
+  "likes",
   "voyage",
   "quick",
-  "tower",
-  "likes",
   "inn",
   "donate",
   "dungeon",
-  "friends",
   "recruit",
   "collect",
 ] as const
+
+export const ERRANDS = [...GIFTS, ...TASKS] as const
+
+export const CLIMBS = ["main", "trial", "nightmare", "souls"] as const
+
+export type Climb = (typeof CLIMBS)[number]
 
 export type Errand = (typeof ERRANDS)[number]
 
@@ -28,6 +45,9 @@ export type Settings = {
   turns: Record<Counted, number>
   voyage_from: number
   buy_dungeons: boolean
+  use_up_energy: boolean
+  climbs: Climb[]
+  climb_losses: Record<Climb, number>
   adb: string
   serial: string
   instance: string
@@ -41,7 +61,15 @@ export type Message = { code: string; values: Record<string, Value> }
 
 export type Entry = { day: string; time: string; message: Message }
 
+export type Update = {
+  version: string
+  page: string
+  phase: "" | "available" | "downloading"
+  share: number
+}
+
 export type State = {
+  update: Update
   version: string
   running: boolean
   automatic: Mode[]
@@ -79,7 +107,7 @@ export class Refusal extends Error {
 
 type Bridge = {
   state(): Promise<Answer<State>>
-  start(mode: Mode): Promise<Answer<null>>
+  start(mode: Mode, only?: Errand[]): Promise<Answer<null>>
   stop(): Promise<Answer<boolean>>
   save(changes: Partial<Settings>): Promise<Answer<null>>
   automatic(mode: Mode, enabled: boolean): Promise<Answer<null>>
@@ -88,6 +116,8 @@ type Bridge = {
   go_wireless(): Promise<Answer<string>>
   move(folder: string): Promise<Answer<string>>
   speak(language: string): Promise<Answer<null>>
+  check_update(): Promise<Answer<string>>
+  update(): Promise<Answer<null>>
   uninstall(data: boolean): Promise<Answer<null>>
   choose_folder(): Promise<Answer<string>>
   choose_file(): Promise<Answer<string>>

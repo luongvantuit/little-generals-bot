@@ -52,6 +52,8 @@ SCREENS = tuple(element for element in ELEMENTS if not element.anywhere)
 ADVENTURE_ICON = (517, 1215)
 BLANK = (360, 1270)
 BACK = (61, 1215)
+SAFE = (649, 1030)
+ABOVE_MENU = (350, 1157)
 ENTRY_ROWS = (110, 1010)
 
 

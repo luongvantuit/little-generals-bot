@@ -53,7 +53,7 @@ def test_a_button_that_moved_is_learned_again(tmp_path):
     assert sight.profile.learned["loss"].box == (left, top, right, bottom)
 
 
-def test_only_the_fights_are_slowed_down_and_by_at_least_five_percent(tmp_path, monkeypatch):
+def test_only_the_sea_fights_are_slowed_down_and_by_at_least_five_percent(tmp_path, monkeypatch):
     path = tmp_path / "profile.npz"
     play(path)
 
@@ -69,10 +69,19 @@ def test_only_the_fights_are_slowed_down_and_by_at_least_five_percent(tmp_path, 
     assert 1.05 <= limited_fights / fights < 1.08
 
 
-def test_the_first_run_is_not_slowed_down(tmp_path, monkeypatch):
+def test_the_hero_challenge_is_not_slowed_down(tmp_path, monkeypatch):
+    path = tmp_path / "profile.npz"
+    stars = ["confirm"] * 5
+    play(path, fights=stars, mode="hero")
+    usual = play(path, fights=stars, mode="hero")[4]
+    monkeypatch.setattr(pace, "SLOWDOWN", 3.0)
+    assert play(path, fights=stars, mode="hero")[4] == usual
+
+
+def test_the_first_run_is_slowed_down_too(tmp_path, monkeypatch):
     first = play(tmp_path / "a.npz", fights=["next"] * 4)[4]
     monkeypatch.setattr(pace, "SLOWDOWN", 3.0)
-    assert play(tmp_path / "b.npz", fights=["next"] * 4)[4] == first
+    assert play(tmp_path / "b.npz", fights=["next"] * 4)[4] > first
 
 
 def test_walking_without_fighting_stops_at_the_stage_page(tmp_path):
@@ -98,6 +107,20 @@ def test_the_hero_challenge_is_learned_and_ends_when_nothing_is_left(tmp_path):
     game, reader, _, result, _ = play(path, fights=stars, mode="hero")
     assert (result.ended, result.fights, reader.calls) == ("finished", 5, 0)
     assert play(path, fights=stars, mode="hero", max_fights=2)[3].fights == 2
+
+
+def test_the_hero_fights_never_press_the_menu_behind_a_closing_page(tmp_path):
+    path = tmp_path / "profile.npz"
+    for _ in range(3):
+        game, _, _, result, _ = play(path, fights=["confirm"] * 5, mode="hero")
+        assert (game.lost_ways, result.ended, result.fights) == (0, "finished", 5)
+
+
+def test_a_wrong_page_on_the_way_does_not_end_the_hero_run(tmp_path):
+    path = tmp_path / "profile.npz"
+    play(path, fights=["confirm"] * 5, mode="hero")
+    game, _, _, result, _ = play(path, fights=["vault", *["confirm"] * 4], mode="hero")
+    assert (result.ended, result.fights, game.fights) == ("finished", 5, [])
 
 
 def test_a_damaged_profile_is_learned_again(tmp_path):

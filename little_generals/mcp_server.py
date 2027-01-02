@@ -30,8 +30,11 @@ Mode = Annotated[
 ]
 
 RunMode = Annotated[
-    Literal["sea", "hero", "daily"],
-    Field(description="sea and hero: fight. daily: do the chosen daily tasks with free turns only."),
+    Literal["sea", "hero", "daily", "towers"],
+    Field(
+        description="sea and hero: fight. daily: do the chosen daily tasks with the turns set in the window. "
+        "towers: climb the chosen stages and towers until the loss limit set for each."
+    ),
 ]
 
 server = MCPServer(

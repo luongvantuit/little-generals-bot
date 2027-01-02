@@ -52,6 +52,26 @@ def uninstall(*arguments: str) -> None:
     assert MACOS or not shortcut.exists(), "the Start menu entry was left behind"
 
 
+def made() -> int:
+    return (terminal if MACOS else terminal.with_name("_internal")).stat().st_ino if terminal.exists() else 0
+
+
+def update() -> None:
+    before = made()
+    subprocess.run([str(terminal), "update", "--package", str(package)], check=True, timeout=300)
+    deadline = time.monotonic() + WAIT
+    while made() in (0, before) and time.monotonic() < deadline:
+        time.sleep(0.5)
+    assert made() not in (0, before), "the update did not replace the app"
+    while not MACOS and setup_runs() and time.monotonic() < deadline:
+        time.sleep(0.5)
+
+
+def setup_runs() -> bool:
+    listed = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {package.name}"], capture_output=True, text=True)
+    return package.name[:20].lower() in listed.stdout.lower()
+
+
 def scheduled() -> bool:
     asked = ["launchctl", "print", f"gui/{os.getuid()}/local.{NAME}"] if MACOS else ["schtasks", "/Query", "/TN", NAME]
     return subprocess.run(asked, capture_output=True).returncode == 0
@@ -62,6 +82,7 @@ with tempfile.TemporaryDirectory() as parent:
     os.environ["LITTLE_GENERALS_HOME"] = str(home)
     install()
     install()
+    update()
     subprocess.run([sys.executable, str(root / "packaging" / "check.py"), str(terminal.parent)], check=True)
     if "--schedule" in sys.argv:
         subprocess.run([str(terminal), "schedule", "on"], check=True, timeout=400)

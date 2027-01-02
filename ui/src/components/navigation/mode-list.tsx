@@ -30,7 +30,7 @@ function ModeList({ state, mode, next, onMode, onChapters }: Props) {
       aria-label={t("title")}
       className="border-b border-sidebar-border py-2"
     >
-      {(["sea", "hero", "daily"] as const).map((item) => (
+      {(["sea", "hero", "towers", "daily"] as const).map((item) => (
         <div key={item}>
           <button
             type="button"

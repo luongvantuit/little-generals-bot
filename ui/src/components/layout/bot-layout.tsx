@@ -6,6 +6,7 @@ import { Activity } from "@/components/data-display/activity"
 import { SeaField } from "@/components/general/sea-field"
 import { EmulatorPicker } from "@/components/data-entry/emulator-picker"
 import { ErrandList } from "@/components/data-entry/errand-list"
+import { TowerList } from "@/components/data-entry/tower-list"
 import { ModeList } from "@/components/navigation/mode-list"
 import { Opening } from "@/components/data-display/opening"
 import { PillButton } from "@/components/general/pill-button"
@@ -17,9 +18,11 @@ import {
 } from "@/components/layout/section"
 import { SettingsDialog } from "@/components/data-entry/settings-dialog"
 import { AdbAlert } from "@/components/feedback/adb-alert"
+import { UpdateAlert } from "@/components/feedback/update-alert"
 import { PhoneGuide } from "@/components/data-display/phone-guide"
 import { WorkBar } from "@/components/feedback/work-bar"
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { RefreshCWIcon } from "@/components/ui/refresh-cw"
 import type { useBot } from "@/hooks/use-bot"
 import { useIconMotion } from "@/hooks/use-icon-motion"
@@ -31,12 +34,18 @@ import {
   type Mode,
   type Settings,
   type State,
+  CLIMBS,
   ERRANDS,
 } from "@/lib/bridge"
 import { costOfAll } from "@/lib/turns"
 
 const WAITS = ["start", "stop", "automatic", "move", "adb", "wireless"]
-const STARTS = { sea: "07:50", hero: "09:55", daily: undefined }
+const STARTS = {
+  sea: "07:50",
+  hero: "09:55",
+  daily: undefined,
+  towers: undefined,
+}
 
 type Props = Omit<ReturnType<typeof useBot>, "state"> & { state: State }
 
@@ -78,8 +87,21 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
       note: buysDungeons ? t("daily.goalMore", goal) : t("daily.goal", goal),
       action: t("daily.start"),
     },
+    towers: {
+      title: t("mode.towers"),
+      note: t("towers.goal", {
+        chosen: state.settings.climbs.length,
+        all: CLIMBS.length,
+      }),
+      action: t("towers.start"),
+    },
   }
   const { action, ...header } = headers[mode]
+  const chosen = {
+    daily: state.settings.errands,
+    towers: state.settings.climbs,
+  }
+  const startable = mode === "sea" || mode === "hero" || chosen[mode].length > 0
   const startsAt = STARTS[mode]
   const { entries, step } = readLog(state.log)
 
@@ -88,49 +110,51 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
       <div className="flex h-svh select-none">
         <aside
           aria-label={t("app.controls")}
-          className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar"
+          className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar"
         >
           <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
             <img src="./icon.png" alt="" className="size-7 rounded-md" />
             <span className="text-sm font-semibold">{t("app.name")}</span>
           </div>
-          <ModeList
-            state={state}
-            mode={mode}
-            next={next?.chapter}
-            onMode={setMode}
-            onChapters={(chapters) => save({ chapters })}
-          />
-          <Section>
-            <SectionHeader>
-              <SectionTitle>{t("emulator.title")}</SectionTitle>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-[6px] text-muted-foreground hover:bg-accent"
-                aria-label={t("emulator.detect")}
-                title={t("emulator.detect")}
-                disabled={busy === "detect"}
-                onClick={detect}
-                {...refreshControl}
-              >
-                <RefreshCWIcon ref={refreshIcon} size={16} />
-              </Button>
-            </SectionHeader>
-            <EmulatorPicker
+          <ScrollArea className="min-h-0 flex-1">
+            <ModeList
               state={state}
               mode={mode}
-              emulators={emulators}
-              detecting={busy === "detect"}
-              switching={busy === "wireless"}
-              onChoose={(serial) => save({ serial })}
-              onWireless={() =>
-                act("wireless", () => ask((bridge) => bridge.go_wireless()))
-              }
+              next={next?.chapter}
+              onMode={setMode}
+              onChapters={(chapters) => save({ chapters })}
             />
-            <PhoneGuide onDetect={detect} />
-          </Section>
-          <div className="mt-auto border-t border-sidebar-border">
+            <Section>
+              <SectionHeader>
+                <SectionTitle>{t("emulator.title")}</SectionTitle>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-[6px] text-muted-foreground hover:bg-accent"
+                  aria-label={t("emulator.detect")}
+                  title={t("emulator.detect")}
+                  disabled={busy === "detect"}
+                  onClick={detect}
+                  {...refreshControl}
+                >
+                  <RefreshCWIcon ref={refreshIcon} size={16} />
+                </Button>
+              </SectionHeader>
+              <EmulatorPicker
+                state={state}
+                mode={mode}
+                emulators={emulators}
+                detecting={busy === "detect"}
+                switching={busy === "wireless"}
+                onChoose={(serial) => save({ serial })}
+                onWireless={() =>
+                  act("wireless", () => ask((bridge) => bridge.go_wireless()))
+                }
+              />
+              <PhoneGuide onDetect={detect} />
+            </Section>
+          </ScrollArea>
+          <div className="shrink-0 border-t border-sidebar-border">
             <SettingsDialog
               state={state}
               problem={problem}
@@ -155,9 +179,7 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
                 busy={busy}
                 step={step}
                 action={action}
-                startable={
-                  mode !== "daily" || state.settings.errands.length > 0
-                }
+                startable={startable}
                 automatic={
                   startsAt
                     ? {
@@ -178,6 +200,16 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
               />
             </div>
           </header>
+          {state.update.phase && (
+            <UpdateAlert
+              update={state.update}
+              running={state.running}
+              updating={busy === "update"}
+              onUpdate={() =>
+                act("update", () => ask((bridge) => bridge.update()))
+              }
+            />
+          )}
           {!state.has_adb && (
             <AdbAlert
               installing={busy === "adb"}
@@ -207,6 +239,16 @@ function BotLayout({ state, problem, busy, act, dismiss }: Props) {
             <ErrandList
               settings={state.settings}
               turns={state.turns}
+              disabled={state.running}
+              onSave={save}
+              onStart={(only) =>
+                act("start", () => ask((bridge) => bridge.start(mode, only)))
+              }
+            />
+          )}
+          {mode === "towers" && (
+            <TowerList
+              settings={state.settings}
               disabled={state.running}
               onSave={save}
             />
